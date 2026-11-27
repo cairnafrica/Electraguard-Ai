@@ -176,6 +176,36 @@ export function OfflineWelcomeView({ onBack, onContinue, offline, banner }: Shel
   );
 }
 
+/* ---------- C-00: one short intro before a citizen's first report ---------- */
+
+/** Citizens arrive from the website straight into the report, so they never see the observer welcome. */
+export function CitizenIntroView({ onStart, onBack, offline }: { onStart: () => void; onBack: () => void; offline?: boolean }) {
+  const t = useT();
+  return (
+    <AppShell
+      title={t("ui.productName")}
+      onBack={onBack}
+      offline={offline}
+      actions={
+        <Button block onClick={onStart} data-testid="c00-start">
+          {t("c00.start")}
+        </Button>
+      }
+      data-testid="c00"
+    >
+      <div className={`${styles.screen} ${styles.centredPage}`}>
+        <OfflineArt />
+        <h1 className={styles.welcomeTitle}>{t("c00.title")}</h1>
+        <ul className={styles.introPoints}>
+          <li>{t("p02.reportHint")}</li>
+          <li>{t("ob.body3")}</li>
+          <li>{t("pub.footer.emergency")}</li>
+        </ul>
+      </div>
+    </AppShell>
+  );
+}
+
 /**
  * Stand-in for art plate E (spec B6): a phone with three paper envelopes waiting beside it
  * and the sun rising behind. Replaced by the hand-drawn plate when it arrives.

@@ -948,6 +948,10 @@
     },
     "themeSystem": "System"
   },
+  "c00": {
+    "title": "Before you report",
+    "start": "Start my report"
+  },
   "c01": {
     "title": "Report received",
     "codeLabel": "Your receipt code",

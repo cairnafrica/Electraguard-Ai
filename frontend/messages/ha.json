@@ -949,6 +949,10 @@
     },
     "themeSystem": "Na'ura"
   },
+  "c00": {
+    "title": "Kafin ka aika rahoto",
+    "start": "Fara rahotona"
+  },
   "c01": {
     "title": "An karɓi rahoto",
     "codeLabel": "Lambar rasitinka",

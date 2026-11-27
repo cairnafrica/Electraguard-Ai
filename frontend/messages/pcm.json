@@ -949,6 +949,10 @@
     },
     "themeSystem": "Phone"
   },
+  "c00": {
+    "title": "Before you send report",
+    "start": "Start my report"
+  },
   "c01": {
     "title": "Dem don receive your report",
     "codeLabel": "Your receipt code",

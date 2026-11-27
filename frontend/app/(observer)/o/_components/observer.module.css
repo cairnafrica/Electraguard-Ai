@@ -1567,3 +1567,20 @@
 .another {
   justify-self: center;
 }
+
+/* C-00 citizen intro: three short points, read top to bottom, left aligned for easy reading. */
+.introPoints {
+  display: grid;
+  gap: var(--s-3);
+  width: 100%;
+  max-width: 34rem;
+  margin: 0;
+  padding: 0 0 0 1.25rem;
+  color: var(--ink-2);
+  font: var(--t-body);
+  text-align: start;
+}
+
+.introPoints li::marker {
+  color: var(--ink);
+}
