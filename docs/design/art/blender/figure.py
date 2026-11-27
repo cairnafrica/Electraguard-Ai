@@ -22,6 +22,26 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import eg_art as A  # noqa: E402  (sets up an empty scene and the helpers; builds nothing for unknown shots)
 
 SHOT = A.SCENE
+_two_tone = A.toon
+
+
+def toon3(lit, shadow=None, alpha=1.0):
+    """Three-tone cel shading: shadow, base and a soft light band where the sun hits square on."""
+    lit = A.C(lit)
+    shadow = A.C(shadow) if shadow else A.shade(lit, 0.82)
+    key = ("t3", lit, shadow, alpha)
+    if key in A._materials:
+        return A._materials[key]
+    m = _two_tone(lit, shadow, alpha).copy()
+    ramp = next(n for n in m.node_tree.nodes if n.type == "VALTORGB")
+    ramp.color_ramp.elements[1].position = 0.2
+    hi = ramp.color_ramp.elements.new(0.62)
+    hi.color = A.srgb(A.mix(lit, "#fffaf0", 0.13))
+    A._materials[key] = m
+    return m
+
+
+A.toon = toon3
 
 
 def smooth(e0, e1, x):
@@ -94,8 +114,9 @@ def skin_material(skin, lips):
         r = nt.nodes.new("ShaderNodeValToRGB")
         r.color_ramp.interpolation = "CONSTANT"
         r.color_ramp.elements[0].color = A.srgb(A.shade(col, 0.8))
-        r.color_ramp.elements[1].position = 0.22
+        r.color_ramp.elements[1].position = 0.2
         r.color_ramp.elements[1].color = A.srgb(col)
+        r.color_ramp.elements.new(0.64).color = A.srgb(A.mix(col, "#f6dcc0", 0.14))
         nt.links.new(to_rgb.outputs[0], r.inputs[0])
         ramps.append(r)
     attr = nt.nodes.new("ShaderNodeAttribute")
@@ -308,7 +329,7 @@ def hijab(name, colour, f):
 
 def head_cover(name, colour, kind):
     """Short hair, a cap or a head wrap: a shell over the top of the head, open at the face."""
-    mat = A.toon(colour, A.shade(colour, 0.8))
+    mat = colour if not isinstance(colour, str) else A.toon(colour, A.shade(colour, 0.8))
     bm = bmesh.new()
     bmesh.ops.create_uvsphere(bm, u_segments=64, v_segments=40, radius=1.0)
     line = {"hair": 0.28, "wrap": 0.3, "cap": 0.42}[kind]
@@ -317,8 +338,9 @@ def head_cover(name, colour, kind):
     grow = {"hair": 1.04, "wrap": 1.18, "cap": 1.06}[kind]
     for v in bm.verts:
         x, y, z = v.co
-        top = 1.0 + (0.6 if kind == "wrap" else 0.22 if kind == "cap" else 0.0) * smooth(0.5, 1.0, z)
-        v.co = Vector((x * HEAD["w"] * grow, y * HEAD["d"] * grow, z * HEAD["h"] * grow * top))
+        top = 1.0 + (0.3 if kind == "wrap" else 0.22 if kind == "cap" else 0.0) * smooth(0.5, 1.0, z)
+        wide = 1.0 + (0.32 * smooth(0.25, 0.95, z) if kind == "wrap" else 0.0)
+        v.co = Vector((x * HEAD["w"] * grow * wide, y * HEAD["d"] * grow * (1 + 0.15 * (wide - 1)), z * HEAD["h"] * grow * top))
     me = bpy.data.meshes.new(name)
     bm.to_mesh(me)
     bm.free()
@@ -331,12 +353,16 @@ def head_cover(name, colour, kind):
     m = o.modifiers.new("smooth", "SUBSURF")
     m.levels = m.render_levels = 1
     parts = [o]
-    if kind == "wrap":  # the knot at the back
-        parts.append(A.sphere(name + "_knot", 0.03, (0.02, HEAD["d"] * 0.9, HEAD["h"] * 0.75), mat, scale=(1.2, 0.8, 0.9), segments=14))
+    if kind == "wrap":  # the sculpted fans of a gele, and the knot behind
+        for i, (dx, rz, sc) in enumerate(((0.0, 0.0, 1.0), (0.05, 38, 0.82), (-0.05, -34, 0.78))):
+            fan = A.sphere(f"{name}_fan{i}", 0.085 * sc, (dx, 0.02, HEAD["h"] * 1.3 + 0.01 * i), mat, scale=(1.35, 0.3, 0.72), segments=24)
+            fan.rotation_euler = (math.radians(-22), math.radians(rz), 0)
+            parts.append(fan)
+        parts.append(A.sphere(name + "_knot", 0.03, (0.03, HEAD["d"] * 1.0, HEAD["h"] * 0.6), mat, scale=(1.2, 0.8, 0.9), segments=14))
     return parts
 
 
-def head(name, skin="#7a4f31", lips="#6a3a2a", f=None, scarf=None, cover=None, beard=False):
+def head(name, skin="#7a4f31", lips="#6a3a2a", f=None, scarf=None, cover=None, beard=False, specs=False, studs=False):
     f = dict(nose=0.2, alae=0.08, lips=0.06) | (f or {})
     sk = A.toon(skin, A.shade(skin, 0.8))
     root = A.empty(name + "_head")
@@ -345,6 +371,10 @@ def head(name, skin="#7a4f31", lips="#6a3a2a", f=None, scarf=None, cover=None, b
         parts += hijab(name + "_hijab", scarf, f)
     if cover:
         parts += head_cover(name + "_cover", cover[1], cover[0])
+    if specs:
+        parts += glasses(name + "_specs", f)
+    if studs:
+        parts += earrings(name + "_studs")
     if beard:  # short, neat beard along the jaw
         b = A.toon("#2a1e16", "#1c140e")
         pts = [surface_point(math.sin(a) * 0.62, -0.62 - 0.3 * math.cos(a), f, lift=0.012) for a in [math.radians(-80 + 160 * i / 12) for i in range(13)]]
@@ -358,15 +388,33 @@ def head(name, skin="#7a4f31", lips="#6a3a2a", f=None, scarf=None, cover=None, b
 
 
 # ---------- the body ----------
-def loft(name, rings, mat, around=64, power=2.2, cap_top=False, ink=True, subsurf=1):
-    """A closed tube through elliptical rings [(z, rx, ry, dy)], superellipse cross-section."""
+def loft(name, rings, mat, around=64, power=2.2, cap_top=False, ink=True, subsurf=1, folds=None):
+    """A closed tube through elliptical rings [(z, rx, ry, dy)], superellipse cross-section.
+
+    folds=(count, depth, z_start): soft vertical folds that grow from z_start down to the hem.
+    """
+    if folds:  # more rings so the folds can fade in smoothly
+        dense = []
+        for a_, b_ in zip(rings, rings[1:]):
+            for k in range(3):
+                t = k / 3
+                dense.append(tuple(a_[q] + (b_[q] - a_[q]) * t for q in range(4)))
+        dense.append(rings[-1])
+        rings = dense
+        around = max(around, 96)
+    zmin = min(r[0] for r in rings)
     verts, faces = [], []
     for z, rx, ry, dy in rings:
         for i in range(around):
             a = 2 * math.pi * i / around
             c, sn = math.cos(a), math.sin(a)
-            x = rx * math.copysign(abs(c) ** (2 / power), c)
-            y = ry * math.copysign(abs(sn) ** (2 / power), sn) + dy
+            k = 1.0
+            if folds:
+                count, depth, z0 = folds
+                grow = smooth(z0, zmin, z)
+                k += depth * grow * (math.sin(count * a + 0.7) * 0.7 + math.sin(count * 1.7 * a) * 0.3)
+            x = k * rx * math.copysign(abs(c) ** (2 / power), c)
+            y = k * ry * math.copysign(abs(sn) ** (2 / power), sn) + dy
             verts.append((x, y, z))
     n = len(rings)
     for j in range(n - 1):
@@ -401,13 +449,179 @@ def limb(name, chain, mat, ink=True):
     return o
 
 
+def print_fabric(base, motif, accent, scale=9.0):
+    """Ankara-style wax print: dots with rings on a base colour, cel shaded like everything else."""
+    key = ("print", base, motif, accent)
+    if key in A._materials:
+        return A._materials[key]
+    m = bpy.data.materials.new("print_" + base)
+    nt = m.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    diffuse = nt.nodes.new("ShaderNodeBsdfDiffuse")
+    to_rgb = nt.nodes.new("ShaderNodeShaderToRGB")
+    nt.links.new(diffuse.outputs[0], to_rgb.inputs[0])
+    shaded = []
+    for col in (base, motif, accent):
+        r = nt.nodes.new("ShaderNodeValToRGB")
+        r.color_ramp.interpolation = "CONSTANT"
+        r.color_ramp.elements[0].color = A.srgb(A.shade(col, 0.8))
+        r.color_ramp.elements[1].position = 0.2
+        r.color_ramp.elements[1].color = A.srgb(col)
+        nt.links.new(to_rgb.outputs[0], r.inputs[0])
+        shaded.append(r)
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    mp = nt.nodes.new("ShaderNodeMapping")
+    mp.inputs["Scale"].default_value = (scale, scale, scale)
+    mp.inputs["Rotation"].default_value = (math.radians(90), 0, math.radians(45))
+    nt.links.new(tc.outputs["Object"], mp.inputs["Vector"])
+    vor = nt.nodes.new("ShaderNodeTexVoronoi")
+    vor.voronoi_dimensions = "2D"
+    vor.inputs["Randomness"].default_value = 0.0
+    nt.links.new(mp.outputs["Vector"], vor.inputs["Vector"])
+    dots = nt.nodes.new("ShaderNodeMath")
+    dots.operation = "LESS_THAN"
+    dots.inputs[1].default_value = 0.16
+    nt.links.new(vor.outputs["Distance"], dots.inputs[0])
+    ring = nt.nodes.new("ShaderNodeMath")
+    ring.operation = "LESS_THAN"
+    ring.inputs[1].default_value = 0.31
+    nt.links.new(vor.outputs["Distance"], ring.inputs[0])
+    mix1 = nt.nodes.new("ShaderNodeMix")
+    mix1.data_type = "RGBA"
+    nt.links.new(ring.outputs[0], mix1.inputs["Factor"])
+    nt.links.new(shaded[0].outputs[0], mix1.inputs["A"])
+    nt.links.new(shaded[2].outputs[0], mix1.inputs["B"])
+    mix2 = nt.nodes.new("ShaderNodeMix")
+    mix2.data_type = "RGBA"
+    nt.links.new(dots.outputs[0], mix2.inputs["Factor"])
+    nt.links.new(mix1.outputs["Result"], mix2.inputs["A"])
+    nt.links.new(shaded[1].outputs[0], mix2.inputs["B"])
+    outer_a = nt.nodes.new("ShaderNodeMath")
+    outer_a.operation = "GREATER_THAN"
+    outer_a.inputs[1].default_value = 0.37
+    nt.links.new(vor.outputs["Distance"], outer_a.inputs[0])
+    outer_b = nt.nodes.new("ShaderNodeMath")
+    outer_b.operation = "LESS_THAN"
+    outer_b.inputs[1].default_value = 0.41
+    nt.links.new(vor.outputs["Distance"], outer_b.inputs[0])
+    outer = nt.nodes.new("ShaderNodeMath")
+    outer.operation = "MULTIPLY"
+    nt.links.new(outer_a.outputs[0], outer.inputs[0])
+    nt.links.new(outer_b.outputs[0], outer.inputs[1])
+    mix3 = nt.nodes.new("ShaderNodeMix")
+    mix3.data_type = "RGBA"
+    nt.links.new(outer.outputs[0], mix3.inputs["Factor"])
+    nt.links.new(mix2.outputs["Result"], mix3.inputs["A"])
+    nt.links.new(shaded[1].outputs[0], mix3.inputs["B"])
+    emit = nt.nodes.new("ShaderNodeEmission")
+    nt.links.new(mix3.outputs["Result"], emit.inputs[0])
+    nt.links.new(emit.outputs[0], out.inputs[0])
+    A._materials[key] = m
+    return m
+
+
+def hand(name, wrist, fwd, across, mat, curl=0.35, spread=1.0, size=1.0):
+    """A hand with a palm, four fingers and a thumb. fwd: wrist to knuckles; across: little finger to index side."""
+    wrist = Vector(wrist)
+    fwd, across = Vector(fwd).normalized(), Vector(across).normalized()
+    normal = fwd.cross(across).normalized()  # back of the hand (callers flip "across" for the left hand)
+    k = size
+    knuckle = wrist + fwd * 0.07 * k
+    parts = [limb(name + "_palm", [(wrist, 0.019 * k, 0.011 * k), (wrist + fwd * 0.04 * k, 0.025 * k, 0.011 * k), (knuckle, 0.024 * k, 0.009 * k)], mat)]
+    for i, (off, length) in enumerate(zip((-1.5, -0.5, 0.5, 1.5), (0.05, 0.062, 0.066, 0.06))):
+        p = knuckle + across * off * 0.0105 * k * spread - fwd * abs(off) * 0.004 * k
+        d = (fwd + across * off * 0.06 * spread).normalized()
+        chain = [(p, 0.0064 * k, 0.0058 * k)]
+        for j, frac in enumerate((0.45, 0.32, 0.23)):
+            ang = curl * (1.0 + 0.3 * j)
+            d = (d * math.cos(ang) - normal * math.sin(ang)).normalized()
+            p = p + d * length * frac * k
+            chain.append((p, (0.0058 - 0.0006 * j) * k, (0.0053 - 0.0006 * j) * k))
+        parts.append(limb(f"{name}_f{i}", chain, mat))
+    tb = wrist + fwd * 0.022 * k + across * 0.017 * k
+    td = (fwd * 0.6 + across * 0.7 - normal * 0.25).normalized()
+    t1 = tb + td * 0.032 * k
+    td2 = (td * math.cos(curl) + fwd * math.sin(curl)).normalized()
+    parts.append(limb(name + "_thumb", [(tb, 0.009 * k, 0.008 * k), (t1, 0.0065 * k, 0.006 * k), (t1 + td2 * 0.026 * k, 0.0055 * k, 0.005 * k)], mat))
+    return parts
+
+
+def embroidery(name, colour, front_y, z_top=1.43, z_bottom=1.08, width=0.05):
+    """Hausa-style chest embroidery: a centre line with paired spirals, in fine thread."""
+    colour = A.C(colour)
+    mat = A.toon(colour, A.shade(colour, 0.8))
+    parts = []
+
+    def thread(pts, w=0.0016):
+        for i in range(len(pts) - 1):
+            parts.append(A.seg(f"{name}_t{len(parts)}", pts[i], pts[i + 1], w, w, mat, verts=5, ink=False))
+
+    thread([Vector((0, front_y(z), z)) for z in [z_top - (z_top - z_bottom) * i / 10 for i in range(11)]], 0.0022)
+    for s_ in (-1, 1):
+        edge = [Vector((s_ * (width * 0.5 + 0.03), front_y(z) - 0.001, z)) for z in [z_top - (z_top - z_bottom) * i / 12 for i in range(13)]]
+        thread(edge, 0.0018)
+        dots = [Vector((s_ * (width * 0.5 + 0.038), front_y(z) - 0.001, z)) for z in [z_top - 0.01 - (z_top - z_bottom - 0.02) * i / 16 for i in range(17)]]
+        for i, d in enumerate(dots):
+            parts.append(A.sphere(f"{name}_dot{s_}_{i}", 0.0024, d, mat, segments=8, ink=False))
+    hem = [Vector((x, front_y(z_bottom) - 0.001, z_bottom - 0.004 - 0.02 * (1 - (x / (width * 0.5 + 0.03)) ** 2)))
+           for x in [-(width * 0.5 + 0.03) + (width + 0.06) * i / 14 for i in range(15)]]
+    thread(hem, 0.0018)
+    n = 7
+    for k in range(n):
+        zc = z_top - 0.035 - k * (z_top - z_bottom - 0.05) / (n - 1)
+        r = 0.0125 * (1.0 - 0.06 * k)
+        for s_ in (-1, 1):
+            spiral = []
+            for i in range(22):
+                a = 2.4 * math.pi * i / 21
+                rr = r * (1 - i / 26)
+                x = s_ * (width * 0.5 + rr * math.cos(a))
+                z = zc + rr * math.sin(a)
+                spiral.append(Vector((x, front_y(z) - 0.0015, z)))
+            thread(spiral)
+    return parts
+
+
+def sandals(name, colour, at=(0.075, -0.1), toes="#6b4630"):
+    sole = A.toon(colour, A.shade(colour, 0.75))
+    strap = A.toon(A.shade(colour, 0.8), A.shade(colour, 0.6))
+    for s_ in (-1, 1):
+        x, y = s_ * at[0], at[1]
+        A.sphere(f"{name}_sole{s_}", 0.034, (x, y, 0.008), sole, scale=(0.78, 1.62, 0.22), segments=20)
+        A.sphere(f"{name}_toes{s_}", 0.026, (x, y - 0.03, 0.02), A.toon(toes, A.shade(toes, 0.8)), scale=(0.9, 0.9, 0.5), segments=14)
+        A.seg(f"{name}_strap{s_}", (x - 0.022, y - 0.012, 0.022), (x + 0.022, y - 0.012, 0.022), 0.006, 0.006, strap, verts=8)
+
+
+def glasses(name, f):
+    frame = A.toon("#2a211b", "#1a140f")
+    parts = []
+    for s_ in (-1, 1):
+        c = surface_point(s_ * 0.34, 0.04, f, lift=0.075)
+        bpy.ops.mesh.primitive_torus_add(major_radius=0.0175, minor_radius=0.0013, location=c, rotation=(math.radians(90), 0, 0))
+        ring = bpy.context.active_object
+        ring.scale = (1.0, 0.82, 1.0)
+        A.put(ring, frame, f"{name}_rim{s_}", ink=False, smooth=True)
+        parts.append(ring)
+        parts.append(A.seg(f"{name}_arm{s_}", c + Vector((s_ * 0.0175, 0, 0.004)), Vector((s_ * HEAD["w"] * 0.97, HEAD["d"] * 0.15, 0.01)), 0.0012, 0.0012, frame, verts=6, ink=False))
+    a = surface_point(-0.15, 0.06, f, lift=0.07)
+    b = surface_point(0.15, 0.06, f, lift=0.07)
+    parts.append(A.seg(name + "_bridge", a, b, 0.0012, 0.0012, frame, verts=6, ink=False))
+    return parts
+
+
+def earrings(name, colour="sunStrong"):
+    mat = A.toon(A.C(colour), A.shade(A.C(colour), 0.75))
+    return [A.sphere(f"{name}_ear{s_}", 0.0055, (s_ * HEAD["w"] * 0.98, HEAD["d"] * 0.04, -0.034), mat, segments=10) for s_ in (-1, 1)]
+
+
 def scarf_drape(name, colour, neck=(0.0, 0.0, 1.5)):
     """The part of the scarf that falls over the shoulders: built in body space so it stays put when the head turns."""
     mat = A.toon(colour)
     nx, ny, nz = neck
     rings = [(nz + 0.03, 0.07, 0.068, ny - 0.008), (nz - 0.02, 0.118, 0.095, ny), (nz - 0.065, 0.175, 0.115, ny),
              (nz - 0.105, 0.195, 0.124, ny), (nz - 0.13, 0.198, 0.126, ny)]
-    o = loft(name, rings, mat, power=2.1)
+    o = loft(name, rings, mat, power=2.1, folds=(9, 0.035, nz - 0.07))
     bm = bmesh.new()
     bm.from_mesh(o.data)
     for v in bm.verts:
@@ -419,62 +633,105 @@ def scarf_drape(name, colour, neck=(0.0, 0.0, 1.5)):
     return o
 
 
-def person(name, skin="#82543a", gown="#5e5048", gown_shape="gown", vest=None, scarf=None, cover=None,
-           beard=False, arms="phone", stick=False, loc=(0, 0, 0), yaw=0.0, look=(0, 0), height=1.0, lips=None):
-    """One simple figure: a soft gown or kaftan, head wear, and one of three arm poses (phone, down, stick)."""
+def front_y(rings):
+    """The front surface (y) of a loft at height z, for placing embroidery on it."""
+    def at(z):
+        for a_, b_ in zip(rings, rings[1:]):
+            if b_[0] <= z <= a_[0]:
+                t = (a_[0] - z) / max(1e-6, a_[0] - b_[0])
+                ry = a_[2] + (b_[2] - a_[2]) * t
+                dy = a_[3] + (b_[3] - a_[3]) * t
+                return -ry + dy - 0.002
+        return -rings[-1][2]
+    return at
+
+
+def person(name, skin="#82543a", gown="#5e5048", gown_shape="gown", gown_print=None, vest=None, vest_card=True, scarf=None,
+           cover=None, beard=False, specs=False, studs=False, embroid=None, bag=None, sandal="#5a4636", arms="phone",
+           loc=(0, 0, 0), yaw=0.0, look=(0, 0), height=1.0, lips=None):
+    """One figure: gown or kaftan with soft folds, head wear, real hands, and one of three arm poses (phone, down, stick)."""
     g = A.Group(name)
     sk = A.toon(skin, A.shade(skin, 0.8))
-    gm = A.toon(gown, A.shade(gown, 0.8))
+    gm = print_fabric(*gown_print) if gown_print else A.toon(gown, A.shade(gown, 0.8))
+    sleeve = gm
     if gown_shape == "gown":  # long A-line dress, a hint of waist
         rings = [(1.455, 0.06, 0.055, 0.0), (1.42, 0.14, 0.09, 0.0), (1.37, 0.18, 0.1, 0.0), (1.28, 0.165, 0.112, -0.006),
                  (1.13, 0.135, 0.098, 0.0), (0.98, 0.16, 0.115, 0.004), (0.6, 0.19, 0.138, 0.006), (0.25, 0.215, 0.158, 0.0),
                  (0.04, 0.228, 0.17, -0.005)]
+        loft(name + "_gown", rings, gm, power=2.4, folds=(13, 0.035, 0.95))
     else:  # kaftan to the shins, straight, broader shoulders; trousers below
         rings = [(1.47, 0.065, 0.06, 0.0), (1.44, 0.16, 0.1, 0.0), (1.39, 0.205, 0.112, 0.0), (1.25, 0.19, 0.122, -0.004),
                  (1.0, 0.18, 0.12, 0.0), (0.6, 0.195, 0.13, 0.0), (0.33, 0.205, 0.136, 0.0)]
-        trousers = A.toon(A.shade(gown, 0.9), A.shade(gown, 0.72))
+        loft(name + "_gown", rings, gm, power=2.4, folds=(11, 0.028, 1.0))
+        trousers = A.toon(A.shade(gown, 0.92), A.shade(gown, 0.74))
         for s_ in (-1, 1):
-            A.seg(f"{name}_leg{s_}", (s_ * 0.075, 0, 0.36), (s_ * 0.08, -0.01, 0.06), 0.06, 0.05, trousers)
-    loft(name + "_gown", rings, gm, power=2.4)
-    if vest:  # observer tabard
+            limb(f"{name}_leg{s_}", [(Vector((s_ * 0.075, 0, 0.36)), 0.062, 0.058), (Vector((s_ * 0.078, -0.005, 0.2)), 0.056, 0.054),
+                                     (Vector((s_ * 0.08, -0.01, 0.05)), 0.052, 0.05)], trousers)
+        if embroid:
+            embroidery(name + "_emb", embroid, front_y(rings), z_top=1.43, z_bottom=1.1)
+    if vest:  # tabard
         vr = [(1.405, 0.15, 0.1, 0.0), (1.37, 0.186, 0.108, 0.0), (1.28, 0.172, 0.12, -0.006), (1.13, 0.143, 0.106, 0.0), (1.02, 0.158, 0.116, 0.003)]
-        loft(name + "_tabard", vr, A.toon(A.C(vest), A.C("sunStrong")), power=2.6)
-        card_c = Vector((-0.06, -0.135, 1.2))
-        A.box(name + "_card", (0.052, 0.003, 0.072), card_c, A.toon("paper", "fill"))
-        A.box(name + "_cardstripe", (0.052, 0.0035, 0.014), card_c + Vector((0, -0.0005, 0.026)), A.toon("ink2", "ink"), ink=False)
-        for s_ in (-1, 1):
-            A.seg(f"{name}_lanyard{s_}", (s_ * 0.045, -0.08, 1.43), card_c + Vector((s_ * 0.012, 0, 0.036)), 0.0035, 0.0035, A.toon("ink2", "ink"), verts=6)
+        if gown_shape != "gown":
+            vr = [(z, rx * 1.16, ry * 1.1, dy) for z, rx, ry, dy in vr]
+        loft(name + "_tabard", vr, A.toon(A.C(vest), A.shade(A.C(vest), 0.8)), power=2.6)
+        # reflective band, as on real field tabards
+        band = [(1.06, 0.152, 0.113, 0.003), (1.04, 0.155, 0.115, 0.003)]
+        bk = 1.16 if gown_shape != "gown" else 1.0
+        loft(name + "_band", [(z + 0.002, rx * 1.012 * bk, ry * 1.012 * bk, dy) for z, rx, ry, dy in band], A.toon("paper2", "fill"), power=2.6, ink=False)
+        if vest_card:
+            card_c = Vector((-0.06, -0.135, 1.2))
+            A.box(name + "_card", (0.052, 0.003, 0.072), card_c, A.toon("paper", "fill"))
+            A.box(name + "_cardstripe", (0.052, 0.0035, 0.014), card_c + Vector((0, -0.0005, 0.026)), A.toon("ink2", "ink"), ink=False)
+            A.box(name + "_cardphoto", (0.016, 0.0035, 0.02), card_c + Vector((-0.012, -0.0005, 0.0)), A.toon("fill", "line"), ink=False)
+            for s_ in (-1, 1):
+                A.seg(f"{name}_lanyard{s_}", (s_ * 0.045, -0.08, 1.43), card_c + Vector((s_ * 0.012, 0, 0.036)), 0.0035, 0.0035, A.toon("ink2", "ink"), verts=6)
+    if bag:  # cross-body bag
+        strap = A.toon(A.C(bag), A.shade(A.C(bag), 0.75))
+        A.seg(name + "_strap1", (0.12, -0.11, 1.4), (-0.15, -0.135, 1.02), 0.008, 0.008, strap, verts=8)
+        A.seg(name + "_strap2", (0.12, 0.11, 1.4), (-0.17, 0.08, 1.02), 0.008, 0.008, strap, verts=8)
+        A.box(name + "_pouch", (0.05, 0.13, 0.15), (-0.205, -0.03, 0.96), strap)
+        A.box(name + "_flap", (0.052, 0.13, 0.05), (-0.207, -0.03, 1.01), A.toon(A.shade(A.C(bag), 0.85)))
     A.seg(name + "_neck", (0, 0.0, 1.43), (0, 0.004, 1.5), 0.034, 0.032, sk)
-    # arms
+    # arms and hands
     ph = Vector((0.02, -0.21, 1.13))
     for s_ in (-1, 1):
-        sh = Vector((s_ * (0.17 if gown_shape == "gown" else 0.19), 0.0, 1.375))
-        if arms == "phone" or (arms == "stick" and s_ == 1 and False):
+        sh = Vector((s_ * (0.165 if gown_shape == "gown" else 0.178), 0.0, 1.37))
+        mirror = s_ == 1
+        if arms == "phone":
             el = Vector((s_ * 0.185, -0.05, 1.11))
-            wr = ph + Vector((s_ * 0.05, 0.03, -0.035))
-            hand_end = ph + Vector((s_ * 0.03, 0.0, 0.0))
-        elif arms == "stick" and s_ == -1:  # right hand rests on the walking stick
+            wr = ph + Vector((s_ * 0.062, 0.035, -0.06))
+            fwd = (ph + Vector((s_ * 0.012, 0.0, 0.02))) - wr
+            across = Vector((0, -0.45, 1.0))
+            curl, spread = 0.5, 0.85
+        elif arms == "stick" and s_ == -1:  # right hand grips the walking stick
             el = Vector((s_ * 0.24, -0.04, 1.12))
-            wr = Vector((s_ * 0.27, -0.16, 0.9))
-            hand_end = wr + Vector((0, -0.03, -0.02))
-        else:  # relaxed at the side
+            wr = Vector((s_ * 0.27, -0.12, 0.92))
+            fwd = Vector((0, -1, -0.15))
+            across = Vector((0, 0, 1))
+            curl, spread = 1.25, 0.8
+        else:  # relaxed at the side, fingers softly curled
             el = Vector((s_ * 0.2, 0.02, 1.1))
-            wr = Vector((s_ * 0.19, -0.05, 0.87))
-            hand_end = wr + Vector((-s_ * 0.005, -0.012, -0.07))
-        limb(f"{name}_arm{s_}", [(sh, 0.046, 0.046), (el, 0.04, 0.04), (wr, 0.034, 0.032)], gm)
-        limb(f"{name}_hand{s_}", [(wr, 0.02, 0.016), (hand_end, 0.024, 0.013), (hand_end + (hand_end - wr).normalized() * 0.025, 0.012, 0.009)], sk)
+            wr = Vector((s_ * 0.19, -0.05, 0.875))
+            fwd = Vector((-s_ * 0.05, -0.12, -1))
+            across = Vector((0, -1, 0))
+            curl, spread = 0.32, 0.9
+        limb(f"{name}_arm{s_}", [(sh, 0.04, 0.04), (el, 0.038, 0.038), (wr + (wr - el).normalized() * 0.01, 0.034, 0.032)], sleeve)
+        hand(f"{name}_hand{s_}", wr, fwd, across if not mirror else -across, sk, curl=curl, spread=spread)
         if arms == "stick" and s_ == -1:
-            A.seg(name + "_stick", hand_end + Vector((0, 0, 0.02)), Vector((hand_end.x + 0.01, hand_end.y - 0.04, 0.0)), 0.011, 0.01, A.toon("line", "ink3"))
+            top = wr + Vector((0, -0.075, -0.01))
+            A.seg(name + "_stick", top + Vector((0, 0, 0.04)), Vector((top.x + 0.01, top.y - 0.05, 0.0)), 0.0105, 0.0095, A.toon("line", "ink3"))
+            A.seg(name + "_stickcap", Vector((top.x, top.y, 0.0)) + Vector((0.01, -0.05, 0.0)), Vector((top.x + 0.01, top.y - 0.05, 0.03)), 0.013, 0.012, A.toon("ink2", "ink"))
     if arms == "phone":
         phone = A.box(name + "_phone", (0.072, 0.009, 0.15), ph, A.toon("ink", "ink"))
         phone.rotation_euler = (math.radians(-62), 0, 0)
         scr = A.box(name + "_screen", (0.062, 0.002, 0.13), ph + Vector((0, -0.006, 0.003)), A.flat("sunWash"), ink=False)
         scr.rotation_euler = (math.radians(-62), 0, 0)
-    for s_ in (-1, 1):
-        A.sphere(f"{name}_foot{s_}", 0.032, (s_ * 0.075, -0.1 if gown_shape == "gown" else -0.045, 0.018), A.toon("line", "ink3"), scale=(0.8, 1.5, 0.5), segments=16)
+    sandals(name + "_sandals", sandal, at=(0.075, -0.1 if gown_shape == "gown" else -0.04), toes=A.shade(skin, 0.92))
     if scarf:
         scarf_drape(name + "_drape", scarf, neck=(0.0, 0.0, 1.5))
-    h = head(name + "_h", skin=skin, scarf=scarf, cover=cover, beard=beard, **({"lips": lips} if lips else {}))
+    if cover and cover[1] == "print":
+        cover = (cover[0], gm)
+    h = head(name + "_h", skin=skin, scarf=scarf, cover=cover, beard=beard, specs=specs, studs=studs, **({"lips": lips} if lips else {}))
     h.location = (0, -0.01, 1.585)
     h.rotation_euler = (math.radians(look[0]), 0, math.radians(look[1]))
     root = g.done(loc, yaw)
@@ -484,11 +741,15 @@ def person(name, skin="#82543a", gown="#5e5048", gown_shape="gown", vest=None, s
 
 # the fixed cast (same face every time a character appears)
 CAST = {
-    "amina": dict(skin="#82543a", gown="#5e5048", scarf="#ece4d4", vest="sun", arms="phone", look=(17, 6)),
-    "musa": dict(skin="#6b4630", gown="#efe9dd", gown_shape="kaftan", cover=("cap", "#3d4a3a"), beard=True, arms="down",
-                 lips="#4e3022", height=1.04),
-    "mama_ngozi": dict(skin="#7a4d33", gown="#c98f2e", scarf=None, cover=("wrap", "#45413a"), arms="stick", height=0.95),
-    "tunde": dict(skin="#8f5e3f", gown="#8a8172", gown_shape="kaftan", cover=("hair", "#1c1410"), arms="down", lips="#5c3a2a"),
+    "amina": dict(skin="#82543a", gown="#5e5048", scarf="#ece4d4", vest="sun", arms="phone", look=(17, 6), sandal="#4a3a2e"),
+    "musa": dict(skin="#6b4630", gown="#efe9dd", gown_shape="kaftan", cover=("cap", "#3d4a3a"), beard=True, embroid="sunStrong",
+                 arms="down", lips="#4e3022", height=1.04, sandal="#3b2f26"),
+    "mama_ngozi": dict(skin="#7a4d33", gown_print=("#c98f2e", "#45413a", "#f2e6cc", 11.0), cover=("wrap", "print"), specs=True,
+                       studs=True, arms="stick", height=0.95, sandal="#5a4636"),
+    "tunde": dict(skin="#8f5e3f", gown="#8a8172", gown_shape="kaftan", cover=("hair", "#1c1410"), bag="ink2", arms="down",
+                  lips="#5c3a2a", sandal="#2e2620"),
+    "emeka": dict(skin="#74492f", gown="#d9cfbc", gown_shape="kaftan", cover=("hair", "#6e6a62"), vest="ink3", specs=True,
+                  arms="down", lips="#553424", look=(6, 0), height=1.02),
 }
 
 
@@ -498,34 +759,57 @@ def cast(key, loc, yaw, **over):
     return person(key, loc=loc, yaw=yaw, **c)
 
 
+def facing(frm, to):
+    """Yaw (degrees) that turns a figure at frm to face the point to."""
+    return math.degrees(math.atan2(to[0] - frm[0], -(to[1] - frm[1])))
+
+
 def full():
     A.world_paper()
-    for i, key in enumerate(CAST):
-        x = (i - 1.5) * 0.85
+    keys = ["amina", "musa", "mama_ngozi", "tunde", "emeka"]
+    for i, key in enumerate(keys):
+        x = (i - 2) * 0.82
         A.pool("pool" + key, (x, 0), 0.38, 0.28)
         cast(key, (x, 0, 0), -24)
     A.sun_light((0.45, 0.75, -0.55), energy=4.0)
-    A.camera((0, -12, 3.0), (0, 0, 0.9), ortho=3.9)
+    A.camera((0, -12, 3.0), (0, 0, 0.9), ortho=4.4)
     A.ink_setup(sil_px=max(1.2, A.WIDTH / 1100), crease_ratio=0.5)
+    A.render()
+
+
+def closeup():
+    """Hands, print and embroidery up close, to check the detail holds."""
+    A.world_paper()
+    cast("mama_ngozi", (-0.42, 0, 0), -20)
+    cast("musa", (0.42, 0, 0), -30)
+    A.sun_light((0.45, 0.75, -0.55), energy=4.0)
+    A.camera((0, -12, 2.4), (0, 0, 1.15), ortho=1.25)
+    A.ink_setup(sil_px=max(1.2, A.WIDTH / 1000), crease_ratio=0.5)
     A.render()
 
 
 def panel1():
     """How a report travels, panel 1: at the polling unit, 08:42. Amina reports the queue from beside it."""
     A.world_paper()
-    A.pool("ground", (-0.2, 0.4), 3.6, 1.9)
-    A.polling_table("table", (1.25, 1.75, 0), -12, w=2.0)
-    A.plastic_chair("chair", (0.95, 2.45, 0), 168)
-    A.cubicle("screen", (2.75, 2.75, 0), -30)
-    # the queue, a diagonal line moving towards the table
-    cast("musa", (-0.15, 1.0, 0), 48, look=(3, -6))
-    cast("mama_ngozi", (-0.95, 0.45, 0), 50, look=(2, -10))
-    cast("tunde", (-1.75, -0.1, 0), 52, look=(0, -14))
-    # Amina at the front, reporting on her phone
-    cast("amina", (1.45, -0.85, 0), -36)
-    A.sun_light((0.45, 0.75, -0.55), energy=4.0)
-    A.camera((-2.6, -10, 3.5), (0.3, 0.5, 0.85), ortho=4.9)
-    A.ink_setup(sil_px=max(1.2, A.WIDTH / 1100), crease_ratio=0.5)
+    A.polling_unit()
+    cx, cy = A.CANOPY
+    A.canopy("canopy", (cx, cy, 0), -5, w=5.6, d=4.0)
+    A.polling_table("table", (cx + 1.8, cy - 0.3, 0), -90, w=2.0)
+    A.plastic_chair("chair1", (cx + 2.55, cy + 0.5, 0), 85)
+    A.cubicle("cubicle", (cx + 1.2, cy + 1.7, 0), -10)
+    # the officer faces the queue across the table
+    cast("emeka", (cx + 2.35, cy - 0.35, 0), -90)
+    # the queue runs across the view towards the table, everyone glancing ahead
+    ahead = (cx + 3.4, cy - 1.6)
+    for key, pt in zip(("musa", "mama_ngozi", "tunde"), [(cx + 1.05, cy - 0.55), (cx + 0.2, cy - 0.85), (cx - 0.65, cy - 1.15)]):
+        cast(key, (pt[0], pt[1], 0), facing(pt, ahead), look=(3, 0))
+    # Amina in the foreground, reporting it
+    am = (cx - 1.2, cy - 2.35)
+    cast("amina", (am[0], am[1], 0), facing(am, (cx + 1.6, cy - 8.0)))
+    A.sun_light((0.6, 0.55, -0.58), energy=4.0)
+    cam = A.camera((cx - 0.8, cy - 6.5, 1.8), (cx + 0.3, cy - 0.85, 1.12), lens=38)
+    A.sun_disc(cam, 0.86, 0.9, frac=0.028, halo=3.6)
+    A.ink_setup()
     A.render()
 
 
@@ -550,3 +834,5 @@ elif SHOT == "full":
     full()
 elif SHOT == "panel1":
     panel1()
+elif SHOT == "closeup":
+    closeup()
