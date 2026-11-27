@@ -67,4 +67,4 @@ Every claim regarding cryptographic primitives, storage architecture, privacy me
 - **Before:** Pre-filled literal signature block.
 - **After:** Replaced with formal un-signed submission line:
   `Signed: ____________ (Kara Wari Sylva, team lead), date: ________`
-- **Evidence Path:** Instructions in the build hand-off notes.
+- **Evidence Path:** The team's documentation task brief (internal).
