@@ -29,7 +29,7 @@ import {
   type WhereViewProps,
 } from "../../../(observer)/o/_views/IncidentViews";
 import { PendingView, ReceiptView, type ReceiptViewProps } from "../../../(observer)/o/_views/ReceiptView";
-import { ChooseView, LanguageView, NoticeView, RevokedView, SetPinView, SignInView, WelcomeView, OfflineWelcomeView, type SignInViewProps } from "../../../(observer)/o/_views/StartViews";
+import { ChooseView, LanguageView, NoticeView, RevokedView, SetPinView, SignInView, WelcomeView, OfflineWelcomeView, CitizenIntroView, type SignInViewProps } from "../../../(observer)/o/_views/StartViews";
 import {
   FIXTURE_AREAS,
   FIXTURE_CODE,
@@ -263,6 +263,10 @@ export const SCREENS: Record<string, Record<string, (t: Translate) => ReactEleme
   ob3: {
     first: () => <OfflineWelcomeView onBack={noop} onContinue={noop} />,
     offline: () => <OfflineWelcomeView onBack={noop} onContinue={noop} offline />,
+  },
+  c00: {
+    first: () => <CitizenIntroView onBack={noop} onStart={noop} />,
+    offline: () => <CitizenIntroView onBack={noop} onStart={noop} offline />,
   },
   o02: {
     first: () => <NoticeView onBack={noop} onContinue={noop} />,
