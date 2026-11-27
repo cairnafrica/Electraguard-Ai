@@ -332,10 +332,10 @@ def head_cover(name, colour, kind):
     mat = colour if not isinstance(colour, str) else A.toon(colour, A.shade(colour, 0.8))
     bm = bmesh.new()
     bmesh.ops.create_uvsphere(bm, u_segments=64, v_segments=40, radius=1.0)
-    line = {"hair": 0.28, "wrap": 0.3, "cap": 0.42}[kind]
-    gone = [v for v in bm.verts if v.co.z < line - 0.55 * max(0.0, v.co.y) - (0.25 if kind == "hair" and v.co.y > 0.3 else 0.0)]
+    line = {"hair": 0.28, "wrap": 0.3, "cap": 0.42, "puff": 0.28}[kind]
+    gone = [v for v in bm.verts if v.co.z < line - 0.55 * max(0.0, v.co.y) - (0.25 if kind in ("hair", "puff") and v.co.y > 0.3 else 0.0)]
     bmesh.ops.delete(bm, geom=gone, context="VERTS")
-    grow = {"hair": 1.04, "wrap": 1.18, "cap": 1.06}[kind]
+    grow = {"hair": 1.04, "wrap": 1.18, "cap": 1.06, "puff": 1.05}[kind]
     for v in bm.verts:
         x, y, z = v.co
         top = 1.0 + (0.3 if kind == "wrap" else 0.22 if kind == "cap" else 0.0) * smooth(0.5, 1.0, z)
@@ -353,6 +353,10 @@ def head_cover(name, colour, kind):
     m = o.modifiers.new("smooth", "SUBSURF")
     m.levels = m.render_levels = 1
     parts = [o]
+    if kind == "puff":  # natural hair gathered into a round puff at the crown
+        parts.append(A.sphere(name + "_puff", 0.075, (0.0, HEAD["d"] * 0.55, HEAD["h"] * 1.05), mat, scale=(1.0, 0.95, 0.88), segments=24))
+        parts.append(A.seg(name + "_band", (-0.05, HEAD["d"] * 0.3, HEAD["h"] * 0.9), (0.05, HEAD["d"] * 0.3, HEAD["h"] * 0.9), 0.006, 0.006,
+                           A.toon("sunStrong", "#9c6d20"), verts=8))
     if kind == "wrap":  # the sculpted fans of a gele, and the knot behind
         for i, (dx, rz, sc) in enumerate(((0.0, 0.0, 1.0), (0.05, 38, 0.82), (-0.05, -34, 0.78))):
             fan = A.sphere(f"{name}_fan{i}", 0.085 * sc, (dx, 0.02, HEAD["h"] * 1.3 + 0.01 * i), mat, scale=(1.35, 0.3, 0.72), segments=24)
@@ -619,8 +623,8 @@ def scarf_drape(name, colour, neck=(0.0, 0.0, 1.5)):
     """The part of the scarf that falls over the shoulders: built in body space so it stays put when the head turns."""
     mat = A.toon(colour)
     nx, ny, nz = neck
-    rings = [(nz + 0.03, 0.07, 0.068, ny - 0.008), (nz - 0.02, 0.118, 0.095, ny), (nz - 0.065, 0.175, 0.115, ny),
-             (nz - 0.105, 0.195, 0.124, ny), (nz - 0.13, 0.198, 0.126, ny)]
+    rings = [(nz - 0.025, 0.066, 0.064, ny + 0.004), (nz - 0.055, 0.112, 0.092, ny), (nz - 0.09, 0.165, 0.112, ny),
+             (nz - 0.12, 0.182, 0.12, ny), (nz - 0.14, 0.185, 0.122, ny)]
     o = loft(name, rings, mat, power=2.1, folds=(9, 0.035, nz - 0.07))
     bm = bmesh.new()
     bm.from_mesh(o.data)
@@ -647,7 +651,7 @@ def front_y(rings):
 
 
 def person(name, skin="#82543a", gown="#5e5048", gown_shape="gown", gown_print=None, vest=None, vest_card=True, scarf=None,
-           cover=None, beard=False, specs=False, studs=False, embroid=None, bag=None, sandal="#5a4636", arms="phone",
+           cover=None, beard=False, specs=False, studs=False, embroid=None, bag=None, sandal="#5a4636", arms="phone", phone="smart",
            loc=(0, 0, 0), yaw=0.0, look=(0, 0), height=1.0, lips=None):
     """One figure: gown or kaftan with soft folds, head wear, real hands, and one of three arm poses (phone, down, stick)."""
     g = A.Group(name)
@@ -703,6 +707,12 @@ def person(name, skin="#82543a", gown="#5e5048", gown_shape="gown", gown_print=N
             fwd = (ph + Vector((s_ * 0.012, 0.0, 0.02))) - wr
             across = Vector((0, -0.45, 1.0))
             curl, spread = 0.5, 0.85
+        elif arms == "desk":  # seated, hands on the laptop keyboard
+            el = Vector((s_ * 0.2, -0.1, 1.14))
+            wr = Vector((s_ * 0.11, -0.33, 1.2))
+            fwd = Vector((-s_ * 0.25, -1, -0.15))
+            across = Vector((0, 0, 1)) if s_ == -1 else Vector((0, 0, 1))
+            curl, spread = 0.45, 1.0
         elif arms == "stick" and s_ == -1:  # right hand grips the walking stick
             el = Vector((s_ * 0.24, -0.04, 1.12))
             wr = Vector((s_ * 0.27, -0.12, 0.92))
@@ -721,11 +731,25 @@ def person(name, skin="#82543a", gown="#5e5048", gown_shape="gown", gown_print=N
             top = wr + Vector((0, -0.075, -0.01))
             A.seg(name + "_stick", top + Vector((0, 0, 0.04)), Vector((top.x + 0.01, top.y - 0.05, 0.0)), 0.0105, 0.0095, A.toon("line", "ink3"))
             A.seg(name + "_stickcap", Vector((top.x, top.y, 0.0)) + Vector((0.01, -0.05, 0.0)), Vector((top.x + 0.01, top.y - 0.05, 0.03)), 0.013, 0.012, A.toon("ink2", "ink"))
-    if arms == "phone":
-        phone = A.box(name + "_phone", (0.072, 0.009, 0.15), ph, A.toon("ink", "ink"))
-        phone.rotation_euler = (math.radians(-62), 0, 0)
+    if arms == "phone" and phone == "smart":
+        ph_o = A.box(name + "_phone", (0.072, 0.009, 0.15), ph, A.toon("ink", "ink"))
+        ph_o.rotation_euler = (math.radians(-62), 0, 0)
         scr = A.box(name + "_screen", (0.062, 0.002, 0.13), ph + Vector((0, -0.006, 0.003)), A.flat("sunWash"), ink=False)
         scr.rotation_euler = (math.radians(-62), 0, 0)
+    elif arms == "phone":  # a basic keypad phone
+        tilt = (math.radians(-55), 0, 0)
+        body = A.box(name + "_phone", (0.05, 0.017, 0.112), ph, A.toon("#3a3632", "ink"))
+        body.rotation_euler = tilt
+        rot = body.matrix_world.to_3x3() if False else None
+        from mathutils import Euler
+        R = Euler(tilt).to_matrix()
+
+        def on(dx, dz):
+            return ph + R @ Vector((dx, -0.0095, dz))
+        A.box(name + "_screen", (0.036, 0.002, 0.03), on(0, 0.03), A.flat("sunWash"), rot=tilt, ink=False)
+        for r_ in range(4):
+            for c_ in range(3):
+                A.box(f"{name}_key{r_}{c_}", (0.01, 0.002, 0.007), on((c_ - 1) * 0.013, -0.004 - r_ * 0.011), A.toon("paper2", "fill"), rot=tilt, ink=False)
     sandals(name + "_sandals", sandal, at=(0.075, -0.1 if gown_shape == "gown" else -0.04), toes=A.shade(skin, 0.92))
     if scarf:
         scarf_drape(name + "_drape", scarf, neck=(0.0, 0.0, 1.5))
@@ -748,6 +772,8 @@ CAST = {
                        studs=True, arms="stick", height=0.95, sandal="#5a4636"),
     "tunde": dict(skin="#8f5e3f", gown="#8a8172", gown_shape="kaftan", cover=("hair", "#1c1410"), bag="ink2", arms="down",
                   lips="#5c3a2a", sandal="#2e2620"),
+    "ifeoma": dict(skin="#7d5136", gown="#e3d8c4", cover=("puff", "#1c1410"), studs=True, arms="desk", lips="#663a2a",
+                   sandal="#3b2f26"),
     "emeka": dict(skin="#74492f", gown="#d9cfbc", gown_shape="kaftan", cover=("hair", "#6e6a62"), vest="ink3", specs=True,
                   arms="down", lips="#553424", look=(6, 0), height=1.02),
 }
@@ -813,6 +839,110 @@ def panel1():
     A.render()
 
 
+def room(name, w=7.0, d=5.0, h=3.0, window=True):
+    """A plain office room: floor, back and left walls, skirting, a window with louvres."""
+    wall = A.toon("wall", A.shade(A.C("wall"), 0.86))
+    floor = A.toon("ground", "rule")
+    A.box(name + "_floor", (w, d, 0.05), (0, d / 2 - 1.0, -0.025), floor, ink=False)
+    A.box(name + "_back", (w, 0.1, h), (0, d - 1.0, h / 2), wall)
+    A.box(name + "_left", (0.1, d, h), (-w / 2, d / 2 - 1.0, h / 2), wall)
+    A.box(name + "_skirt", (w, 0.12, 0.12), (0, d - 1.06, 0.06), A.toon("fill", "line"))
+    if window:
+        A.box(name + "_win", (0.06, 1.4, 1.2), (-w / 2 + 0.06, 1.2, 1.6), A.toon("ballot", A.shade(A.C("ballot"), 0.84)))
+        for i in range(7):
+            A.box(f"{name}_louvre{i}", (0.08, 1.4, 0.03), (-w / 2 + 0.09, 1.2, 1.06 + i * 0.18), A.toon("fill", "line"))
+
+
+def panel2():
+    """Panel 2, no signal: the report waits on the phone; the mast in the distance is quiet."""
+    A.world_paper()
+    A.polling_unit()
+    A.mast("mast", (-10.0, 24.0, 0), h=9.0)
+    ghost = A.toon("rule", A.shade(A.C("rule"), 0.95))
+    for o in list(bpy.data.objects):  # the mast is faded and unlined: no signal
+        if o.name.startswith("mast") and o.type == "MESH":
+            o.data.materials.clear()
+            o.data.materials.append(ghost)
+            A._link(o, False)
+    am = (-3.2, -4.6)
+    cast("amina", (am[0], am[1], 0), facing(am, (-4.0, -12.0)), look=(19, 4))
+    cam = A.camera((-2.0, -8.4, 1.45), (-4.6, 4.0, 2.3), lens=36)
+    A.sun_light((0.6, 0.55, -0.58), energy=4.0)
+    A.sun_disc(cam, 0.82, 0.86, frac=0.026, halo=3.6)
+    A.ink_setup()
+    A.render()
+
+
+def panel3():
+    """Panel 3, a basic phone: Mama Ngozi sends her report by USSD in the shade of the neem."""
+    A.world_paper()
+    A.polling_unit()
+    nx, ny = 12.0, 7.6  # the neem's trunk
+    mn = (nx - 1.2, ny - 1.6)
+    cast("mama_ngozi", (mn[0], mn[1], 0), facing(mn, (nx - 3.0, ny - 8.0)), arms="phone", phone="feature", look=(18, 4))
+    A.seg("stick_leaning", (nx - 0.3, ny - 0.5, 0.0), (nx - 0.12, ny - 0.3, 0.95), 0.011, 0.01, A.toon("line", "ink3"))
+    tp = (mn[0] - 0.75, mn[1] - 0.15)
+    cast("tunde", (tp[0], tp[1], 0), facing(tp, (mn[0], mn[1] - 0.4)), arms="down", look=(14, 0))
+    cam = A.camera((mn[0] - 1.6, mn[1] - 4.4, 1.5), (mn[0] - 0.2, mn[1] + 0.2, 1.25), lens=38)
+    A.sun_light((0.6, 0.55, -0.58), energy=4.0)
+    A.ink_setup()
+    A.render()
+
+
+def panel4():
+    """Panel 4, privacy: close on Amina as she checks the report before it is sent."""
+    A.world_paper()
+    A.polling_unit()
+    cx, cy = A.CANOPY
+    A.canopy("canopy", (cx, cy, 0), -5, w=5.6, d=4.0)
+    A.polling_table("table", (cx + 1.8, cy - 0.3, 0), -90, w=2.0)
+    am = (cx - 1.2, cy - 2.35)
+    yaw = facing(am, (cx + 1.6, cy - 8.0))
+    cast("amina", (am[0], am[1], 0), yaw)
+    # the phone's world position, to frame it from behind her right shoulder
+    root = bpy.data.objects["amina_root"]
+    bpy.context.view_layer.update()
+    phone = root.matrix_world @ Vector((0.02, -0.21, 1.13))
+    eye = root.matrix_world @ Vector((0.4, -1.75, 1.5))
+    look_at = root.matrix_world @ Vector((0.0, -0.08, 1.33))
+    A.camera(tuple(eye), tuple(look_at), lens=44)
+    A.sun_light((0.6, 0.55, -0.58), energy=4.0)
+    A.ink_setup(sil_px=max(1.6, A.WIDTH / 800))
+    A.render()
+
+
+def panel5():
+    """Panel 5, the situation room: Ifeoma reviews the report; the suggestion waits for her decision."""
+    A.world_paper()
+    room("room", w=8.0, d=5.5)
+    A.desk_scene("desk", (0.0, 0.6, 0), 0)
+    A.plastic_chair("chair_rev", (0.05, 1.42, 0), 0, colour="ink3")
+    cast("ifeoma", (0.05, 1.0, -0.42), 0, arms="desk", look=(16, 0))
+    A.results_board("board", (1.3, 3.9, 0), 0)
+    cast("emeka", (2.2, 2.9, 0), facing((2.2, 2.9), (1.0, 3.9)), vest=None, gown="#4e4a44", look=(-2, 0))
+    A.desk_scene("desk2", (-2.4, 2.6, 0), 0)
+    A.camera((-1.5, -3.0, 1.75), (0.25, 1.4, 1.2), lens=36)
+    A.sun_light((0.45, 0.75, -0.6), energy=4.0)
+    A.ink_setup()
+    A.render()
+
+
+def panel6():
+    """Panel 6, the public page, early evening: Tunde checks the reviewed numbers; Musa reads over his shoulder."""
+    A.MOOD["warm"] = 0.12
+    A.world_paper("paper2")
+    A.polling_unit(lamps_lit=True)
+    tx, ty = 2.6, -3.4
+    cast("tunde", (tx, ty, 0), facing((tx, ty), (tx - 2.0, ty - 8.0)), arms="phone", look=(18, 2))
+    cast("musa", (tx + 0.55, ty + 0.35, 0), facing((tx + 0.55, ty + 0.35), (tx + 0.05, ty - 0.2)), look=(22, 0))
+    cam = A.camera((tx - 1.3, ty - 3.6, 1.5), (tx + 0.4, ty + 1.2, 1.3), lens=36)
+    A.sun_light((-0.75, 0.45, -0.25), energy=3.6)
+    A.sun_disc(cam, 0.12, 0.62, frac=0.035, halo=4.0)
+    A.ink_setup()
+    A.render()
+
+
+
 def portrait(yaws=(-28,)):
     A.world_paper()
     n = len(yaws)
@@ -836,3 +966,13 @@ elif SHOT == "panel1":
     panel1()
 elif SHOT == "closeup":
     closeup()
+elif SHOT == "panel2":
+    panel2()
+elif SHOT == "panel3":
+    panel3()
+elif SHOT == "panel4":
+    panel4()
+elif SHOT == "panel5":
+    panel5()
+elif SHOT == "panel6":
+    panel6()
