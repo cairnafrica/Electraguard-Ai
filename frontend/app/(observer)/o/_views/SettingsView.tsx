@@ -147,6 +147,14 @@ export function SettingsView(props: SettingsViewProps) {
             ) : null}
           </li>
           <li className={s.setting}>
+            <Link href="/o/start?view=welcome&from=settings" className={s.settingRow} data-testid="o20-intro">
+              <span>{t("o20.intro")}</span>
+              <span className={s.settingValue}>
+                <ChevronRightIcon aria-hidden="true" />
+              </span>
+            </Link>
+          </li>
+          <li className={s.setting}>
             <Link href="/o/start?view=notice&from=settings" className={s.settingRow} data-testid="o20-privacy">
               <span>{t("o20.privacy")}</span>
               <span className={s.settingValue}>

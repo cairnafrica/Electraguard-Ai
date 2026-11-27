@@ -106,7 +106,7 @@ function useNav(handle: DraftHandle): Nav {
             // ignore
           }
         }
-        router.push(citizen ? "/o/start?view=choose" : "/o");
+        router.push(citizen ? "/" : "/o");
       });
     },
     [handle, router, citizen],
@@ -192,7 +192,7 @@ export function IncidentFlow() {
     onDiscard: draft
       ? () =>
           void handle.discard().then(() => {
-            router.push(citizen ? "/o/start?view=choose" : "/o");
+            router.push(citizen ? "/" : "/o");
           })
       : undefined,
     offline,
@@ -614,7 +614,7 @@ function CheckStep({ handle, nav, shell, sentId, setSentId, offline }: StepProps
       errors={errors}
       status={shown}
       outboxCount={outboxCount}
-      onHome={() => router.push(nav.citizen ? "/o/start?view=choose" : "/o")}
+      onHome={() => router.push(nav.citizen ? "/" : "/o")}
       onEdit={(block) => {
         const target: StepId = block === "source" ? "describe" : block === "describe" ? "describe" : block;
         setServerErrors({});

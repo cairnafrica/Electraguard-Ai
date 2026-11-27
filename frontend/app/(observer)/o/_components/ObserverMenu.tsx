@@ -3,8 +3,8 @@
 /** The menu sheet's content (spec screen 28): who is signed in, the occasional places, language, the 112 line, sign out. */
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import type { ComponentType } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import type { ComponentType, MouseEvent } from "react";
 import { isLocale, localeNames, localeTags, locales } from "../../../../lib/i18n/config";
 import { useLocale, useT } from "../../../../lib/i18n/client";
 import {
@@ -20,6 +20,7 @@ import {
   SlidersIcon,
   type IconProps,
 } from "../../../../ui/icons";
+import { BrandMark } from "../../../../ui/BrandMark/BrandMark";
 import { STAGES, useChecklistDay, watDay } from "../_lib/checklist";
 import styles from "./ObserverShell.module.css";
 
@@ -28,7 +29,25 @@ type Row = { href: string; key: string; icon: ComponentType<IconProps>; testId: 
 export function ObserverMenu({ code, unitLabel, onNavigate }: { code?: string; unitLabel?: string | null; onNavigate?: () => void }) {
   const t = useT();
   const pathname = usePathname();
+  const router = useRouter();
   const { locale, setLocale } = useLocale();
+
+  // Closing the sheet steps the browser back out of its history entry a tick later. Navigating
+  // at the same moment would be undone by that step, so close first, then go once it has landed.
+  const go = (event: MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    let done = false;
+    const navigate = () => {
+      if (done) return;
+      done = true;
+      window.removeEventListener("popstate", navigate);
+      router.push(href);
+    };
+    window.addEventListener("popstate", navigate);
+    onNavigate?.();
+    window.setTimeout(navigate, 400);
+  };
   const day = useChecklistDay(code ?? null, watDay());
   const sent = STAGES.filter((stage) => day.stages[stage.slug]?.state === "received").length;
   const unit = unitLabel === undefined ? day.unit?.label : unitLabel;
@@ -65,7 +84,7 @@ export function ObserverMenu({ code, unitLabel, onNavigate }: { code?: string; u
                 href={row.href}
                 className={styles.row}
                 aria-current={current(row.href) ? "page" : undefined}
-                onClick={onNavigate}
+                onClick={(event) => go(event, row.href)}
                 data-testid={`menu-${row.testId}`}
               >
                 <row.icon size={24} aria-hidden="true" />
@@ -76,6 +95,15 @@ export function ObserverMenu({ code, unitLabel, onNavigate }: { code?: string; u
           ))}
         </ul>
       ))}
+
+      <ul className={styles.group}>
+        <li>
+          <Link href="/" className={styles.row} onClick={(event) => go(event, "/")} data-testid="menu-website">
+            <BrandMark variant="symbol" size="bar" />
+            <span className={styles.rowLabel}>{t("pub.homeLink")}</span>
+          </Link>
+        </li>
+      </ul>
 
       <ul className={styles.group}>
         <li>
@@ -111,7 +139,7 @@ export function ObserverMenu({ code, unitLabel, onNavigate }: { code?: string; u
 
       <ul className={styles.group}>
         <li>
-          <Link href="/o/settings#sign-out" className={`${styles.row} ${styles.out}`} onClick={onNavigate} data-testid="menu-sign-out">
+          <Link href="/o/settings#sign-out" className={`${styles.row} ${styles.out}`} onClick={(event) => go(event, "/o/settings#sign-out")} data-testid="menu-sign-out">
             <SignOutIcon size={24} aria-hidden="true" />
             <span>{t("o20.signOut.button")}</span>
           </Link>

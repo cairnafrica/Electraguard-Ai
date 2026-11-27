@@ -918,6 +918,7 @@
       "reused": "Choose a PIN you have not used before, and not the one on your card."
     },
     "privacy": "Privacy notice",
+    "intro": "See the introduction again",
     "storage": "On this phone: {reports, plural, =0 {no reports waiting} one {# report waiting} other {# reports waiting}}, {size} of media",
     "storageTitle": "On this phone",
     "storageLine": "{reports, plural, =0 {no reports waiting} one {# report waiting} other {# reports waiting}}, {size} of media",

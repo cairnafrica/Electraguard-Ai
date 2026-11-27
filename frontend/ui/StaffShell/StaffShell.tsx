@@ -142,10 +142,12 @@ function Rail({ variant, nav, organisation, intake, user, onSignOut, onShortcuts
     <div className={styles.rail} data-variant={variant}>
       <div className={styles.railTop}>
         <div className={styles.brandRow}>
-          <span className={styles.brandMark}>
-            <BrandMark variant="symbol" size="bar" />
-          </span>
-          <span className={styles.brandName}>{t("ui.productName")}</span>
+          <Link href="/" className={styles.brandLink} title={t("pub.homeLink")} data-testid="staff-brand-home">
+            <span className={styles.brandMark}>
+              <BrandMark variant="symbol" size="bar" />
+            </span>
+            <span className={styles.brandName}>{t("ui.productName")}</span>
+          </Link>
           {onClose ? (
             <button type="button" className={styles.iconButton} onClick={onClose} aria-label={t("staff.shell.closeMenu")}>
               <CloseIcon size={20} />

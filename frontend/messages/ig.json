@@ -919,6 +919,7 @@
       "reused": "Họrọ PIN ị na-adabeghị eji, ọ bụghịkwa nke dị na kaadị gị."
     },
     "privacy": "Ọkwa nzuzo",
+    "intro": "Lee okwu mmalite ahụ ọzọ",
     "storage": "Na ekwentị a: {reports, plural, =0 {ọ dịghị akụkọ na-eche} one {akụkọ # na-eche} other {akụkọ # na-eche}}, {size} nke foto, vidiyo na olu",
     "storageTitle": "Na ekwentị a",
     "storageLine": "{reports, plural, =0 {ọ dịghị akụkọ na-eche} one {akụkọ # na-eche} other {akụkọ # na-eche}}, {size} nke foto, vidiyo na olu",

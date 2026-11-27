@@ -219,10 +219,9 @@ export function AppShell({
 
   const centre =
     variant === "home" ? (
-      <span className={styles.brand}>
+      <Link href="/" className={styles.brand} aria-label={t("pub.homeLink")} data-testid="brand-home">
         <BrandMark variant="symbol" size="bar" />
-        <span className="eg-sr-only">{t("ui.productName")}</span>
-      </span>
+      </Link>
     ) : title ? (
       <p
         className={styles.title}

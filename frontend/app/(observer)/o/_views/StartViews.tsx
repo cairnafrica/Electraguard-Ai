@@ -52,7 +52,7 @@ export function LanguageView({ selected, onChoose, offline, banner }: LanguageVi
   }
 
   return (
-    <AppShell title={t("ui.language.label")} hideBack offline={offline} banner={banner} data-testid="o01">
+    <AppShell title={t("ui.language.label")} backHref="/" offline={offline} banner={banner} data-testid="o01">
       <BackgroundArt variant="hero" />
       <div className={styles.screen}>
         <h1 className={styles.title} id="o01-title" lang="en">

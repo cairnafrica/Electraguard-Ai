@@ -919,6 +919,7 @@
       "reused": "Yan PIN tí o kò lò rí, kì í sì í ṣe èyí tó wà lórí káàdì rẹ."
     },
     "privacy": "Ìkéde ìpamọ́",
+    "intro": "Wo ìfáàrà náà lẹ́ẹ̀kan sí i",
     "storage": "Lórí fóònù yìí: {reports, plural, =0 {kò sí ìròyìn tó ń dúró} one {ìròyìn # ń dúró} other {ìròyìn # ń dúró}}, fọ́tò àti fídíò {size}",
     "storageTitle": "Lórí fóònù yìí",
     "storageLine": "{reports, plural, =0 {kò sí ìròyìn tó ń dúró} one {ìròyìn # ń dúró} other {ìròyìn # ń dúró}}, fọ́tò àti fídíò {size}",

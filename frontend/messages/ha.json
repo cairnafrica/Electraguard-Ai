@@ -919,6 +919,7 @@
       "reused": "Zaɓi PIN da ba ka taɓa amfani da shi ba, kuma ba wanda ke kan katinka ba."
     },
     "privacy": "Sanarwar sirri",
+    "intro": "Sake kallon gabatarwa",
     "storage": "A kan wannan wayar: {reports, plural, =0 {babu rahoto da ke jira} one {rahoto # yana jira} other {rahotanni # suna jira}}, {size} na hotuna da bidiyo",
     "storageTitle": "A kan wannan wayar",
     "storageLine": "{reports, plural, =0 {babu rahoto da ke jira} one {rahoto # yana jira} other {rahotanni # suna jira}}, {size} na hotuna da bidiyo",

@@ -200,7 +200,7 @@ export function StartFlow() {
         />
       );
     case "offline":
-      return <OfflineWelcomeView offline={offline} onBack={() => go("notice")} onContinue={() => go("choose")} />;
+      return <OfflineWelcomeView offline={offline} onBack={() => go("notice")} onContinue={() => (session?.code ? router.replace("/o") : go("choose"))} />;
     case "choose":
       return (
         <ChooseView

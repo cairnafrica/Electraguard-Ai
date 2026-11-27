@@ -42,7 +42,7 @@ function CitizenReceipt() {
   // Back from a sent receipt goes to the start, never back into the sent draft (R3).
   useEffect(() => {
     if (!justSent) return;
-    const onPop = () => router.replace("/o/start?view=choose");
+    const onPop = () => router.replace("/");
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, [justSent, router]);
@@ -88,7 +88,7 @@ function CitizenReceipt() {
       onRetry={(id) => item && void retryMedia(item.id, id)}
       onCheckStatus={() => router.push(`/status?code=${encodeURIComponent(receipt.receipt_code)}`)}
       onAnother={() => router.push("/o/new/what?as=citizen")}
-      onBack={() => router.replace("/o/start?view=choose")}
+      onBack={() => router.replace("/")}
     />
   );
 }
