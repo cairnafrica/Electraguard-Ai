@@ -90,7 +90,7 @@ export function ReceiptScreen() {
   // The report is sent: the phone's Back button goes Home, never back into the send steps (O-11).
   useEffect(() => {
     if (!justSent) return;
-    const home = citizen ? "/o/start?view=choose" : "/o";
+    const home = citizen ? "/" : "/o";
     const onPop = () => router.replace(home);
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
@@ -201,7 +201,7 @@ export function ReceiptScreen() {
         }}
         onView={citizen || item?.channel === "citizen" || !serverId ? undefined : () => router.replace(`/o/reports/${serverId}`)}
         onAnother={() => router.push(citizen ? "/o/new/what?as=citizen" : "/o/new/what")}
-        onHome={() => router.replace(citizen ? "/o/start?view=choose" : "/o")}
+        onHome={() => router.replace(citizen ? "/" : "/o")}
       />
       <input
         ref={chooseInput}

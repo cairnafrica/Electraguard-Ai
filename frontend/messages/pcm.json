@@ -919,6 +919,7 @@
       "reused": "Choose PIN wey you never use before, and no be the one wey dey your card."
     },
     "privacy": "Privacy notice",
+    "intro": "Look the introduction again",
     "storage": "For this phone: {reports, plural, =0 {no report dey wait} one {# report dey wait} other {# reports dey wait}}, {size} of media",
     "storageTitle": "For this phone",
     "storageLine": "{reports, plural, =0 {no report dey wait} one {# report dey wait} other {# reports dey wait}}, {size} of media",
