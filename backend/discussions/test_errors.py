@@ -39,7 +39,10 @@ class DiscussionErrorTests(TestCase):
         cls.foreign_code = make_code(cls.foreign_obs, "56789")
 
     def setUp(self):
+        from staff.test_support import install_verified_staff_login
+
         self.client = Client(enforce_csrf_checks=True)
+        install_verified_staff_login(self.client)
         self.future = (timezone.now() + timedelta(days=1)).isoformat()
 
     def post(self, url, data=None, key=None, **extra):

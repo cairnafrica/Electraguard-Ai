@@ -13,7 +13,7 @@ from django.utils import timezone
 from uuid import UUID
 
 from accounts.observer_auth import endpoint, error, validation
-from accounts.observer_credentials import rate_limit
+from accounts.observer_credentials import client_address, rate_limit
 from phone_channels.intake import public_organisation
 from privacy.redactor import redact
 from reports.idempotency import lock_key, request_digest
@@ -45,7 +45,7 @@ def _salted_hash(prefix: str, value: str) -> str:
 
 
 def _client_ip(request) -> str:
-    return (request.META.get("REMOTE_ADDR") or "unknown").strip()
+    return client_address(request)
 
 
 def _suppress_under_five(count: int):

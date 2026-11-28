@@ -52,8 +52,11 @@ class CommunityFeaturesTests(TestCase):
         call_command("load_reference_areas", verbosity=0)
 
     def setUp(self):
+        from staff.test_support import install_verified_staff_login
+
         cache.clear()
         self.addCleanup(cache.clear)
+        install_verified_staff_login(self.client)
 
     def coordinator_client(self, user):
         client = Client()
@@ -394,8 +397,11 @@ class CommunityBugfixTests(TestCase):
         call_command("load_reference_areas", verbosity=0)
 
     def setUp(self):
+        from staff.test_support import install_verified_staff_login
+
         cache.clear()
         self.addCleanup(cache.clear)
+        install_verified_staff_login(self.client)
 
     def coordinator_client(self):
         client = Client()

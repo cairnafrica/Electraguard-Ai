@@ -13,6 +13,7 @@ from django.utils import timezone
 from accounts.models import AccountSession, User
 from accounts.observer_auth import endpoint, error, validation, wat
 from accounts.organisations import org_scope
+from accounts.staff_sessions import staff_required
 
 from . import capabilities
 from .dashboard import incident_count
@@ -28,10 +29,7 @@ QUEUE_CURSOR = "coordinator-assignment-queue"
 
 
 def coordinator_required(request):
-    if not request.user.is_authenticated:
-        return error(401, "not_authenticated", "Sign in to continue.")
-    if not request.user.is_active or not request.user.has_role(User.Role.COORDINATOR):
-        return error(403, "forbidden", "Your role cannot do this.")
+    return staff_required(request, User.Role.COORDINATOR)
 
 
 def reviewer_info(reviewer):

@@ -7,6 +7,7 @@ from accounts.models import User
 from accounts.observer_auth import endpoint, error, validation, wat
 from accounts.observer_credentials import rate_limit
 from accounts.organisations import org_scope
+from accounts.staff_sessions import VERIFIED
 
 from .idempotency import idempotent
 from .incident_input import field
@@ -92,6 +93,8 @@ def access(request, reference, lock=False):
     role = viewer_role(request.user)
     if role not in (User.Role.OBSERVER, User.Role.REVIEWER):
         return error(403, "forbidden", "Your role cannot do this.")
+    if role == User.Role.REVIEWER and not request.session.get(VERIFIED):
+        return error(403, "totp_required", "Finish two-step verification to continue.")
     relation = "observer" if role == User.Role.OBSERVER else "assigned_reviewer"
     reports = org_scope(request, Report).filter(receipt_code__isnull=False, **{relation: request.user})
     if lock:

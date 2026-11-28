@@ -28,20 +28,11 @@ def legacy_role(user):
 @csrf_protect
 @transaction.atomic
 def sign_in(request):
-    # Django's CSRF decorator also covers unauthenticated login requests.
-    user = authenticate(
-        request, email=request.POST.get("email", ""), password=request.POST.get("password", "")
+    # Legacy password-only sign-in is disabled; staff must use /api/v1/auth/staff/sign-in with TOTP.
+    return JsonResponse(
+        {"detail": "Password-only sign-in is disabled; use two-step verification."},
+        status=403,
     )
-    if user is None or user.role not in User.Role.values:
-        return JsonResponse({"detail": "Invalid email or password."}, status=401)
-    authorized = User.objects.select_for_update().filter(
-        pk=user.pk, is_active=True, password=user.password,
-    ).exists()
-    if not authorized or StaffCredential.objects.filter(user=user, enforce_totp=True).exists():
-        return JsonResponse({"detail": "Invalid email or password."}, status=401)
-    login(request, user)
-    track_session(request, user)
-    return JsonResponse({"email": user.email, "role": legacy_role(user)})
 
 
 @never_cache

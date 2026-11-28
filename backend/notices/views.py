@@ -15,22 +15,20 @@ from django.utils.dateparse import parse_datetime
 from accounts.models import ObserverCode, User
 from accounts.observer_auth import endpoint, error, validation, wat
 from accounts.observer_credentials import rate_limit
+from accounts.staff_sessions import staff_required
 from reference.models import AreaDataset, resolve_place
 from reports.idempotency import lock_key, request_digest
 from reports.models import Report
 from staff.access import COORDINATORS
 from staff.audit import authorize, record
+from staff.fields import category as report_category, text_field
 
 from .filtering import validate_notice_content
 from .models import Notice, NoticeAnswer, NoticeRequest, Question
 
 
 def coordinator_required(request):
-    if not request.user.is_authenticated:
-        return error(401, "not_authenticated", "Sign in to continue.")
-    if request.user.role not in COORDINATORS and not any(r in COORDINATORS for r in request.user.additional_roles):
-        return error(403, "forbidden", "Only coordinators can manage notices.")
-    return None
+    return staff_required(request, *COORDINATORS)
 
 
 def observer_required(request):
@@ -120,7 +118,7 @@ def _checkin_cluster_hook(notice: Notice):
                 window_end=now,
             )
 
-        # Boost open reports in those wards of matching category
+        # Boost open reports in those wards of matching category (not already boosted).
         open_reports = Report.objects.filter(
             organisation=notice.organisation,
             status=Report.Status.SUBMITTED,
@@ -128,15 +126,21 @@ def _checkin_cluster_hook(notice: Notice):
         )
         for report in open_reports:
             r_area = (report.incident_details or {}).get("area") or {}
-            if r_area.get("ward_code") in wards:
-                sugg = report.review_suggestions or {}
-                sugg["urgency"] = {
-                    "value": "urgent",
-                    "reasons": ["checkin_cluster_boost"],
-                    "corrected_value": None,
-                }
-                report.review_suggestions = sugg
-                report.save(update_fields=["review_suggestions"])
+            if r_area.get("ward_code") not in wards:
+                continue
+            if cat and report_category(report).get("value") != cat:
+                continue
+            sugg = report.review_suggestions or {}
+            existing_urgency = sugg.get("urgency") or {}
+            if "checkin_cluster_boost" in (existing_urgency.get("reasons") or []):
+                continue
+            sugg["urgency"] = {
+                "value": "urgent",
+                "reasons": ["checkin_cluster_boost"],
+                "corrected_value": None,
+            }
+            report.review_suggestions = sugg
+            report.save(update_fields=["review_suggestions"])
 
 
 def _expire_stale_notices(organisation=None):
@@ -250,8 +254,14 @@ def create_notice(request, data):
     now = timezone.now()
     expires_at = now + timedelta(minutes=expires_in_minutes)
 
-    # Safety notices start as pending_approval; others go straight to sent
-    status = Notice.Status.PENDING_APPROVAL if notice_type == Notice.NoticeType.SAFETY else Notice.Status.SENT
+    # Two-person rule: every notice reaching observers requires a second coordinator to approve.
+    status = Notice.Status.PENDING_APPROVAL
+    raw_translations = data.get("translations") if isinstance(data.get("translations"), dict) else {}
+    translations = {
+        lang: val.strip()[:280]
+        for lang, val in raw_translations.items()
+        if lang in ("en", "pcm", "ha", "yo", "ig") and isinstance(val, str) and val.strip()
+    }
 
     notice = Notice.objects.create(
         organisation=request.user.organisation,
@@ -259,9 +269,10 @@ def create_notice(request, data):
         scope_code=scope_code,
         type=notice_type,
         text=text,
+        translations=translations,
         question=question,
         created_by=request.user,
-        approved_by=request.user if status == Notice.Status.SENT else None,
+        approved_by=None,
         status=status,
         expires_at=expires_at,
     )
@@ -324,14 +335,17 @@ def reject_notice(request, data=None, notice_id=None):
     if not notice:
         return error(404, "not_found", "Notice not found.")
 
-    note = (data or {}).get("note", "").strip() if isinstance(data, dict) else ""
+    if notice.status != Notice.Status.PENDING_APPROVAL:
+        return error(409, "conflict", "Only pending notices can be rejected.")
+
+    note = text_field(data.get("note") if isinstance(data, dict) else None)
     if not note:
         return validation({"note": {"code": "required", "message": "Provide a rejection note."}})
 
     notice.status = Notice.Status.WITHDRAWN
     notice.save(update_fields=["status"])
 
-    record(request.user.organisation_id, "reject_notice", "notice", str(notice.id), actor=request.user)
+    record(request.user.organisation_id, "reject_notice", "notice", str(notice.id), actor=request.user, content={"note": note})
     return JsonResponse({"status": "withdrawn"})
 
 
@@ -488,6 +502,7 @@ def observer_notices(request):
                 "answered_at": wat(a.answered_at_device),
             }
 
+    lang = request.GET.get("lang", "")
     items = []
     for n in qs:
         q_data = None
@@ -498,11 +513,13 @@ def observer_notices(request):
                 "text_by_lang": n.question.text_by_lang,
                 "answers": n.question.answers,
             }
+        localized_text = (n.translations or {}).get(lang) or n.text
         items.append({
             "id": str(n.id),
             "scope": {"kind": n.scope_kind, "code": n.scope_code},
             "type": n.type,
-            "text": n.text,
+            "text": localized_text,
+            "translations": n.translations or {},
             "question": q_data,
             "my_answer": my_answers.get(n.id),
             "expires_at": wat(n.expires_at),
@@ -531,6 +548,20 @@ def answer_notice(request, data, notice_id=None):
     now = timezone.now()
     if notice.status != Notice.Status.SENT or notice.expires_at <= now:
         return error(409, "notice_expired", "Notice has expired.")
+
+    # Scope check: if observer has a reported area, it must match the notice scope.
+    latest_report = (
+        Report.objects.filter(organisation_id=request.user.organisation_id, observer=request.user)
+        .exclude(status=Report.Status.WITHDRAWN)
+        .order_by("-created_at")
+        .first()
+    )
+    if latest_report and latest_report.incident_details:
+        area = latest_report.incident_details.get("area") or {}
+        if notice.scope_kind == "lga" and area.get("lga_code") and area.get("lga_code") != notice.scope_code:
+            return error(403, "out_of_scope", "You are not reporting from this notice's area.")
+        if notice.scope_kind == "ward" and area.get("ward_code") and area.get("ward_code") != notice.scope_code:
+            return error(403, "out_of_scope", "You are not reporting from this notice's area.")
 
     # Validate answer choice
     answer = data.get("answer")

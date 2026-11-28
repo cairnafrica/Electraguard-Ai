@@ -10,6 +10,7 @@ $env:POSTGRES_PORT     = if ($env:POSTGRES_PORT) { $env:POSTGRES_PORT } else { "
 $env:DJANGO_DEBUG      = "true"
 $env:DJANGO_SECRET_KEY = if ($env:DJANGO_SECRET_KEY) { $env:DJANGO_SECRET_KEY } else { "demo-only-secret-key-change-me-0123456789abcdef" }
 $env:FRONTEND_ORIGIN   = "http://localhost:3382"
+$env:DJANGO_AUTH_TRUSTED_PROXY_IPS = "127.0.0.1"
 $env:SIMULATOR_ENABLED = "true"
 $env:PRIVATE_MEDIA_ROOT = Join-Path (Split-Path -Parent $root) "demo-media"   # a folder next to the repository, never inside it
 $env:DJANGO_API_ORIGIN = "http://127.0.0.1:8182"
