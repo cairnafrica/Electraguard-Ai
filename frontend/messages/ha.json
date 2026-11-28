@@ -2345,7 +2345,47 @@
       "1": "Ka kai rahoton abin da ka gani, da harshenka. Idan hanyar sadarwa ta dawo, zai tafi da kansa.",
       "2": "Za ka sami lambar rasiti. Ka ajiye ta don duba rahotonka.",
       "3": "Mutumin da aka horar yana duba kowane rahoto. AI tana taimakawa wajen tsara su; mutum ne ke yanke shawara.",
-      "4": "Ana wallafa jimillar da aka duba bisa jiha a nan. Ba suna, ba kalmomi, ba hotuna."
+      "4": "Ana wallafa jimillar da aka duba bisa jiha a nan. Ba suna, ba kalmomi, ba hotuna.",
+      "note": "Mutanen da lambobin da ke cikin waɗannan hotuna ba na gaske ba ne.",
+      "panels": {
+        "1": {
+          "title": "A rumfar zaɓe",
+          "body": "Amina ta ga dogon layi kuma ta kai rahoto da harshenta. Bai kai minti ɗaya ba."
+        },
+        "2": {
+          "title": "Babu sabis",
+          "body": "Rahoton yana jira lafiya a wayarta, kuma zai aika da kansa idan sabis ya dawo."
+        },
+        "3": {
+          "title": "Kowace waya tana aiki",
+          "body": "Ba ka da wayar zamani? Danna lambar USSD ko aika SMS. Za ka sami lambar shaida."
+        },
+        "4": {
+          "title": "Sirri tun farko",
+          "body": "Ana cire sunaye da lambobin waya kafin kowa ya karanta rahoton."
+        },
+        "5": {
+          "title": "Mutum ne ke yanke shawara",
+          "body": "AI tana ba da shawarar rukuni. Ƙwararren mai dubawa yana karɓa, ko gyara, ko tambayar mai sa ido."
+        },
+        "6": {
+          "title": "Jimillar da aka duba, a fili",
+          "body": "Jimillar da aka duba ta jiha kawai ake wallafawa. Ana ɓoye lambobin da ke ƙasa da 5."
+        }
+      },
+      "screen": {
+        "unit": "Rumfar zaɓe {code}",
+        "receipt": "Lambar shaida {code}",
+        "redactLabel": "Rubutun rahoto",
+        "redacted": "Na ga {name} yana ba masu zaɓe kuɗi. Kira ni a {phone}.",
+        "name": "suna",
+        "phone": "lambar waya",
+        "confidence": "Tabbaci: babba",
+        "ask": "Tambayi mai sa ido",
+        "total": "Rahotanni {count} da aka duba a {state}",
+        "status": "{code}: an duba",
+        "hidden": "Ana ɓoye lambobin da ke ƙasa da 5."
+      }
     },
     "ways": {
       "title": "Hanyoyi uku na kai rahoto",

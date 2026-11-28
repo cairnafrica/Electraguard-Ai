@@ -15,7 +15,7 @@ import { CountUp } from "../_components/landing/CountUp";
 import { ArtEmptyResults, ArtRumour } from "../_components/landing/ExtraArt";
 import { InView } from "../_components/landing/InView";
 import { Story } from "../_components/landing/Story";
-import { ArtReceipt, ArtReport, ArtReview, ArtTotals } from "../_components/landing/StoryArt";
+import { StoryPanels } from "../_components/landing/StoryPanels";
 import { WayApp, WaySms, WayUssd } from "../_components/landing/WaysArt";
 import waysStyles from "../_components/landing/ways.module.css";
 import storyStyles from "../_components/landing/story.module.css";
@@ -42,8 +42,6 @@ export type HomeViewProps = {
   /** null when the guide list could not be read (the section then links to /guide only). */
   guides: Awaitable<GuideSummary[] | null>;
   check?: { state: CheckState; code: string };
-  /** The "Report what you saw" line in each language, for the language picker drawn in step 1 of the story. */
-  reportLines?: Partial<Record<Locale, string>>;
 };
 
 /** Link text with its arrow kept on the last word, so the arrow never wraps alone. */
@@ -64,14 +62,7 @@ function withArrow(text: string) {
 const REPORT_HREF = "/o/new/what?as=citizen";
 
 /** P-02 public home (landing plan §4): one polling day told in order, from the hero to the evening scene. */
-export function HomeView({ t, locale, results, guides, check, reportLines }: HomeViewProps) {
-  const lines: Partial<Record<Locale, string>> = { ...reportLines, [locale]: t("p02.report") };
-  const steps = [
-    { n: "1", art: <ArtReport locale={locale} lines={lines} outbox={t("p02.how.art.outbox")} /> },
-    { n: "2", art: <ArtReceipt /> },
-    { n: "3", art: <ArtReview suggested={t("p02.how.art.ai")} reviewed={t("p02.how.art.reviewed")} /> },
-    { n: "4", art: <ArtTotals /> },
-  ];
+export function HomeView({ t, locale, results, guides, check }: HomeViewProps) {
   const reportAction = (testId?: string) => (
     <div className={styles.actions}>
       <ButtonLink href={REPORT_HREF} data-testid={testId}>
@@ -131,33 +122,10 @@ export function HomeView({ t, locale, results, guides, check, reportLines }: Hom
         </InView>
       </section>
 
-      {/* 4.3 How a report travels */}
-      <Story className={storyStyles.story} labelledBy="p02-how">
-        <div className={storyStyles.track} data-story-track>
-          <div className={storyStyles.sticky} data-story-sticky>
-            <h2 id="p02-how" className={storyStyles.title}>{t("p02.how.title")}</h2>
-            <div className={storyStyles.rail} aria-hidden="true">
-              <span className={storyStyles.railLine} />
-              <span className={storyStyles.railFill} data-story-line />
-              <ol className={storyStyles.nodes}>
-                {steps.map((step) => (
-                  <li key={step.n} className={storyStyles.node} data-story-node>{step.n}</li>
-                ))}
-              </ol>
-            </div>
-            <ol className={storyStyles.steps}>
-              {steps.map((step) => (
-                <li key={step.n} className={storyStyles.step} data-story-step data-testid={`story-step-${step.n}`}>
-                  <div className={storyStyles.art}>{step.art}</div>
-                  <div className={storyStyles.copy}>
-                    <span className={storyStyles.no} aria-hidden="true">{step.n}</span>
-                    <p className={storyStyles.sentence}>{t(`p02.how.${step.n}`)}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </div>
+      {/* 4.3 How a report travels: six illustrated panels, one made-up report followed end to end */}
+      <Story className={`${storyStyles.story} eg-story-panels`} labelledBy="p02-how">
+        <h2 id="p02-how" className={storyStyles.title}>{t("p02.how.title")}</h2>
+        <StoryPanels t={t} />
       </Story>
 
       <div className={styles.cta}>{reportAction()}</div>

@@ -2345,7 +2345,47 @@
       "1": "O fi ohun tí o rí ránṣẹ́, ní èdè rẹ. Yóò tún ránṣẹ́ nígbà tí nẹ́tíwọ̀ọ̀kì bá padà dé.",
       "2": "Wàá gba kóòdù ìjẹ́rìísí. Pa á mọ́ láti ṣàyẹ̀wò ìròyìn rẹ.",
       "3": "Ènìyàn tí a kọ́ ń yẹ ìròyìn kọ̀ọ̀kan wò. AI ń ṣèrànwọ́ láti to wọ́n; ènìyàn ló ń pinnu.",
-      "4": "A ń gbé àpapọ̀ tí a ti yẹ̀wò jáde níbí ní ìpínlẹ̀ kọ̀ọ̀kan. Kì í ṣe orúkọ, ọ̀rọ̀ tàbí fọ́tò láé."
+      "4": "A ń gbé àpapọ̀ tí a ti yẹ̀wò jáde níbí ní ìpínlẹ̀ kọ̀ọ̀kan. Kì í ṣe orúkọ, ọ̀rọ̀ tàbí fọ́tò láé.",
+      "note": "Àwọn ènìyàn àti kóòdù inú àwòrán wọ̀nyí kì í ṣe ti gidi.",
+      "panels": {
+        "1": {
+          "title": "Ní ibùdó ìdìbò",
+          "body": "Amina rí ìlà gígùn, ó sì fi èdè rẹ̀ ròyìn rẹ̀. Kò tó ìṣẹ́jú kan."
+        },
+        "2": {
+          "title": "Kò sí nẹ́tíwọ́ọ̀kì",
+          "body": "Ìròyìn náà dúró láìléwu lórí fóònù rẹ̀, yóò sì fi ara rẹ̀ ránṣẹ́ nígbà tí nẹ́tíwọ́ọ̀kì bá padà."
+        },
+        "3": {
+          "title": "Fóònù èyíkéyìí ṣiṣẹ́",
+          "body": "Kò sí fóònù olóye? Tẹ kóòdù USSD tàbí fi SMS ránṣẹ́. Wàá ṣì rí kóòdù ìwé-ẹ̀rí gbà."
+        },
+        "4": {
+          "title": "Àṣírí rẹ wà ní ààbò",
+          "body": "A máa ń yọ orúkọ àti nọ́ńbà fóònù kúrò kí ẹnikẹ́ni tó ka ìròyìn náà."
+        },
+        "5": {
+          "title": "Ènìyàn ló ń pinnu",
+          "body": "AI ń dábàá ẹ̀ka kan. Olùyẹ̀wò tó gba ìdánilẹ́kọ̀ọ́ yóò gbà á, ṣàtúnṣe rẹ̀, tàbí bi olùwòye léèrè."
+        },
+        "6": {
+          "title": "Àpapọ̀ tí a ti yẹ̀wò, ní gbangba",
+          "body": "Àpapọ̀ tí a ti yẹ̀wò ní ìpínlẹ̀ kọ̀ọ̀kan nìkan la ń tẹ̀jáde. A máa ń fi nọ́ńbà tí kò tó 5 pamọ́."
+        }
+      },
+      "screen": {
+        "unit": "Ibùdó ìdìbò {code}",
+        "receipt": "Ìwé-ẹ̀rí {code}",
+        "redactLabel": "Ọ̀rọ̀ ìròyìn",
+        "redacted": "Mo rí {name} tó ń fún àwọn olùdìbò lówó. Pè mí sí {phone}.",
+        "name": "orúkọ",
+        "phone": "nọ́ńbà fóònù",
+        "confidence": "Ìgbẹ́kẹ̀lé: gíga",
+        "ask": "Bi olùwòye léèrè",
+        "total": "Ìròyìn {count} tí a ti yẹ̀wò ní {state}",
+        "status": "{code}: a ti yẹ̀ ẹ́ wò",
+        "hidden": "A máa ń fi nọ́ńbà tí kò tó 5 pamọ́."
+      }
     },
     "ways": {
       "title": "Ọ̀nà mẹ́ta láti fi ìròyìn ránṣẹ́",
