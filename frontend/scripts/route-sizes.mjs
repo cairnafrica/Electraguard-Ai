@@ -1,6 +1,6 @@
 // Route size report: gzip size of the JavaScript each page loads on its first visit.
 //
-//   node scripts/route-sizes.mjs [routes...]     (after `next build`)
+//   node scripts/route-sizes.mjs [--chunks] [routes...]     (after `next build`)
 //
 // For every page it reads the build's client reference manifest, takes every chunk its client
 // components need plus the framework's root chunks, and adds up their gzip sizes. Lazily
@@ -27,7 +27,8 @@ function manifests(dir) {
   return out;
 }
 
-const want = process.argv.slice(2);
+const showChunks = process.argv.includes("--chunks");
+const want = process.argv.slice(2).filter((a) => a !== "--chunks");
 const rows = [];
 for (const file of manifests(join(next, "server", "app"))) {
   const route =
@@ -46,7 +47,10 @@ for (const file of manifests(join(next, "server", "app"))) {
   }
   let total = 0;
   for (const c of chunks) if (existsSync(join(next, c))) total += size(c);
-  rows.push({ route, kb: total / 1024, chunks: chunks.size });
+  rows.push({ route, kb: total / 1024, chunks: chunks.size, files: [...chunks].sort() });
 }
 rows.sort((a, b) => a.route.localeCompare(b.route));
-for (const r of rows) console.log(`${r.route.padEnd(48)} ${r.kb.toFixed(1).padStart(7)} KB  (${r.chunks} chunks)`);
+for (const r of rows) {
+  console.log(`${r.route.padEnd(48)} ${r.kb.toFixed(1).padStart(7)} KB  (${r.chunks} chunks)`);
+  if (showChunks) for (const f of r.files) console.log(`    ${f}`);
+}
