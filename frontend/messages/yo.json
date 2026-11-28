@@ -2308,6 +2308,7 @@
   },
   "p02": {
     "heading": "Ṣé o rí ìṣòro ní ibùdó ìdìbò? Fi ìròyìn ránṣẹ́.",
+    "headingEmphasis": "Fi ìròyìn ránṣẹ́.",
     "lead": "ElectraGuard ń kọ ohun tí àwọn olùdìbò àti àwọn olùwòye tí a fọwọ́ sí rí ní ọjọ́ ìdìbò sílẹ̀. Àwọn olùyẹ̀wò tí a kọ́ ń yẹ ìròyìn kọ̀ọ̀kan wò, a sì ń gbé àpapọ̀ tí a ti yẹ̀wò jáde níbí.",
     "report": "Fi ohun tí o rí ránṣẹ́",
     "reportHint": "Kò sí àkọọ́lẹ̀, kò sí orúkọ. Wàá gba kóòdù ìjẹ́rìísí láti ṣàyẹ̀wò rẹ̀ lẹ́yìn náà.",
@@ -2350,27 +2351,33 @@
       "panels": {
         "1": {
           "title": "Ní ibùdó ìdìbò",
-          "body": "Amina rí ìlà gígùn, ó sì fi èdè rẹ̀ ròyìn rẹ̀. Kò tó ìṣẹ́jú kan."
+          "body": "Amina rí ìlà gígùn, ó sì fi èdè rẹ̀ ròyìn rẹ̀. Kò tó ìṣẹ́jú kan.",
+          "key": "fi èdè rẹ̀ ròyìn rẹ̀"
         },
         "2": {
           "title": "Kò sí nẹ́tíwọ́ọ̀kì",
-          "body": "Ìròyìn náà dúró láìléwu lórí fóònù rẹ̀, yóò sì fi ara rẹ̀ ránṣẹ́ nígbà tí nẹ́tíwọ́ọ̀kì bá padà."
+          "body": "Ìròyìn náà dúró láìléwu lórí fóònù rẹ̀, yóò sì fi ara rẹ̀ ránṣẹ́ nígbà tí nẹ́tíwọ́ọ̀kì bá padà.",
+          "key": "fi ara rẹ̀ ránṣẹ́"
         },
         "3": {
           "title": "Fóònù èyíkéyìí ṣiṣẹ́",
-          "body": "Kò sí fóònù olóye? Tẹ kóòdù USSD tàbí fi SMS ránṣẹ́. Wàá ṣì rí kóòdù ìwé-ẹ̀rí gbà."
+          "body": "Kò sí fóònù olóye? Tẹ kóòdù USSD tàbí fi SMS ránṣẹ́. Wàá ṣì rí kóòdù ìwé-ẹ̀rí gbà.",
+          "key": "kóòdù ìwé-ẹ̀rí"
         },
         "4": {
           "title": "Àṣírí rẹ wà ní ààbò",
-          "body": "A máa ń yọ orúkọ àti nọ́ńbà fóònù kúrò kí ẹnikẹ́ni tó ka ìròyìn náà."
+          "body": "A máa ń yọ orúkọ àti nọ́ńbà fóònù kúrò kí ẹnikẹ́ni tó ka ìròyìn náà.",
+          "key": "yọ orúkọ àti nọ́ńbà fóònù kúrò"
         },
         "5": {
           "title": "Ènìyàn ló ń pinnu",
-          "body": "AI ń dábàá ẹ̀ka kan. Olùyẹ̀wò tó gba ìdánilẹ́kọ̀ọ́ yóò gbà á, ṣàtúnṣe rẹ̀, tàbí bi olùwòye léèrè."
+          "body": "AI ń dábàá ẹ̀ka kan. Olùyẹ̀wò tó gba ìdánilẹ́kọ̀ọ́ yóò gbà á, ṣàtúnṣe rẹ̀, tàbí bi olùwòye léèrè.",
+          "key": "Olùyẹ̀wò tó gba ìdánilẹ́kọ̀ọ́"
         },
         "6": {
           "title": "Àpapọ̀ tí a ti yẹ̀wò, ní gbangba",
-          "body": "Àpapọ̀ tí a ti yẹ̀wò ní ìpínlẹ̀ kọ̀ọ̀kan nìkan la ń tẹ̀jáde. A máa ń fi nọ́ńbà tí kò tó 5 pamọ́."
+          "body": "Àpapọ̀ tí a ti yẹ̀wò ní ìpínlẹ̀ kọ̀ọ̀kan nìkan la ń tẹ̀jáde. A máa ń fi nọ́ńbà tí kò tó 5 pamọ́.",
+          "key": "Àpapọ̀ tí a ti yẹ̀wò ní ìpínlẹ̀ kọ̀ọ̀kan nìkan la ń tẹ̀jáde"
         }
       },
       "screen": {

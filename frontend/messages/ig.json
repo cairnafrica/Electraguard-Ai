@@ -2308,6 +2308,7 @@
   },
   "p02": {
     "heading": "Ị hụrụ nsogbu n'ebe ntuli aka? Kọọ ya.",
+    "headingEmphasis": "Kọọ ya.",
     "lead": "ElectraGuard na-edekọ ihe ndị ntuli aka na ndị nlebanya a kwadoro hụrụ n'ụbọchị ntuli aka. Ndị nyocha a zụrụ azụ na-enyocha akụkọ ọ bụla, a na-ebipụtakwa ngụkọta enyochara ebe a.",
     "report": "Kọọ ihe ị hụrụ",
     "reportHint": "Enweghị akaụntụ, enweghị aha. Ị ga-enweta koodu nnata iji lelee ya emesịa.",
@@ -2350,27 +2351,33 @@
       "panels": {
         "1": {
           "title": "N'ebe ntuli aka",
-          "body": "Amina hụrụ ogologo ahịrị, o jiri asụsụ ya kọọ ya. Ọ dịghị eru otu nkeji."
+          "body": "Amina hụrụ ogologo ahịrị, o jiri asụsụ ya kọọ ya. Ọ dịghị eru otu nkeji.",
+          "key": "jiri asụsụ ya kọọ ya"
         },
         "2": {
           "title": "Enweghị netwọk",
-          "body": "Akụkọ ahụ na-echere n'enweghị nsogbu na ekwentị ya, ọ ga-eziga onwe ya mgbe netwọk laghachiri."
+          "body": "Akụkọ ahụ na-echere n'enweghị nsogbu na ekwentị ya, ọ ga-eziga onwe ya mgbe netwọk laghachiri.",
+          "key": "ga-eziga onwe ya"
         },
         "3": {
           "title": "Ekwentị ọ bụla na-arụ ọrụ",
-          "body": "Ị nweghị smartphone? Pịa koodu USSD ma ọ bụ ziga SMS. Ị ka ga-enweta koodu nnata."
+          "body": "Ị nweghị smartphone? Pịa koodu USSD ma ọ bụ ziga SMS. Ị ka ga-enweta koodu nnata.",
+          "key": "koodu nnata"
         },
         "4": {
           "title": "Nzuzo site na mmalite",
-          "body": "A na-ewepụ aha na nọmba ekwentị tupu onye ọ bụla agụọ akụkọ ahụ."
+          "body": "A na-ewepụ aha na nọmba ekwentị tupu onye ọ bụla agụọ akụkọ ahụ.",
+          "key": "na-ewepụ aha na nọmba ekwentị"
         },
         "5": {
           "title": "Mmadụ na-ekpebi",
-          "body": "AI na-atụ aro otu ụdị. Onye nyocha a zụrụ azụ na-anabata ya, mezie ya, ma ọ bụ jụọ onye nlekọta."
+          "body": "AI na-atụ aro otu ụdị. Onye nyocha a zụrụ azụ na-anabata ya, mezie ya, ma ọ bụ jụọ onye nlekọta.",
+          "key": "Onye nyocha a zụrụ azụ"
         },
         "6": {
           "title": "Ngụkọta enyochara, n'ihu ọha",
-          "body": "Ọ bụ naanị ngụkọta enyochara n'otu steeti ka anyị na-ebipụta. A na-ezo nọmba ndị na-erughị 5."
+          "body": "Ọ bụ naanị ngụkọta enyochara n'otu steeti ka anyị na-ebipụta. A na-ezo nọmba ndị na-erughị 5.",
+          "key": "Ọ bụ naanị ngụkọta enyochara n'otu steeti ka anyị na-ebipụta"
         }
       },
       "screen": {

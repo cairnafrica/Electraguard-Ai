@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { Translate } from "../../../../lib/i18n";
 import { PanelMedia } from "./PanelMedia";
 import styles from "./story-panels.module.css";
+import motion from "./text-motion/textMotion.module.css";
 
 /*
  * "How a report travels" as six illustrated panels (docs/design/redesign/ART-AND-FLOW-PLAN.md §3).
@@ -127,6 +128,19 @@ function screens(t: Translate): Array<{ pos: Pos; body: ReactNode }> {
   ];
 }
 
+/** The sentence with its key phrase (written per language in p02.how.panels.N.key) marked for the highlight. A phrase not found leaves the sentence plain. */
+function withKey(body: string, key: string) {
+  const at = key ? body.indexOf(key) : -1;
+  if (at < 0) return body;
+  return (
+    <>
+      {body.slice(0, at)}
+      <span className={motion.key}>{key}</span>
+      {body.slice(at + key.length)}
+    </>
+  );
+}
+
 export function StoryPanels({ t }: { t: Translate }) {
   const items = screens(t);
   return (
@@ -144,7 +158,7 @@ export function StoryPanels({ t }: { t: Translate }) {
                 <span className={styles.no} aria-hidden="true">{n}</span>
                 <div className={styles.text}>
                   <h3 className={styles.panelTitle}>{t(`p02.how.panels.${n}.title`)}</h3>
-                  <p className={styles.body}>{t(`p02.how.panels.${n}.body`)}</p>
+                  <p className={styles.body}>{withKey(t(`p02.how.panels.${n}.body`), t(`p02.how.panels.${n}.key`))}</p>
                 </div>
               </div>
             </li>

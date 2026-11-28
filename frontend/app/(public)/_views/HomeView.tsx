@@ -20,6 +20,10 @@ import { WayApp, WaySms, WayUssd } from "../_components/landing/WaysArt";
 import waysStyles from "../_components/landing/ways.module.css";
 import storyStyles from "../_components/landing/story.module.css";
 import { CATEGORY_ROWS, USSD_SERVICE_CODE } from "../_lib/public";
+import { KeyChars } from "../_components/landing/text-motion/KeyChars";
+import { HeroHeading } from "../_components/landing/text-motion/HeroHeading";
+import { TextMotion } from "../_components/landing/text-motion/TextMotion";
+import { WordTitle } from "../_components/landing/text-motion/WordTitle";
 import styles from "./home.module.css";
 
 export type HomeResults =
@@ -42,6 +46,8 @@ export type HomeViewProps = {
   /** null when the guide list could not be read (the section then links to /guide only). */
   guides: Awaitable<GuideSummary[] | null>;
   check?: { state: CheckState; code: string };
+  /** True when the request asked to save data (Save-Data: on): the page's text motion is off from the first paint. */
+  still?: boolean;
 };
 
 /** Link text with its arrow kept on the last word, so the arrow never wraps alone. */
@@ -59,10 +65,25 @@ function withArrow(text: string) {
   );
 }
 
+/** Stands in for the USSD code while the sentence is split around it. */
+const USSD_MARK = "\u0001";
+
 const REPORT_HREF = "/o/new/what?as=citizen";
 
 /** P-02 public home (landing plan §4): one polling day told in order, from the hero to the evening scene. */
-export function HomeView({ t, locale, results, guides, check }: HomeViewProps) {
+export function HomeView({ t, locale, results, guides, check, still }: HomeViewProps) {
+  /** The USSD code is written one character per span so it can type in; the rest of the sentence stays plain text. */
+  const basicPhone = (text: string) => {
+    const parts = text.split(USSD_MARK);
+    if (parts.length !== 2) return parts.join(USSD_SERVICE_CODE);
+    return (
+      <>
+        {parts[0]}
+        <KeyChars code={USSD_SERVICE_CODE} />
+        {parts[1]}
+      </>
+    );
+  };
   const reportAction = (testId?: string) => (
     <div className={styles.actions}>
       <ButtonLink href={REPORT_HREF} data-testid={testId}>
@@ -73,12 +94,13 @@ export function HomeView({ t, locale, results, guides, check }: HomeViewProps) {
   );
 
   return (
-    <div className={styles.home}>
+    <div className={styles.home} data-tm-root="" data-tm={still ? "still" : undefined}>
+      <TextMotion />
       {/* 4.2 The polling unit: the statement on the left, the render laid straight on the paper on the right. */}
       <section id="home-hero" className={styles.hero} aria-labelledby="p02-title">
         <HeroArt name="hero" className={styles.art} width={2200} height={920} phone={{ width: 780, height: 600 }} data-testid="home-art" />
         <div className={styles.sky}>
-          <h1 id="p02-title" className={styles.title}>{t("p02.heading")}</h1>
+          <HeroHeading id="p02-title" className={styles.title} text={t("p02.heading")} emphasis={t("p02.headingEmphasis")} />
           <p className={styles.lead}>{t("p02.lead")}</p>
           <div className={styles.heroActions}>
             <ButtonLink href={REPORT_HREF} data-testid="home-report">
@@ -93,7 +115,7 @@ export function HomeView({ t, locale, results, guides, check }: HomeViewProps) {
           <p className={styles.basic}>
             <PhoneIcon size={24} className={styles.basicIcon} />
             <span>
-              {t("p02.basicPhone", { ussd: USSD_SERVICE_CODE, shortCode: SMS_SHORT_CODE })}
+              {basicPhone(t("p02.basicPhone", { ussd: USSD_MARK, shortCode: SMS_SHORT_CODE }))}
               <TestNumberNote label={t("pub.testNumbers")} />
               <Link href="/phone">{t("p02.tryPhone")}</Link>
             </span>
@@ -124,7 +146,7 @@ export function HomeView({ t, locale, results, guides, check }: HomeViewProps) {
 
       {/* 4.3 How a report travels: six illustrated panels, one made-up report followed end to end */}
       <Story className={`${storyStyles.story} eg-story-panels`} labelledBy="p02-how">
-        <h2 id="p02-how" className={storyStyles.title}>{t("p02.how.title")}</h2>
+        <WordTitle id="p02-how" className={storyStyles.title} text={t("p02.how.title")} />
         <StoryPanels t={t} />
       </Story>
 
@@ -132,7 +154,7 @@ export function HomeView({ t, locale, results, guides, check }: HomeViewProps) {
 
       {/* 4.6 Three ways to report */}
       <section className={styles.ways} aria-labelledby="p02-ways">
-        <h2 id="p02-ways" className={styles.heading}>{t("p02.ways.title")}</h2>
+        <WordTitle id="p02-ways" className={styles.heading} text={t("p02.ways.title")} />
         <ul className={styles.wayList}>
           <li className={styles.wayItem}>
             <InView className={`${waysStyles.way} ${styles.wayArt}`} once={false}>
@@ -183,7 +205,7 @@ export function HomeView({ t, locale, results, guides, check }: HomeViewProps) {
             <span className={styles.stamp}>{t("p02.rumour.stamp")}</span>
           </div>
           <div className={styles.rumourText}>
-            <h2 id="p02-rumour" className={styles.heading}>{t("p08.homeCard.title")}</h2>
+            <WordTitle id="p02-rumour" className={styles.heading} text={t("p08.homeCard.title")} />
             <p className={styles.text}>{t("p08.homeCard.body")}</p>
             <ButtonLink variant="secondary" href="/check" data-testid="home-check-rumour">
               {t("p08.homeCard.link")}
@@ -195,7 +217,7 @@ export function HomeView({ t, locale, results, guides, check }: HomeViewProps) {
 
       {/* 4.8 Questions and guides */}
       <section className={styles.help} aria-labelledby="p02-help">
-        <h2 id="p02-help" className={styles.heading}>{t("p02.help.title")}</h2>
+        <WordTitle id="p02-help" className={styles.heading} text={t("p02.help.title")} />
         <ul className={styles.links}>
           <li>
             <Link href="/ask">
@@ -252,7 +274,7 @@ function ResultsHead({ results: pending, t }: { results: Awaitable<HomeResults>;
   const results = useSettled(pending);
   return (
     <div className={styles.resHead}>
-      <h2 id="p02-results" className={styles.sectionTitle}>{t("p02.results.title")}</h2>
+      <WordTitle id="p02-results" className={styles.sectionTitle} text={t("p02.results.title")} />
       {results.kind === "published" ? (
         <Link className={styles.resLink} href="/results">{t("p02.results.open")}</Link>
       ) : null}

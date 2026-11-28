@@ -2307,6 +2307,7 @@
   },
   "p02": {
     "heading": "Saw a problem at a polling unit? Report it.",
+    "headingEmphasis": "Report it.",
     "lead": "ElectraGuard records what voters and accredited observers see on election day. Trained reviewers check every report, and reviewed totals are published here.",
     "report": "Report what you saw",
     "reportHint": "No account and no name. You get a receipt code to check it later.",
@@ -2349,27 +2350,33 @@
       "panels": {
         "1": {
           "title": "At the polling unit",
-          "body": "Amina sees a long queue and reports it in her own language. It takes under a minute."
+          "body": "Amina sees a long queue and reports it in her own language. It takes under a minute.",
+          "key": "reports it in her own language"
         },
         "2": {
           "title": "No signal",
-          "body": "The report waits safely on her phone and sends by itself when the network returns."
+          "body": "The report waits safely on her phone and sends by itself when the network returns.",
+          "key": "sends by itself"
         },
         "3": {
           "title": "Any phone works",
-          "body": "No smartphone? Dial the USSD code or send an SMS. You still get a receipt code."
+          "body": "No smartphone? Dial the USSD code or send an SMS. You still get a receipt code.",
+          "key": "a receipt code"
         },
         "4": {
           "title": "Private by design",
-          "body": "Names and phone numbers are taken out before anyone reads the report."
+          "body": "Names and phone numbers are taken out before anyone reads the report.",
+          "key": "Names and phone numbers are taken out"
         },
         "5": {
           "title": "A person decides",
-          "body": "AI suggests a category. A trained reviewer accepts it, corrects it or asks the observer."
+          "body": "AI suggests a category. A trained reviewer accepts it, corrects it or asks the observer.",
+          "key": "A trained reviewer"
         },
         "6": {
           "title": "Reviewed totals, in public",
-          "body": "Only reviewed totals by state are published. Numbers below 5 are hidden."
+          "body": "Only reviewed totals by state are published. Numbers below 5 are hidden.",
+          "key": "Only reviewed totals by state are published"
         }
       },
       "screen": {
