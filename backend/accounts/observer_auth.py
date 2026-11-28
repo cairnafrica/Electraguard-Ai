@@ -20,7 +20,7 @@ from django.views.decorators.cache import never_cache
 
 from .models import AccountSession, ObserverCode, ObserverSecurityAlert, User
 from .observer_credentials import (
-    CODE_WINDOW, DAY, TOKEN_LIFE, client_address, digest, locked_throttle, normalize_code, pin_hash,
+    CODE_WINDOW, DAY, SETUP_DUMMY_HASH, TOKEN_LIFE, client_address, digest, locked_throttle, normalize_code, pin_hash,
     rate_limit, too_simple, verify_pin,
 )
 from .observer_sessions import end_sessions, start_observer_session
@@ -223,7 +223,7 @@ def authenticate_code(request, code, pin):
     code_row = locked_throttle("code", code)
     credential = org_scope(request, ObserverCode, credential={"code": code}).select_for_update().first()
     setup = len(pin) == 8
-    encoded = (credential.setup_hash if setup else credential.pin_hash) if credential else ""
+    encoded = (credential.setup_hash if setup else credential.pin_hash) if credential else (SETUP_DUMMY_HASH if setup else "")
     correct = verify_pin(pin, encoded)
     if correct and credential.status == Status.REVOKED:
         return error(403, "code_revoked", "This code is no longer active. Ask your coordinator for a new one.")

@@ -28,7 +28,10 @@ class MessageErrorTests(TestCase):
     create = test_v1_reports.ObserverReportTests.create
 
     def setUp(self):
+        from staff.test_support import install_verified_staff_login
+
         test_v1_reports.ObserverReportTests.setUp(self)
+        install_verified_staff_login(self.client)
         self.report = Report.objects.get(pk=self.create()["id"])
         self.path = f"/api/v1/reports/{self.report.pk}/messages"
         self.reviewer = User.objects.create_user("msg-reviewer@example.test", role=User.Role.REVIEWER)
