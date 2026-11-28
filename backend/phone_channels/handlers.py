@@ -40,7 +40,7 @@ def place(code):
 
 
 def status_text(organisation, code, simulated):
-    report = Report.objects.filter(organisation=organisation, receipt_code=code).first()
+    report = Report.objects.filter(organisation=organisation, receipt_code=code, observer__isnull=True).first()
     if report is None or bool(report.incident_details.get("simulated")) != simulated:
         return "We could not find that code."
     states = {

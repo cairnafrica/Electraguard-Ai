@@ -125,7 +125,7 @@ def receipt_status(request, receipt_code):
         return invalid_code()
     events = org_scope(request, ReviewEvent, public=True).filter(report_id=OuterRef("pk")).order_by("-version")
     closed = events.filter(action=Action.CLOSE)
-    report = public_reports(request).filter(receipt_code=code).annotate(
+    report = public_reports(request).filter(receipt_code=code, observer__isnull=True).annotate(
         last_change=Coalesce(Subquery(events.values("created_at")[:1], output_field=DateTimeField()), "created_at"),
         outcome=Subquery(closed.values("change__outcome")[:1]),
     ).first()

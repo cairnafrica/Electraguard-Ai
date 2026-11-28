@@ -123,6 +123,8 @@ def verify(request):
     ).first() if first and dates else None
     previous_hash = previous.hash if previous else GENESIS
     sequence = previous.sequence if previous else 0
+    from reports.models import ReviewEvent
+
     checked = 0
     broken = None
     for event in events.iterator():
@@ -130,6 +132,15 @@ def verify(request):
         if event.sequence != sequence + 1 or event.prev_hash != previous_hash or event.hash != event_hash(event):
             broken = str(event.pk)
             break
+        if event.object_type == "report" and event.object_id and event.version is not None:
+            rev = ReviewEvent.objects.filter(
+                organisation_id=event.organisation_id,
+                report_id=event.object_id,
+                version=event.version,
+            ).only("change").first()
+            if rev is None or digest(rev.change) != event.content_digest:
+                broken = str(event.pk)
+                break
         sequence = event.sequence
         previous_hash = event.hash
     return JsonResponse({

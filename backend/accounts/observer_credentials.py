@@ -18,6 +18,7 @@ ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
 ALIASES = str.maketrans("OIL", "011")
 HASHER = PBKDF2PasswordHasher()
 PIN_ITERATIONS = 1_000_000
+SETUP_PIN_ITERATIONS = 100_000
 # Same KDF and work factor for absent and present credentials.
 DUMMY_HASH = f"pbkdf2_sha256${PIN_ITERATIONS}$public-dummy-salt$invalid"
 SETUP_PIN_LIFE = timedelta(days=14)
@@ -47,8 +48,8 @@ def generate_code():
     return f"OBS-{payload}{check_symbol(payload)}"
 
 
-def pin_hash(pin):
-    return HASHER.encode(pin, HASHER.salt(), iterations=PIN_ITERATIONS)
+def pin_hash(pin, iterations=PIN_ITERATIONS):
+    return HASHER.encode(pin, HASHER.salt(), iterations=iterations)
 
 
 def verify_pin(pin, encoded):
@@ -59,8 +60,8 @@ def new_setup_pin(credential):
     pin = f"{secrets.randbelow(100_000_000):08d}"
     while credential.setup_hash and verify_pin(pin, credential.setup_hash):
         pin = f"{secrets.randbelow(100_000_000):08d}"
-    credential.setup_hash = pin_hash(pin)
-    credential.setup_prefix_hash = pin_hash(pin[:6])
+    credential.setup_hash = pin_hash(pin, iterations=SETUP_PIN_ITERATIONS)
+    credential.setup_prefix_hash = pin_hash(pin[:6], iterations=SETUP_PIN_ITERATIONS)
     credential.setup_expires_at = timezone.now() + SETUP_PIN_LIFE
     credential.pin_hash = ""
     credential.token_digest = None

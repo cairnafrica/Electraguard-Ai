@@ -135,6 +135,15 @@ def simulator_endpoint(method, *, send=False):
             retry = rate_limit("simulator-request", browser, 60, 600)
             if retry is not None:
                 return limited(retry)
+            if send:
+                peer = request.META.get("REMOTE_ADDR") or "unknown"
+                if peer in settings.AUTH_TRUSTED_PROXY_IPS:
+                    forwarded = (request.META.get("HTTP_X_FORWARDED_FOR") or "").split(",")[0].strip()
+                    if forwarded:
+                        peer = forwarded
+                addr_retry = rate_limit("simulator-address", peer, 10, 3600)
+                if addr_retry is not None:
+                    return limited(addr_retry)
             try:
                 result = view(request, simulator, data)
             except ChannelLimited as exc:
