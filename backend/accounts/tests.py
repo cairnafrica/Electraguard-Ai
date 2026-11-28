@@ -100,7 +100,7 @@ class AccountOffboardingTests(TestCase):
             "/api/auth/sign-in", {"email": self.reviewer.email, "password": TEST_PASSWORD},
             HTTP_X_CSRFTOKEN=csrf,
         )
-        self.assertEqual(response.status_code, 401)
+        self.assertEqual(response.status_code, 403)
 
         offboard(self.reviewer.email, self.admin.email)
         audit = AccountOffboarding.objects.get(account=self.reviewer)
@@ -229,15 +229,14 @@ class SessionAndRoleTests(TestCase):
         self.assertEqual(self.client.get(self.me).status_code, 403)
         self.assertEqual(self.client.post(
             self.sign_in, self.credentials(role), HTTP_X_CSRFTOKEN=self.csrf(),
-        ).status_code, 200)
+        ).status_code, 403)
+        self.client.force_login(self.users[role])
+        self.assertEqual(self.client.get(self.me).status_code, 200)
 
     def test_every_role_can_access_only_its_own_workspace(self):
         for role, user in self.users.items():
             with self.subTest(role=role):
-                response = self.client.post(
-                    self.sign_in, self.credentials(role), HTTP_X_CSRFTOKEN=self.csrf()
-                )
-                self.assertEqual(response.status_code, 200)
+                self.client.force_login(user)
                 expected_role = User.Role.ADMINISTRATOR if role == User.Role.COORDINATOR else role
                 self.assertEqual(self.client.get(self.me).json(), {"email": user.email, "role": expected_role})
                 for workspace in User.Role:
@@ -260,7 +259,7 @@ class SessionAndRoleTests(TestCase):
         credentials["password"] = "incorrect"
         self.assertEqual(
             self.client.post(self.sign_in, credentials, HTTP_X_CSRFTOKEN=self.csrf()).status_code,
-            401,
+            403,
         )
         self.assertEqual(self.client.get(self.me).status_code, 403)
 

@@ -8,7 +8,7 @@ from django.http import JsonResponse
 
 from accounts.models import User
 from accounts.observer_auth import endpoint, error, validation
-from accounts.observer_credentials import rate_limit
+from accounts.observer_credentials import client_address, rate_limit
 from reports.incident_input import field
 from reports.structured_input import clean_text
 
@@ -156,7 +156,7 @@ def guide(request, slug):
 
 @endpoint("POST", max_body_bytes=8192)
 def ask(request, data):
-    address = request.session.session_key or request.META.get("REMOTE_ADDR", "")
+    address = client_address(request)
     retry = rate_limit("ask", address, 20, 60)
     if retry is not None:
         return error(429, "rate_limited", "Try again later.", retry=retry)

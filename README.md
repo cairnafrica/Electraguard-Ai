@@ -245,7 +245,7 @@ pip install -r backend/requirements.txt
 # The backend reads POSTGRES_* and the other settings from .env in the repository root
 python backend/manage.py migrate
 python backend/manage.py load_reference_areas
-python backend/manage.py provision_account --email you@example.org --role coordinator
+python backend/manage.py provision_account --email you@example.org --role coordinator   # TOTP enforced on sign-in; invite more staff from /s/admin (ADM-03)
 python backend/manage.py issue_observer_codes --count 10 --label "Local test"
 python backend/manage.py runserver 127.0.0.1:8000
 ```

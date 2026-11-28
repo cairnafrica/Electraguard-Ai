@@ -48,6 +48,21 @@ def discard(request):
     rotate_token(request)
 
 
+def staff_required(request, *roles, not_found_on_forbidden=False):
+    from .observer_auth import error
+
+    user = getattr(request, "user", None)
+    if not user or not user.is_authenticated or not user.is_active:
+        return error(401, "not_authenticated", "Sign in to continue.")
+    if roles and not any(user.has_role(role) for role in roles):
+        if not_found_on_forbidden:
+            return error(404, "not_found", "We could not find that.")
+        return error(403, "forbidden", "You do not have access to this operation.")
+    if not request.session.get(VERIFIED):
+        return error(403, "totp_required", "Finish two-step verification to continue.")
+    return None
+
+
 def pending_status(user):
     enrolled = StaffCredential.objects.filter(user=user).exclude(secret="").exists()
     return "totp_required" if enrolled else "totp_enrolment_required"

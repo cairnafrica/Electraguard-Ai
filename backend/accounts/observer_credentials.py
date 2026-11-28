@@ -1,8 +1,11 @@
 import re
 import secrets
 from hashlib import sha256
+from ipaddress import ip_address, ip_network
 from math import ceil
 from datetime import timedelta
+
+from django.conf import settings
 
 from django.contrib.auth.hashers import PBKDF2PasswordHasher
 from django.db import transaction
@@ -92,6 +95,42 @@ def locked_throttle(namespace, value):
     key = sha256(f"code:{value}".encode()).hexdigest() if namespace == "code" else digest(namespace, value)
     row, _ = AuthThrottle.objects.select_for_update().get_or_create(key=key)
     return row
+
+
+def _is_trusted_proxy(peer):
+    if not peer:
+        return False
+    try:
+        addr = ip_address(peer)
+    except ValueError:
+        return False
+    for entry in getattr(settings, "AUTH_TRUSTED_PROXY_IPS", ()):
+        if isinstance(entry, str):
+            try:
+                if "/" in entry:
+                    if addr in ip_network(entry, strict=False):
+                        return True
+                elif addr == ip_address(entry):
+                    return True
+            except ValueError:
+                continue
+        elif hasattr(entry, "network_address") and addr in entry:
+            return True
+    return False
+
+
+def client_address(request):
+    peer = (request.META.get("REMOTE_ADDR") or "").strip()
+    address = peer or "unknown"
+    if _is_trusted_proxy(peer):
+        # The trusted ingress overwrites this header; take the first valid IP.
+        forwarded = (request.META.get("HTTP_X_FORWARDED_FOR") or "").split(",")[0].strip()
+        if forwarded:
+            try:
+                address = str(ip_address(forwarded))
+            except ValueError:
+                pass
+    return address
 
 
 @transaction.atomic

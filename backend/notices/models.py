@@ -37,6 +37,7 @@ class Notice(OrganisationOwned):
     scope_code = models.CharField(max_length=64)
     type = models.CharField(max_length=32, choices=NoticeType.choices)
     text = models.CharField(max_length=280)
+    translations = models.JSONField(default=dict, blank=True)
     question = models.ForeignKey(Question, null=True, blank=True, on_delete=models.SET_NULL, related_name="notices")
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
     approved_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT, related_name="+")

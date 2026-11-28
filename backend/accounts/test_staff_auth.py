@@ -126,7 +126,7 @@ class StaffAuthTests(TestCase):
         self.assertEqual(self.verify(another, self.code(secret, 1)).status_code, 200)
         legacy = Client()
         response = legacy.post("/api/auth/sign-in", {"email": self.reviewer.email, "password": PASSWORD})
-        self.assertEqual(response.status_code, 401)
+        self.assertEqual(response.status_code, 403)
 
     def test_verified_session_idle_absolute_and_sign_out_everywhere(self):
         secret, response = self.enrol(self.reviewer, self.client)
@@ -205,7 +205,7 @@ class StaffAuthTests(TestCase):
         ), 401, "invalid_credentials")
         account = User.objects.get(email=body["email"])
         self.assertEqual(account.application_roles, body["roles"])
-        self.assertEqual(Client().post("/api/auth/sign-in", {"email": account.email, "password": PASSWORD}).status_code, 401)
+        self.assertEqual(Client().post("/api/auth/sign-in", {"email": account.email, "password": PASSWORD}).status_code, 403)
 
         another = self.admin_post(self.client, "", {**body, "email": "expired@example.test"})
         old_token = another.json()["invite"]["url"].split("=", 1)[1]

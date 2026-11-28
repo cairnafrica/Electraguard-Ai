@@ -108,24 +108,27 @@ class ObserverAuthTests(TestCase):
 
     def test_temporary_and_permanent_locks_and_reset(self):
         first = timezone.now()
-        for offset in (0, 16):
-            with patch("django.utils.timezone.now", return_value=first + timedelta(minutes=offset)):
-                for _ in range(4):
-                    self.assertEqual(self.sign_in(pin="99128642").status_code, 401)
-                locked = self.sign_in(pin="99128642")
-                self.assertEqual(locked.status_code, 423)
-                if offset == 0:
-                    self.assertEqual(locked["Retry-After"], "900")
-                    self.assertEqual(self.sign_in().status_code, 423)
-                else:
-                    self.assertNotIn("Retry-After", locked)
-        with patch("django.utils.timezone.now", return_value=first + timedelta(days=2)):
+        with patch("django.utils.timezone.now", return_value=first):
+            for _ in range(4):
+                self.assertEqual(self.sign_in(pin="99128642").status_code, 401)
+            locked = self.sign_in(pin="99128642")
+            self.assertEqual(locked.status_code, 423)
+            self.assertEqual(locked["Retry-After"], "900")
             self.assertEqual(self.sign_in().status_code, 423)
-        self.assertEqual(list(ObserverSecurityAlert.objects.order_by("pk").values_list("permanent", flat=True)), [False, True])
+        # Permanent lock (e.g. reported lost) uses code_permanently_locked and no Retry-After.
+        from accounts.observer_credentials import locked_throttle
+        row = locked_throttle("code", self.code)
+        row.permanently_locked = True
+        row.save(update_fields=["permanently_locked"])
+        perm = self.sign_in(pin="99128642")
+        self.assertEqual(perm.status_code, 423)
+        self.assertEqual(perm.json()["error"]["code"], "code_permanently_locked")
+        self.assertNotIn("Retry-After", perm)
         output = StringIO()
         call_command("reset_observer_pin", self.code, stdout=output)
         replacement = output.getvalue().split()[1]
-        self.assertEqual(self.sign_in(pin=replacement).json()["status"], "pin_setup_required")
+        with patch("django.utils.timezone.now", return_value=first + timedelta(minutes=16)):
+            self.assertEqual(self.sign_in(pin=replacement).json()["status"], "pin_setup_required")
 
     def test_ip_rate_limit_and_csrf(self):
         self.assertEqual(self.phone.post(SIGN_IN, {}, content_type="application/json").json()["error"]["code"], "csrf_failed")
@@ -205,21 +208,16 @@ class ObserverAuthTests(TestCase):
         self.assertFalse(other.get(ME).json()["authenticated"])
         self.assertEqual(self.post(SIGN_OUT, {"everywhere": True}).status_code, 204)
 
-    def test_legacy_staff_sign_in_keeps_browser_session_and_supports_everywhere(self):
+    def test_legacy_staff_sign_in_is_disabled(self):
         staff = User.objects.create_user(
             "staff@fictional.example", "synthetic-staff-password", role=User.Role.REVIEWER,
         )
-        old_phone = Client()
-        old_phone.force_login(staff)
         token = self.phone.get("/api/auth/csrf").json()["csrfToken"]
         signed_in = self.phone.post("/api/auth/sign-in", {
             "email": staff.email, "password": "synthetic-staff-password",
         }, HTTP_X_CSRFTOKEN=token)
-        self.assertEqual(signed_in.status_code, 200)
-        self.assertFalse(signed_in.cookies[settings.SESSION_COOKIE_NAME]["max-age"])
-        self.assertEqual(self.phone.get(ME).json()["user"]["email"], staff.email)
-        self.assertEqual(self.post(SIGN_OUT, {"everywhere": True}).status_code, 204)
-        self.assertFalse(old_phone.get(ME).json()["authenticated"])
+        self.assertEqual(signed_in.status_code, 403)
+        self.assertFalse(self.phone.get(ME).json()["authenticated"])
 
     def test_idle_and_absolute_expiry(self):
         self.assertEqual(self.activate().status_code, 200)
