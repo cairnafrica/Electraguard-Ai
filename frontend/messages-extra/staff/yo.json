@@ -1,0 +1,23 @@
+{
+  "s05": {
+    "map": {
+      "label": "Máàpù ìròyìn ní ìpínlẹ̀ kọ̀ọ̀kan fún {period}.",
+      "most": "Ìròyìn tó pọ̀ jù: {list}.",
+      "urgentStates": "{count, plural, =0 {Kò sí ìpínlẹ̀ tó ní ìròyìn kánjúkánjú.} one {Ìpínlẹ̀ # ní ìròyìn kánjúkánjú.} other {Ìpínlẹ̀ # ní ìròyìn kánjúkánjú.}}",
+      "areaLine": "{name}: ìròyìn {count}, {urgent} kánjúkánjú",
+      "state": "Ìpínlẹ̀",
+      "allStates": "Gbogbo ìpínlẹ̀",
+      "showing": "Ìjọba ìbílẹ̀ {count} ní {state} ló ń hàn.",
+      "legendNone": "Kò sí ìròyìn",
+      "legendRange": "{min}–{max}",
+      "legendUrgent": "Ó ní ìròyìn kánjúkánjú",
+      "unmapped": "Kò sí lórí máàpù: ìròyìn {count} (agbègbè tí kò ní ààlà)",
+      "error": "Máàpù kò lè ṣí. Tábìlì ìsàlẹ̀ ní gbogbo nọ́ńbà.",
+      "empty": "Kò sí ìròyìn ní àkókò yìí.",
+      "levelState": "A fi àwọ̀ hàn ní ìpínlẹ̀. Ààlà ìjọba ìbílẹ̀ yóò hàn nígbà tí ìwífún agbègbè ti ìjọba bá dé.",
+      "attribution": "Ààlà: GRID3 nípasẹ̀ geoBoundaries (CC BY 4.0).",
+      "hint": "Yan ìpínlẹ̀ kan láti ṣe àlẹ̀mọ́ tábìlì.",
+      "title": "Ìròyìn ní agbègbè kọ̀ọ̀kan"
+    }
+  }
+}

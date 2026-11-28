@@ -1,0 +1,23 @@
+{
+  "s05": {
+    "map": {
+      "label": "Taswirar rahotanni bisa jiha na {period}.",
+      "most": "Mafi yawan rahotanni: {list}.",
+      "urgentStates": "{count, plural, =0 {Babu jihar da ke da rahoton gaggawa.} one {Jiha # tana da rahoton gaggawa.} other {Jihohi # suna da rahoton gaggawa.}}",
+      "areaLine": "{name}: {count, plural, one {rahoto #} other {rahotanni #}}, {urgent} na gaggawa",
+      "state": "Jiha",
+      "allStates": "Duk jihohi",
+      "showing": "{count, plural, one {Ana nuna ƙaramar hukuma # a {state}.} other {Ana nuna ƙananan hukumomi # a {state}.}}",
+      "legendNone": "Babu rahoto",
+      "legendRange": "{min}–{max}",
+      "legendUrgent": "Akwai rahoton gaggawa",
+      "unmapped": "Ba a taswira: {count, plural, one {rahoto #} other {rahotanni #}} (yankunan da ba su da iyaka)",
+      "error": "Taswirar ba ta buɗe ba. Teburin da ke ƙasa yana da kowane adadi.",
+      "empty": "Babu rahoto a wannan lokaci.",
+      "levelState": "An yi inuwa bisa jiha. Iyakokin ƙananan hukumomi za su bayyana idan an loda bayanan yanki na hukuma.",
+      "attribution": "Iyakoki: GRID3 ta hannun geoBoundaries (CC BY 4.0).",
+      "hint": "Zaɓi jiha don tace teburin.",
+      "title": "Rahotanni bisa yanki"
+    }
+  }
+}
