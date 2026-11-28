@@ -21,6 +21,7 @@ PIN_ITERATIONS = 1_000_000
 SETUP_PIN_ITERATIONS = 100_000
 # Same KDF and work factor for absent and present credentials.
 DUMMY_HASH = f"pbkdf2_sha256${PIN_ITERATIONS}$public-dummy-salt$invalid"
+SETUP_DUMMY_HASH = f"pbkdf2_sha256${SETUP_PIN_ITERATIONS}$public-dummy-salt$invalid"
 SETUP_PIN_LIFE = timedelta(days=14)
 TOKEN_LIFE = timedelta(minutes=10)
 CODE_WINDOW = timedelta(minutes=15)

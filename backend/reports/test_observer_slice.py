@@ -62,6 +62,9 @@ class ReportSliceTests(TestCase):
         outgoing = {"kind": "message", "body": "An observation for the reviewer."}
         self.assertEqual(self.post(outgoing, key=key, path=path).status_code, 201)
         self.assertEqual(self.post(outgoing, key=key, path=path).status_code, 200)
+        from staff.test_support import install_verified_staff_login
+
+        install_verified_staff_login(self.client)
         reviewer = User.objects.create_user("reviewer-slice@example.test", role=User.Role.REVIEWER)
         self.client.force_login(reviewer)
         self.assertEqual(self.client.get(path).status_code, 404)

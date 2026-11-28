@@ -14,6 +14,9 @@ from privacy.redactor import RedactionResult, org_secret_key, redact, safe_text
 
 class RedactionTests(TestCase):
     def setUp(self):
+        from staff.test_support import install_verified_staff_login
+
+        install_verified_staff_login(self.client)
         self.org_a = Organisation.objects.create(name="Observer Org A")
         self.org_b = Organisation.objects.create(name="Observer Org B")
         self.observer = User.objects.create_user(
