@@ -29,7 +29,7 @@ class _CitizenThrottleCache:
     """Compatibility helper for tests that call CACHE.clear()."""
 
     def clear(self):
-        AuthThrottle.objects.filter(key__startswith="citizen-").delete()
+        AuthThrottle.objects.all().delete()
 
 
 CACHE = _CitizenThrottleCache()

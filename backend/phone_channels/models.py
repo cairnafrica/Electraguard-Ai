@@ -28,7 +28,7 @@ def decrypt_destination(value):
             return _sms_cipher(key).decrypt(value.encode("ascii")).decode("utf-8")
         except InvalidToken:
             continue
-    return value
+    raise ValueError("Unable to decrypt outbound SMS destination.")
 
 
 class Callback(OrganisationOwned):

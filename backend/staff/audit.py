@@ -123,26 +123,68 @@ def verify(request):
     ).first() if first and dates else None
     previous_hash = previous.hash if previous else GENESIS
     sequence = previous.sequence if previous else 0
-    from reports.models import ReviewEvent
+    from reports.models import Report, ReviewEvent
 
     checked = 0
     broken = None
-    for event in events.iterator():
+    batch = []
+
+    def check_batch(items):
+        nonlocal broken
+        report_ids = {ev.object_id for ev in items if ev.object_type == "report" and ev.object_id and ev.version is not None}
+        rev_map = {}
+        report_status = {}
+        if report_ids:
+            rev_map = {
+                (str(rid), ver): chg
+                for rid, ver, chg in ReviewEvent.objects.filter(
+                    organisation_id=request.user.organisation_id,
+                    report_id__in=report_ids,
+                ).values_list("report_id", "version", "change")
+            }
+            report_status = {
+                str(pk): st
+                for pk, st in Report.objects.filter(
+                    organisation_id=request.user.organisation_id,
+                    pk__in=report_ids,
+                ).values_list("pk", "status")
+            }
+        for ev in items:
+            if ev.object_type == "report" and ev.object_id and ev.version is not None:
+                key = (str(ev.object_id), ev.version)
+                if key in rev_map:
+                    if digest(rev_map[key]) != ev.content_digest:
+                        broken = str(ev.pk)
+                        return False
+                else:
+                    # Legitimate deletion: report purged by retention, or message events deleted on withdrawal.
+                    st = report_status.get(str(ev.object_id))
+                    if st is None:
+                        continue
+                    if st == Report.Status.WITHDRAWN and ev.action in (
+                        ReviewEvent.Action.REQUEST_CLARIFICATION,
+                        ReviewEvent.Action.RESPOND,
+                        ReviewEvent.Action.MESSAGE,
+                    ):
+                        continue
+                    broken = str(ev.pk)
+                    return False
+        return True
+
+    for event in events.iterator(chunk_size=500):
         checked += 1
         if event.sequence != sequence + 1 or event.prev_hash != previous_hash or event.hash != event_hash(event):
             broken = str(event.pk)
             break
-        if event.object_type == "report" and event.object_id and event.version is not None:
-            rev = ReviewEvent.objects.filter(
-                organisation_id=event.organisation_id,
-                report_id=event.object_id,
-                version=event.version,
-            ).only("change").first()
-            if rev is None or digest(rev.change) != event.content_digest:
-                broken = str(event.pk)
+        batch.append(event)
+        if len(batch) >= 500:
+            if not check_batch(batch):
                 break
+            batch.clear()
         sequence = event.sequence
         previous_hash = event.hash
+    if broken is None and batch:
+        check_batch(batch)
     return JsonResponse({
         "intact": broken is None, "events_checked": checked, "head": head(last),
         "first_broken_event_id": broken, "checked_at": wat(timezone.now()),

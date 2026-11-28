@@ -59,6 +59,27 @@ def current_triage(report):
     return triage if triage and triage.organisation_id == report.organisation_id else None
 
 
+def effective_urgency_level(details, review_suggestions, triage_status=None, triage_suggestions=None):
+    """Return the effective urgency level using the same precedence as queue_item."""
+    sugg = review_suggestions or {}
+    u = sugg.get("urgency") or {}
+    if u.get("corrected_value") in URGENCIES:
+        return u["corrected_value"]
+    if triage_status == Triage.Status.READY and triage_suggestions and "urgency" in triage_suggestions:
+        merged = {**triage_suggestions["urgency"], **u}
+        val = merged.get("corrected_value") or merged.get("value")
+        if val in URGENCIES:
+            return val
+    if u.get("value") in URGENCIES:
+        return u["value"]
+    d = details or {}
+    if d.get("danger_now"):
+        return "urgent"
+    if d.get("category_observer") in ("intimidation_violence", "vote_buying"):
+        return "high"
+    return "normal"
+
+
 def urgency_rules(report, photo_count, video_count=0, audio_count=0):
     details = report.incident_details
     reasons = []

@@ -254,8 +254,8 @@ def create_notice(request, data):
     now = timezone.now()
     expires_at = now + timedelta(minutes=expires_in_minutes)
 
-    # Two-person rule: every notice reaching observers requires a second coordinator to approve.
-    status = Notice.Status.PENDING_APPROVAL
+    # Safety notices start as pending_approval; logistics and instruction go straight to sent.
+    status = Notice.Status.PENDING_APPROVAL if notice_type == Notice.NoticeType.SAFETY else Notice.Status.SENT
     raw_translations = data.get("translations") if isinstance(data.get("translations"), dict) else {}
     translations = {
         lang: val.strip()[:280]
@@ -272,7 +272,7 @@ def create_notice(request, data):
         translations=translations,
         question=question,
         created_by=request.user,
-        approved_by=None,
+        approved_by=request.user if status == Notice.Status.SENT else None,
         status=status,
         expires_at=expires_at,
     )
@@ -459,6 +459,18 @@ def notice_results(request, notice_id):
 # ---------------------------------------------------------------------------
 # NOT-04: GET /api/v1/observer/notices
 # ---------------------------------------------------------------------------
+def _observer_latest_area(user):
+    latest = (
+        Report.objects.filter(organisation_id=user.organisation_id, observer=user)
+        .exclude(status=Report.Status.WITHDRAWN)
+        .order_by("-created_at")
+        .first()
+    )
+    if latest and latest.incident_details:
+        return latest.incident_details.get("area") or {}
+    return {}
+
+
 @endpoint("GET")
 def observer_notices(request):
     blocked = observer_required(request)
@@ -471,11 +483,9 @@ def observer_notices(request):
     ward_code = request.GET.get("ward_code")
     lga_code = request.GET.get("lga_code")
     if not (ward_code or lga_code):
-        latest = Report.objects.filter(observer=request.user).order_by("-created_at").first()
-        if latest and latest.incident_details and latest.incident_details.get("area"):
-            area = latest.incident_details["area"]
-            ward_code = area.get("ward_code")
-            lga_code = area.get("lga_code")
+        area = _observer_latest_area(request.user)
+        ward_code = area.get("ward_code")
+        lga_code = area.get("lga_code")
 
     now = timezone.now()
     qs = Notice.objects.filter(
@@ -549,15 +559,9 @@ def answer_notice(request, data, notice_id=None):
     if notice.status != Notice.Status.SENT or notice.expires_at <= now:
         return error(409, "notice_expired", "Notice has expired.")
 
-    # Scope check: if observer has a reported area, it must match the notice scope.
-    latest_report = (
-        Report.objects.filter(organisation_id=request.user.organisation_id, observer=request.user)
-        .exclude(status=Report.Status.WITHDRAWN)
-        .order_by("-created_at")
-        .first()
-    )
-    if latest_report and latest_report.incident_details:
-        area = latest_report.incident_details.get("area") or {}
+    # Scope check: uses the same latest-area helper as notice listing.
+    area = _observer_latest_area(request.user)
+    if area:
         if notice.scope_kind == "lga" and area.get("lga_code") and area.get("lga_code") != notice.scope_code:
             return error(403, "out_of_scope", "You are not reporting from this notice's area.")
         if notice.scope_kind == "ward" and area.get("ward_code") and area.get("ward_code") != notice.scope_code:

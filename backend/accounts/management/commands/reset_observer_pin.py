@@ -1,7 +1,7 @@
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
-from accounts.models import ObserverCode
+from accounts.models import AuthThrottle, ObserverCode
 from accounts.observer_credentials import locked_throttle, new_setup_pin, normalize_code
 from accounts.observer_sessions import end_sessions
 
@@ -28,4 +28,5 @@ class Command(BaseCommand):
         end_sessions(credential.user)
         pin = new_setup_pin(credential)
         throttle.delete()
+        AuthThrottle.objects.filter(key__startswith=f"sign-in-code-ip:{code}:").delete()
         return pin

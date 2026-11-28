@@ -78,7 +78,7 @@ def observer_support_for(claim: Claim) -> dict:
             continue
         if claim_cat:
             corr = ((suggestions or {}).get("category") or {}).get("corrected_value")
-            obs_cat = details.get("category_observer")
+            obs_cat = details.get("category_observer") or details.get("category")
             if (corr or obs_cat) != claim_cat:
                 continue
         area = details.get("area") or {}
@@ -238,7 +238,7 @@ def _validate_query_text(raw):
 
 @endpoint("GET")
 def check_get(request):
-    retry = rate_limit("chk-get", _client_ip(request), 10, 3600)
+    retry = rate_limit("chk-get", _client_ip(request), 60, 3600)
     if retry is not None:
         return error(429, "rate_limited", "Too many rumour checks. Try again later.", retry=retry)
 

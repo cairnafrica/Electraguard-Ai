@@ -3,9 +3,10 @@
 import { useEffect, useId, useState, type FormEvent } from "react";
 import type { FlagReason, HideReason, ModerationFlag, StateAreasResponse } from "../../../../lib/api/types";
 import { useLocale, useT } from "../../../../lib/i18n/client";
-import { Banner, Button, EmptyState, Field, Select, Sheet, Skeleton, StatusBadge, TextArea } from "../../../../ui";
+import { Banner, Button, EmptyState, Field, Select, Skeleton, StatusBadge, TextArea } from "../../../../ui";
 import { formatWatDateTime } from "../../../../ui/format";
 import { PlusIcon, RetryIcon } from "../../../../ui/icons";
+import { StaffDialog } from "../_ui";
 import styles from "./DiscussionModView.module.css";
 
 /** What a moderation call returns to the view: done, or a plain sentence to show. */
@@ -234,13 +235,14 @@ export function DiscussionModView({
       ) : null}
       {dialog?.kind === "remove" ? (
         <RemoveSheet
-          code={dialog.flag.post.author_label}
+          code={dialog.flag.post.author_code ?? dialog.flag.post.author_label}
           onClose={() => setDialog(null)}
           onSubmit={async (reason) => {
-            const res = (await onRemoveMember?.(dialog.flag.discussion_id, dialog.flag.post.author_label, reason)) ?? { ok: true as const };
+            const targetCode = dialog.flag.post.author_code ?? dialog.flag.post.author_label;
+            const res = (await onRemoveMember?.(dialog.flag.discussion_id, targetCode, reason)) ?? { ok: true as const };
             if (res.ok) {
               setDialog(null);
-              setNotice({ tone: "ok", title: t("s08.noticeRemoved", { code: dialog.flag.post.author_label }) });
+              setNotice({ tone: "ok", title: t("s08.noticeRemoved", { code: targetCode }) });
             }
             return res;
           }}
@@ -314,8 +316,9 @@ function HideSheet({
   const { busy, problem, go } = useSubmit(() => onSubmit(reason, note.trim() || undefined));
 
   return (
-    <Sheet
+    <StaffDialog
       open
+      role="alertdialog"
       onClose={onClose}
       title={t("s08.hideTitle")}
       description={t("s08.hideBody")}
@@ -346,7 +349,7 @@ function HideSheet({
         />
         <TextArea label={t("s08.hideNote")} hint={t("s08.hideNoteHint")} optional maxLength={500} rows={3} value={note} onChange={(e) => setNote(e.target.value)} />
       </form>
-    </Sheet>
+    </StaffDialog>
   );
 }
 
@@ -359,8 +362,9 @@ function RemoveSheet({ code, onClose, onSubmit }: { code: string; onClose: () =>
   const { busy, problem, go } = useSubmit(() => onSubmit(clean));
 
   return (
-    <Sheet
+    <StaffDialog
       open
+      role="alertdialog"
       onClose={onClose}
       title={t("s08.removeTitle")}
       description={t("s08.removeBody", { code })}
@@ -392,7 +396,7 @@ function RemoveSheet({ code, onClose, onSubmit }: { code: string; onClose: () =>
           error={touched && clean.length < 1 ? t("s08.valReason") : undefined}
         />
       </form>
-    </Sheet>
+    </StaffDialog>
   );
 }
 
@@ -400,8 +404,9 @@ function CloseSheet({ onClose, onSubmit }: { onClose: () => void; onSubmit: () =
   const t = useT();
   const { busy, problem, go } = useSubmit(onSubmit);
   return (
-    <Sheet
+    <StaffDialog
       open
+      role="alertdialog"
       onClose={onClose}
       title={t("s08.closeTitle")}
       description={t("s08.closeBody")}
@@ -414,7 +419,7 @@ function CloseSheet({ onClose, onSubmit }: { onClose: () => void; onSubmit: () =
       }
     >
       {problem ? <Banner tone="danger" title={problem} critical /> : null}
-    </Sheet>
+    </StaffDialog>
   );
 }
 
@@ -464,8 +469,9 @@ function CreateSheet({
   }, [stateCode, onNeedAreas]);
 
   return (
-    <Sheet
+    <StaffDialog
       open
+      role="alertdialog"
       onClose={onClose}
       title={t("s08.createDiscussion")}
       description={t("s08.createLead")}
@@ -547,6 +553,6 @@ function CreateSheet({
           autoCapitalize="characters"
         />
       </form>
-    </Sheet>
+    </StaffDialog>
   );
 }

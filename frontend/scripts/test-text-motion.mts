@@ -83,10 +83,13 @@ test("the receipt pattern can never be a real code", () => {
 test("the underlined phrase ends the headline and each key phrase is inside its sentence, in all five languages", () => {
   for (const l of locales) {
     const m = messages(l);
-    assert.ok(m.p02.headingEmphasis && m.p02.heading.endsWith(m.p02.headingEmphasis), `${l} emphasis`);
-    assert.ok(m.p02.headingEmphasis.length < m.p02.heading.length, `${l} emphasis is only part of the headline`);
+    const extra = JSON.parse(readFileSync(join(root, "messages-extra", "home", `${l}.json`), "utf8"));
+    const emphasis = extra.p02.headingEmphasis;
+    assert.ok(emphasis && m.p02.heading.endsWith(emphasis), `${l} emphasis`);
+    assert.ok(emphasis.length < m.p02.heading.length, `${l} emphasis is only part of the headline`);
     for (let n = 1; n <= 6; n++) {
-      const { body, key } = m.p02.how.panels[n];
+      const { body } = m.p02.how.panels[n];
+      const { key } = extra.p02.how.panels[n];
       assert.ok(key && body.includes(key), `${l} panel ${n}`);
       assert.equal(body.indexOf(key), body.lastIndexOf(key), `${l} panel ${n}: the phrase appears once`);
     }

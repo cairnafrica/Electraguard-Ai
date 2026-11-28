@@ -616,6 +616,7 @@ export interface Message {
   kind: MessageKind;
   author: MessageAuthor;
   author_label: string;
+  author_code?: string;
   body: string;
   attachment: MessageAttachment | null;
   question_state: QuestionState | null;
@@ -752,6 +753,7 @@ export type HideReason = FlagReason | "off_topic";
 export interface Post {
   id: Uuid;
   author_label: string;
+  author_code?: string;
   is_me: boolean;
   body: string | null;
   state: PostState;
@@ -1578,7 +1580,7 @@ export interface SnapshotRecord {
   approved_by: string | null;
   published_at: DateTimeString | null;
   preview: PublicSnapshot;
-  excluded: { not_closed: number; withdrawn: number; after_cutoff: number; other_kinds: number };
+  excluded: { not_closed: number; withdrawn: number; after_cutoff: number; other_kinds: number; simulated?: number };
 }
 
 export interface CreateSnapshotRequest {

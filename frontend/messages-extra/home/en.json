@@ -1,0 +1,27 @@
+{
+  "p02": {
+    "headingEmphasis": "Report it.",
+    "how": {
+      "panels": {
+        "1": {
+          "key": "reports it in her own language"
+        },
+        "2": {
+          "key": "sends by itself"
+        },
+        "3": {
+          "key": "a receipt code"
+        },
+        "4": {
+          "key": "Names and phone numbers are taken out"
+        },
+        "5": {
+          "key": "A trained reviewer"
+        },
+        "6": {
+          "key": "Only reviewed totals by state are published"
+        }
+      }
+    }
+  }
+}

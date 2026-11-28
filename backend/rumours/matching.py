@@ -1,5 +1,6 @@
 """Multilingual claim matching over coordinator-approved responses (with TF-IDF fallback)."""
 
+import re
 from functools import lru_cache
 
 from django.conf import settings
@@ -53,7 +54,7 @@ NEGATIONS = frozenset({"not", "never", "no", "false", "ko", "kò", "ba", "mba", 
 
 
 def _has_negation(text: str) -> bool:
-    tokens = set(text.lower().split())
+    tokens = set(re.findall(r"[^\W_]+", text.casefold()))
     return bool(tokens & NEGATIONS)
 
 
@@ -62,11 +63,6 @@ def _candidate_texts(claim: Claim) -> list[str]:
     if (claim.text or "").strip():
         texts.append(claim.text.strip())
     resp = claim.response or {}
-    claim_texts = resp.get("claim_texts") or {}
-    if isinstance(claim_texts, dict):
-        for val in claim_texts.values():
-            if isinstance(val, str) and val.strip():
-                texts.append(val.strip())
     answer_by_lang = resp.get("answer_by_lang") or {}
     if isinstance(answer_by_lang, dict):
         for val in answer_by_lang.values():
@@ -94,8 +90,8 @@ def match_candidates(query: str, claims: list[Claim], threshold: float | None = 
     claim_scores = [0.0] * len(candidates)
     q_neg = _has_negation(query)
     for txt, sc, idx in zip(flat_texts, raw_scores, owner_idx):
-        # Penalize polarity mismatch (e.g. "has not been moved" vs "has been moved")
-        if q_neg != _has_negation(candidates[idx].text or ""):
+        # Penalize polarity mismatch against the matched text itself.
+        if q_neg != _has_negation(txt):
             sc *= 0.5
         if sc > claim_scores[idx]:
             claim_scores[idx] = sc

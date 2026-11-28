@@ -13,7 +13,7 @@ from django.utils.crypto import constant_time_compare
 from django.views.decorators.csrf import csrf_exempt
 
 from accounts.observer_auth import endpoint, error, validation, wat
-from accounts.observer_credentials import rate_limit
+from accounts.observer_credentials import client_address, rate_limit
 from reports.idempotency import lock_key, request_digest
 from reports.incident_input import field
 
@@ -136,12 +136,8 @@ def simulator_endpoint(method, *, send=False):
             if retry is not None:
                 return limited(retry)
             if send:
-                peer = request.META.get("REMOTE_ADDR") or "unknown"
-                if peer in settings.AUTH_TRUSTED_PROXY_IPS:
-                    forwarded = (request.META.get("HTTP_X_FORWARDED_FOR") or "").split(",")[0].strip()
-                    if forwarded:
-                        peer = forwarded
-                addr_retry = rate_limit("simulator-address", peer, 10, 3600)
+                # USSD flows take ~5 keypresses per report, so allow 60 sends/hour per client address.
+                addr_retry = rate_limit("simulator-address", client_address(request), 60, 3600)
                 if addr_retry is not None:
                     return limited(addr_retry)
             try:

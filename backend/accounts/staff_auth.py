@@ -92,10 +92,14 @@ def begin(request, user, credential):
 
 @endpoint("POST", max_body_bytes=4096)
 def sign_in(request, data):
+    ip_limited = throttle(request, "staff-sign-in-ip", 180, 600)
+    if ip_limited is not None:
+        return ip_limited
     email, password = email_address(data.get("email")), data.get("password")
-    limited = throttle(request, "staff-sign-in-ip", 30, 600, subject=email) if email else throttle(request, "staff-sign-in-ip", 120, 600)
-    if limited is not None:
-        return limited
+    if email:
+        email_limited = throttle(request, "staff-sign-in-email-ip", 30, 600, subject=email)
+        if email_limited is not None:
+            return email_limited
     fields = {}
     if email is None:
         fields["email"] = field_error(data, "email", "Enter a valid email address.")

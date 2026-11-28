@@ -26,11 +26,20 @@ export type CheckState =
  * (shape and check symbol), so a typo never costs a request. Shows status and outcome
  * only, with dates and no times: exactly what the contract returns.
  */
-export function ReceiptCheck({ initial = { kind: "idle" }, initialCode = "" }: { initial?: CheckState; initialCode?: string }) {
+export function ReceiptCheck({
+  initial = { kind: "idle" },
+  initialCode = "",
+  animatePlaceholder = false,
+}: {
+  initial?: CheckState;
+  initialCode?: string;
+  animatePlaceholder?: boolean;
+}) {
   const t = useT();
   const { locale } = useLocale();
   const tag = localeTags[locale];
   const [code, setCode] = useState(initialCode);
+  const [focused, setFocused] = useState(false);
   const [state, setState] = useState<CheckState>(initial);
   const resultRef = useRef<HTMLDivElement>(null);
   const id = useId();
@@ -60,22 +69,29 @@ export function ReceiptCheck({ initial = { kind: "idle" }, initialCode = "" }: {
   return (
     <div className={styles.check}>
       <form className={styles.form} onSubmit={submit} noValidate aria-describedby={`${id}-result`}>
-        <Field
-          label={t("p01.label")}
-          hint={t("p01.hint")}
-          error={error}
-          value={code}
-          onChange={(event) => setCode(event.target.value)}
-          autoComplete="off"
-          autoCapitalize="characters"
-          spellCheck={false}
-          inputMode="text"
-          maxLength={20}
-          numeric
-          placeholder={RECEIPT_CODE_PATTERN}
-          data-tm-type=""
-          data-testid="receipt-code"
-        />
+        <div className={styles.fieldWrap}>
+          <Field
+            label={t("p01.label")}
+            hint={t("p01.hint")}
+            error={error}
+            value={code}
+            onChange={(event) => setCode(event.target.value)}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
+            autoComplete="off"
+            autoCapitalize="characters"
+            spellCheck={false}
+            inputMode="text"
+            maxLength={20}
+            numeric
+            data-testid="receipt-code"
+          />
+          {animatePlaceholder && !code && !focused ? (
+            <span className={styles.typeGhost} aria-hidden="true" data-tm-type="" data-tm-full={RECEIPT_CODE_PATTERN}>
+              {RECEIPT_CODE_PATTERN}
+            </span>
+          ) : null}
+        </div>
         <Button type="submit" variant="secondary" loading={state.kind === "checking"} loadingLabel={t("p01.checking")} data-testid="receipt-check">
           {t("p01.check")}
         </Button>

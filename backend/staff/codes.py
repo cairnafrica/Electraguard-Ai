@@ -11,7 +11,7 @@ from django.db.models import Count, Sum
 from django.http import JsonResponse
 from django.utils import timezone
 
-from accounts.models import AccountSession, ObserverCode, Organisation
+from accounts.models import AccountSession, AuthThrottle, ObserverCode, Organisation
 from accounts.observer_auth import endpoint, error, wat
 from accounts.observer_credentials import digest, issue_code, locked_throttle, new_setup_pin, normalize_code
 from accounts.observer_sessions import end_sessions
@@ -238,6 +238,7 @@ def mutate_code(request, data, organisation, observer_code, operation):
         throttle = locked_throttle("code", credential.code)
         pin = new_setup_pin(credential)
         throttle.delete()
+        AuthThrottle.objects.filter(key__startswith=f"sign-in-code-ip:{credential.code}:").delete()
         body = {"card": card(credential, pin)}
     else:
         credential.status = ObserverCode.Status.REVOKED

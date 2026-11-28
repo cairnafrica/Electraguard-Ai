@@ -8,11 +8,14 @@ from accounts.models import ObserverCode, Organisation, User
 from accounts.observer_credentials import PIN_ITERATIONS, SETUP_PIN_ITERATIONS, check_symbol, new_setup_pin, pin_hash
 from accounts.staff_sessions import VERIFIED
 from phone_channels.handlers import status_text
+from phone_channels.models import decrypt_destination
 from publicdata.aggregate import build
 from publicdata.models import Snapshot
 from reports.models import Report, ReviewEvent
 from rumours.matching import match_candidates
 from rumours.models import Claim
+from staff.audit import record as audit_record
+from staff.management.commands.run_scheduler import _should_run
 from staff.test_support import bind_staff_session
 
 
@@ -112,8 +115,7 @@ class IntegrityRegressionTests(TestCase):
             text="Voting has been moved to Sunday.",
             status="response_approved",
             response={
-                "claim_texts": {"ha": "An dage zabe zuwa Lahadi."},
-                "answer_by_lang": {"en": "Voting remains on Saturday."},
+                "answer_by_lang": {"en": "Voting remains on Saturday.", "ha": "An dage zabe zuwa Lahadi."},
             },
         )
         matched, _, ok = match_candidates("An dage zabe zuwa Lahadi", [claim], threshold=0.35)
@@ -171,3 +173,59 @@ class IntegrityRegressionTests(TestCase):
         s2 = Snapshot(organisation=self.org, cutoff=timezone.now() - timedelta(hours=1))
         build(s2)
         self.assertTrue(s2.preview["total"]["suppressed"])
+        for row in s2.preview["outcomes"]:
+            if row["suppressed"]:
+                self.assertIsNone(row["share_percent"])
+
+        # After 2 more reports (9 total, diff = 2 < 5 vs s1's 7), still differs by < 5 from s1,
+        # so s3 stays suppressed against s1 even if s2 was never published.
+        for j in (9, 10):
+            r = Report.objects.create(
+                organisation=self.org,
+                observer=self.observer,
+                kind="incident",
+                status=Report.Status.CLOSED,
+                receipt_code=f"EG-DIF1-{j:04d}",
+                submission_key=uuid4(),
+                occurred_at=timezone.now() - timedelta(hours=3),
+                description=f"Closed incident {j}",
+                incident_details={"category_observer": "late_materials", "area": {"state_code": "SYN-KN", "state_name": "Kano"}},
+            )
+            ReviewEvent.objects.create(
+                organisation=self.org,
+                report=r,
+                actor=self.coord1,
+                action=ReviewEvent.Action.CLOSE,
+                version=1,
+                change={"outcome": "corroborated"},
+            )
+        s3 = Snapshot(organisation=self.org, cutoff=timezone.now() - timedelta(hours=1))
+        build(s3)
+        self.assertTrue(s3.preview["total"]["suppressed"])
+
+    def test_audit_verify_tolerates_retention_purge_and_withdrawal(self):
+        r_purged = Report.objects.create(
+            organisation=self.org,
+            observer=self.observer,
+            kind="incident",
+            status=Report.Status.CLOSED,
+            receipt_code="EG-AUD-0001",
+            submission_key=uuid4(),
+            occurred_at=timezone.now() - timedelta(days=40),
+            description="Old purged report",
+            incident_details={"category_observer": "late_materials"},
+        )
+        audit_record(self.org.pk, "close_report", "report", str(r_purged.pk), actor=self.coord1, content={"status": "closed"})
+        r_purged.delete()
+        audit_record(self.org.pk, "hide_message", "message", str(uuid4()), actor=self.coord1, content={"reason": "pii"})
+        res = self.admin_client.get("/api/v1/audit/verify")
+        self.assertEqual(res.status_code, 200)
+        self.assertTrue(res.json()["intact"], res.json())
+
+    def test_decrypt_destination_raises_on_invalid_token_and_scheduler_persists_state(self):
+        with self.assertRaises(ValueError):
+            decrypt_destination("not-a-valid-fernet-token")
+        now_ts = timezone.now().timestamp()
+        self.assertTrue(_should_run("purge_retention", 86400, now_ts))
+        self.assertFalse(_should_run("purge_retention", 86400, now_ts + 60))
+        self.assertTrue(_should_run("purge_retention", 86400, now_ts + 86401))
