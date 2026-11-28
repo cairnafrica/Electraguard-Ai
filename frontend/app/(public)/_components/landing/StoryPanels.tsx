@@ -1,11 +1,13 @@
 import type { ReactNode } from "react";
 import type { Translate } from "../../../../lib/i18n";
+import { PanelMedia } from "./PanelMedia";
 import styles from "./story-panels.module.css";
 
 /*
  * "How a report travels" as six illustrated panels (docs/design/redesign/ART-AND-FLOW-PLAN.md §3).
  * One made-up report is followed end to end, with the same codes in every panel. Each picture is a
- * render of the fixed cast (docs/design/art/blender/figure.py); the phone or screen content sits on
+ * render of the fixed cast (docs/design/art/blender/figure.py) with a short looping animation of the
+ * people over it (PanelMedia); the phone or screen content sits on
  * top as real text, so it is sharp, translated and readable. The pictures and screen cards repeat
  * what the numbered sentence says, so both are hidden from screen readers.
  */
@@ -125,17 +127,6 @@ function screens(t: Translate): Array<{ pos: Pos; body: ReactNode }> {
   ];
 }
 
-function Panel({ n }: { n: number }) {
-  const base = `/art/story/panel-${n}`;
-  return (
-    <picture className={styles.picture}>
-      <source type="image/avif" srcSet={`${base}-720.avif 720w, ${base}-1200.avif 1200w`} sizes="(min-width: 900px) 50vw, 100vw" />
-      <source type="image/webp" srcSet={`${base}-720.webp 720w, ${base}-1200.webp 1200w`} sizes="(min-width: 900px) 50vw, 100vw" />
-      <img className={styles.img} src={`${base}-1200.webp`} width={1200} height={750} alt="" loading="lazy" decoding="async" />
-    </picture>
-  );
-}
-
 export function StoryPanels({ t }: { t: Translate }) {
   const items = screens(t);
   return (
@@ -146,7 +137,7 @@ export function StoryPanels({ t }: { t: Translate }) {
           return (
             <li key={n} className={styles.panel} data-story-step data-testid={`story-step-${n}`}>
               <figure className={styles.figure}>
-                <Panel n={n} />
+                <PanelMedia n={n} />
                 <Screen pos={item.pos}>{item.body}</Screen>
               </figure>
               <div className={styles.copy}>
