@@ -303,7 +303,7 @@ export function StaffStateViewer(): ReactElement {
             date="2026-12-05"
             today="2026-12-05"
             stage="voting"
-            overview={sec(state === "empty" ? { ...FIXTURE_OVERVIEW, by_lga: [], totals: { reports: 0, incidents_after_links: 0, urgent_open: 0, open_questions: 0, result_sheet_flags_open: 0, withdrawn: 0 } } : FIXTURE_OVERVIEW)}
+            overview={sec(state === "empty" ? { ...FIXTURE_OVERVIEW, by_lga: [], reviewed_by_state: { total: { count: 0, suppressed: false }, states: [], no_area: { count: 0, suppressed: false } }, totals: { reports: 0, incidents_after_links: 0, urgent_open: 0, open_questions: 0, result_sheet_flags_open: 0, withdrawn: 0 } } : FIXTURE_OVERVIEW)}
             clusters={sec(state === "empty" ? [] : FIXTURE_CLUSTERS)}
             coverage={
               state === "partial"

@@ -225,6 +225,26 @@ export const FIXTURE_OVERVIEW: OverviewResponse = {
     { state_code: "KN", lga_code: "1906", lga_name: "Tarauni", count: 81, urgent: 1 },
     { state_code: "KN", lga_code: "1907", lga_name: "Ungogo", count: 57, urgent: 0 },
   ],
+  // 720 closed reports: 699 in shown states, two states that hide each other (5 between them), 16 with no state.
+  reviewed_by_state: {
+    total: { count: 720, suppressed: false },
+    states: [
+      { state_code: "AN", state_name: "Anambra", count: 12, suppressed: false },
+      { state_code: "BE", state_name: "Benue", count: null, suppressed: true },
+      { state_code: "BO", state_name: "Borno", count: 22, suppressed: false },
+      { state_code: "EN", state_name: "Enugu", count: 17, suppressed: false },
+      { state_code: "KD", state_name: "Kaduna", count: 48, suppressed: false },
+      { state_code: "KN", state_name: "Kano", count: 312, suppressed: false },
+      { state_code: "LA", state_name: "Lagos", count: 141, suppressed: false },
+      { state_code: "NI", state_name: "Niger", count: null, suppressed: true },
+      { state_code: "OG", state_name: "Ogun", count: 8, suppressed: false },
+      { state_code: "OY", state_name: "Oyo", count: 37, suppressed: false },
+      { state_code: "PL", state_name: "Plateau", count: 29, suppressed: false },
+      { state_code: "RI", state_name: "Rivers", count: 64, suppressed: false },
+      { state_code: "SO", state_name: "Sokoto", count: 9, suppressed: false },
+    ],
+    no_area: { count: 16, suppressed: false },
+  },
   generated_at: "2026-12-05T12:00:00+01:00",
 };
 

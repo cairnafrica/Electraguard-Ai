@@ -1,23 +1,31 @@
 {
   "s05": {
     "map": {
-      "label": "Máàpù ìròyìn ní ìpínlẹ̀ kọ̀ọ̀kan fún {period}.",
-      "most": "Ìròyìn tó pọ̀ jù: {list}.",
-      "urgentStates": "{count, plural, =0 {Kò sí ìpínlẹ̀ tó ní ìròyìn kánjúkánjú.} one {Ìpínlẹ̀ # ní ìròyìn kánjúkánjú.} other {Ìpínlẹ̀ # ní ìròyìn kánjúkánjú.}}",
-      "areaLine": "{name}: ìròyìn {count}, {urgent} kánjúkánjú",
-      "state": "Ìpínlẹ̀",
-      "allStates": "Gbogbo ìpínlẹ̀",
-      "showing": "Ìjọba ìbílẹ̀ {count} ní {state} ló ń hàn.",
-      "legendNone": "Kò sí ìròyìn",
+      "title": "Ìròyìn tí a ti yẹ̀wò ní ìpínlẹ̀ kọ̀ọ̀kan",
+      "totalUnit": "{count, plural, one {ìròyìn tí a ti yẹ̀wò} other {ìròyìn tí a ti yẹ̀wò}}",
+      "totalHidden": "Ìròyìn tí a ti yẹ̀wò kò tó 5",
+      "label": "Àwòrán ilẹ̀ ìròyìn tí a ti yẹ̀wò ní ìpínlẹ̀ kọ̀ọ̀kan, {period}.",
+      "most": "Èyí tó pọ̀ jù: {list}.",
+      "hiddenStates": "{count, plural, one {Ìpínlẹ̀ # kò tó 5.} other {Ìpínlẹ̀ # kò tó 5.}}",
+      "stateLine": "{name}: {count, plural, one {ìròyìn # tí a ti yẹ̀wò} other {ìròyìn # tí a ti yẹ̀wò}}",
+      "stateHidden": "{name}: ìròyìn tí a ti yẹ̀wò kò tó 5",
+      "stateNone": "{name}: kò sí ìròyìn tí a ti yẹ̀wò",
+      "hint": "Yan ìpínlẹ̀ kan lórí àwòrán ilẹ̀ tàbí nínú tábìlì láti rí nọ́ńbà rẹ̀.",
+      "clear": "Yọ ohun tí o yàn kúrò",
+      "legendNone": "Kò sí",
+      "legendHidden": "Kò tó 5",
       "legendRange": "{min}–{max}",
-      "legendUrgent": "Ó ní ìròyìn kánjúkánjú",
-      "unmapped": "Kò sí lórí máàpù: ìròyìn {count} (agbègbè tí kò ní ààlà)",
-      "error": "Máàpù kò lè ṣí. Tábìlì ìsàlẹ̀ ní gbogbo nọ́ńbà.",
-      "empty": "Kò sí ìròyìn ní àkókò yìí.",
-      "levelState": "A fi àwọ̀ hàn ní ìpínlẹ̀. Ààlà ìjọba ìbílẹ̀ yóò hàn nígbà tí ìwífún agbègbè ti ìjọba bá dé.",
-      "attribution": "Ààlà: GRID3 nípasẹ̀ geoBoundaries (CC BY 4.0).",
-      "hint": "Yan ìpínlẹ̀ kan láti ṣe àlẹ̀mọ́ tábìlì.",
-      "title": "Ìròyìn ní agbègbè kọ̀ọ̀kan"
+      "colState": "Ìpínlẹ̀",
+      "colReports": "Ìròyìn tí a ti yẹ̀wò",
+      "fewerThan": "Kò tó 5",
+      "tableCaption": "Ìròyìn tí a ti yẹ̀wò ní ìpínlẹ̀ kọ̀ọ̀kan",
+      "empty": "Kò sí ìròyìn tí a ti yẹ̀wò fún ọjọ́ yìí.",
+      "error": "Àwòrán ilẹ̀ náà kò ṣí. Tábìlì náà ní gbogbo nọ́ńbà.",
+      "noArea": "{count, plural, one {Ìròyìn # tí a ti yẹ̀wò kò ní} other {Ìròyìn # tí a ti yẹ̀wò kò ní}} ìpínlẹ̀ tí a kọ sílẹ̀.",
+      "noAreaHidden": "Ìròyìn tí a ti yẹ̀wò tí kò ní ìpínlẹ̀ kò tó 5.",
+      "offMap": "{count, plural, one {Ìpínlẹ̀ # nínú tábìlì kò ní} other {Ìpínlẹ̀ # nínú tábìlì kò ní}} ààlà lórí àwòrán ilẹ̀.",
+      "privacy": "Nọ́ńbà tí kò tó 5 ń hàn gẹ́gẹ́ bí \"kò tó 5\". Ìpínlẹ̀ nìkan, kì í ṣe ibì kan nínú ìpínlẹ̀.",
+      "attribution": "Ààlà: GRID3 nípasẹ̀ geoBoundaries (CC BY 4.0)."
     }
   }
 }

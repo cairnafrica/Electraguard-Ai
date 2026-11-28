@@ -1,4 +1,5 @@
-// Builds the staff reports map's outline files from Nigeria's official boundary data.
+// Builds the staff reports map's state outlines from Nigeria's official boundary data.
+// States only, on purpose: the map never draws anything finer than a state (data/maps/SOURCE.md).
 //
 //   npm run maps:build          (reads data/maps/raw/, writes public/maps/)
 //
@@ -10,7 +11,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import mapshaper from "mapshaper";
-import { geoArea, geoCentroid, geoContains, geoMercator, geoPath } from "d3-geo";
+import { geoArea, geoMercator, geoPath } from "d3-geo";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const frontend = join(here, "..", "..");
@@ -18,13 +19,12 @@ const repo = join(frontend, "..");
 const raw = join(repo, "data", "maps", "raw");
 const out = join(frontend, "public", "maps");
 const ADM1 = join(raw, "geoBoundaries-NGA-ADM1_simplified.geojson");
-const ADM2 = join(raw, "geoBoundaries-NGA-ADM2_simplified.geojson");
-const VERSION = "geoBoundaries gbOpen NGA ADM1/ADM2, GRID3 2022 (2024 update)";
+const VERSION = "geoBoundaries gbOpen NGA ADM1, GRID3 2022";
 const ATTRIBUTION = "Boundaries: GRID3 via geoBoundaries (CC BY 4.0).";
 const BOX = { w: 1000, h: 820, pad: 12 };
-const BUDGET = { states: 25 * 1024, lgaFile: 12 * 1024 };
+const BUDGET = { states: 25 * 1024 };
 
-for (const file of [ADM1, ADM2]) {
+for (const file of [ADM1]) {
   if (!existsSync(file)) {
     console.error(`Missing ${file}. See data/maps/SOURCE.md for where to download it.`);
     process.exit(1);
@@ -73,9 +73,7 @@ function write(name, data, budget) {
 
 mkdirSync(out, { recursive: true });
 const states = (await simplify(readFileSync(ADM1, "utf8"), 15)).features.map(rewind);
-const lgas = (await simplify(readFileSync(ADM2, "utf8"), 12)).features.map(rewind);
 if (states.length !== 37) throw new Error(`expected 37 states, got ${states.length}`);
-if (lgas.length !== 774) throw new Error(`expected 774 LGAs, got ${lgas.length}`);
 
 // The two-letter state code our area releases use is the ISO 3166-2 suffix (NG-KN -> KN).
 const code = (f) => {
@@ -84,19 +82,13 @@ const code = (f) => {
   return iso.slice(3);
 };
 
-const crosswalkFile = join(repo, "data", "maps", "lga-crosswalk.json");
-const crosswalk = existsSync(crosswalkFile) ? JSON.parse(readFileSync(crosswalkFile, "utf8")) : {};
-
 const statePath = projectTo({ type: "FeatureCollection", features: states });
-let ok = write(
+const ok = write(
   "ng-states.json",
   {
     version: VERSION,
     attribution: ATTRIBUTION,
     viewBox: `0 0 ${BOX.w} ${BOX.h}`,
-    // area-release lga_code -> boundary id. Empty until an official area release is imported;
-    // the map stays at state level for any state whose LGAs are not all listed here.
-    lgaCrosswalk: crosswalk,
     states: states
       .map((f) => ({ code: code(f), name: f.properties.shapeName, d: statePath(f), labelAt: statePath.centroid(f).map(round) }))
       .sort((a, b) => a.code.localeCompare(b.code)),
@@ -104,46 +96,6 @@ let ok = write(
   BUDGET.states,
 );
 
-// Each LGA belongs to the state that contains its centre.
-const byState = new Map(states.map((s) => [code(s), []]));
-const unplaced = [];
-for (const lga of lgas) {
-  const centre = geoCentroid(lga);
-  const home = states.find((s) => geoContains(s, centre));
-  if (home) byState.get(code(home)).push(lga);
-  else unplaced.push(lga.properties.shapeName);
-}
-if (unplaced.length) {
-  // Coastal LGAs whose centre falls in water after simplifying: put them in the nearest state.
-  for (const name of unplaced) {
-    const lga = lgas.find((l) => l.properties.shapeName === name);
-    const [x, y] = geoCentroid(lga);
-    let best = null;
-    for (const s of states) {
-      const [sx, sy] = geoCentroid(s);
-      const d = (sx - x) ** 2 + (sy - y) ** 2;
-      if (!best || d < best.d) best = { s, d };
-    }
-    byState.get(code(best.s)).push(lga);
-  }
-  console.log(`placed ${unplaced.length} coastal LGA(s) by nearest state centre: ${unplaced.join(", ")}`);
-}
-let total = 0;
-for (const [stateCode, list] of byState) {
-  total += list.length;
-  const path = projectTo({ type: "FeatureCollection", features: list });
-  ok =
-    write(
-      `ng-lga-${stateCode}.json`,
-      {
-        state: stateCode,
-        viewBox: `0 0 ${BOX.w} ${BOX.h}`,
-        lgas: list.map((f) => ({ boundaryId: f.properties.shapeID, name: f.properties.shapeName, d: path(f) })).sort((a, b) => a.name.localeCompare(b.name)),
-      },
-      BUDGET.lgaFile,
-    ) && ok;
-}
-console.log(`${total} LGAs in ${byState.size} state files`);
 if (!ok) {
   console.error("A file is over its size budget.");
   process.exit(1);

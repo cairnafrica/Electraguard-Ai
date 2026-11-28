@@ -1,72 +1,77 @@
 /**
- * S-05 Operations room: the reports map shades states by the sum of their LGA rows, outlines
- * states with urgent reports, filters the table by state, and asks no outside server for anything.
+ * S-05 Operations room: the reviewed reports map shows the server's reviewed counts by state, never
+ * an exact number under 5, matches its own table, works from the keyboard, and asks no outside
+ * server for anything. Oyo, Rivers and Sokoto are used because no other spec seeds them.
  */
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { newCoordinator, server, staffSignIn } from "./helpers";
 
-async function tableTotals(page: Page) {
-  const rows = page.getByTestId("s05-lga-table").locator("tbody tr");
-  const n = await rows.count();
-  let reports = 0;
-  let urgent = 0;
-  for (let i = 0; i < n; i += 1) {
-    const cells = rows.nth(i).locator("td");
-    // Columns: LGA (row header), Reports (bar + number), Urgent.
-    const count = Number((await cells.nth(0).innerText()).replace(/\D+/g, ""));
-    const u = Number((await cells.nth(1).innerText()).replace(/\D+/g, ""));
-    reports += count;
-    urgent += u;
-  }
-  return { rows: n, reports, urgent };
-}
+type Cell = { count: number | null; suppressed: boolean };
+type Reviewed = { total: Cell; states: Array<{ state_code: string; state_name: string } & Cell>; no_area: Cell };
 
-test("the map matches the table, filters by state and stays on our own server", async ({ page }) => {
-  // Known reports for today in two Kano LGAs and one Lagos LGA.
-  server("closed", "KN-01", "late_materials=3");
-  server("closed", "KN-02", "queues=2");
-  server("closed", "LA-01", "equipment_failure=4");
+test("the map shows reviewed reports by state with small numbers hidden", async ({ page }) => {
+  // Today's reviewed reports: 7 in Oyo, 3 in Sokoto and 2 in Rivers. Sokoto and Rivers hide each
+  // other (3 + 2 = 5), so the total cannot reveal either one.
+  server("closed", "OY-01", "late_materials=4", "queues=3");
+  server("closed", "SO-01", "equipment_failure=3");
+  server("closed", "RI-01", "queues=2");
 
   const hosts = new Set<string>();
   page.on("request", (req) => hosts.add(new URL(req.url()).hostname));
 
   await page.setViewportSize({ width: 1280, height: 900 });
   await staffSignIn(page, newCoordinator("Halima Sule"));
+  const overview = page.waitForResponse((res) => res.url().includes("/api/v1/ops/overview") && res.status() === 200);
   await page.goto("/s/ops");
-  const map = page.getByTestId("s05-map");
-  await expect(map.locator("svg[role=img]")).toBeVisible({ timeout: 30_000 });
-  await expect(map.locator("svg[role=img]")).toHaveAttribute("aria-label", /Map of reports by state/);
+  const reviewed = ((await (await overview).json()) as { reviewed_by_state: Reviewed }).reviewed_by_state;
 
-  const all = await tableTotals(page);
-  expect(all.rows).toBeGreaterThan(0);
-
-  for (const state of ["KN", "LA"]) {
-    await page.getByTestId("s05-map-state").selectOption(state);
-    await expect(page.getByTestId("s05-map-caption")).toContainText(/Showing \d+ LGAs? in/);
-    const own = await tableTotals(page);
-    const area = page.getByTestId(`s05-map-area-${state}`);
-    // The state's shade comes from the same rows the table lists for it.
-    await expect(area).toHaveAttribute("data-count", String(own.reports));
-    expect(own.reports).toBeGreaterThanOrEqual(state === "KN" ? 5 : 4);
-    // Urgent outline only where the table has urgent reports.
-    if (own.urgent > 0) await expect(area).toHaveAttribute("data-urgent", "true");
-    else await expect(area).not.toHaveAttribute("data-urgent", /.*/);
-    // The picked state is outlined.
-    await expect(page.getByTestId(`s05-map-outline-${state}`)).toBeAttached();
+  // The server never sends an exact count under 5.
+  for (const cell of [reviewed.total, reviewed.no_area, ...reviewed.states]) {
+    if (cell.suppressed) expect(cell.count).toBeNull();
+    else expect(cell.count === 0 || (cell.count ?? 0) >= 5).toBe(true);
   }
+  const byCode = new Map(reviewed.states.map((s) => [s.state_code, s]));
+  expect(byCode.get("OY")).toMatchObject({ count: 7, suppressed: false });
+  expect(byCode.get("SO")).toMatchObject({ count: null, suppressed: true });
+  expect(byCode.get("RI")).toMatchObject({ count: null, suppressed: true });
 
-  // Clicking a shape picks that state too; "All states" brings every row back.
-  await page.getByTestId("s05-map-all").click();
-  await expect(page.getByTestId("s05-lga-table").locator("tbody tr")).toHaveCount(all.rows);
-  await page.getByTestId("s05-map-area-KN").click({ force: true });
-  await expect(page.getByTestId("s05-map-state")).toHaveValue("KN");
-  await page.getByTestId("s05-map-all").click();
-  await expect(page.getByTestId("s05-map-state")).toHaveValue("");
+  const map = page.getByTestId("s05-map");
+  await expect(map.getByTestId("s05-map-svg")).toBeVisible({ timeout: 30_000 });
+  await expect(map.getByTestId("s05-map-svg")).toHaveAttribute("aria-label", /Map of reviewed reports by state/);
 
-  // The legend lists "No reports", at least one range and "Has urgent reports".
-  const legend = page.getByTestId("s05-map-legend").locator("li");
-  expect(await legend.count()).toBeGreaterThanOrEqual(3);
+  // Map shapes and table rows say the same thing.
+  await expect(page.getByTestId("s05-map-area-OY")).toHaveAttribute("data-count", "7");
+  await expect(page.getByTestId("s05-map-row-OY")).toContainText("7");
+  for (const code of ["SO", "RI"]) {
+    await expect(page.getByTestId(`s05-map-area-${code}`)).toHaveAttribute("data-count", "hidden");
+    await expect(page.getByTestId(`s05-map-row-${code}`)).toHaveText(/Fewer than 5/);
+  }
+  // A state with no reviewed reports today is plain.
+  await expect(page.getByTestId("s05-map-area-FC")).toHaveAttribute("data-count", "0");
+  await expect(map).not.toContainText(/\b[1-4] reviewed reports?\b/);
 
-  // Only our own server: the outlines are files in /maps on the same host.
+  // Clicking a shape outlines it and says its number.
+  await page.getByTestId("s05-map-area-OY").click({ force: true });
+  await expect(page.getByTestId("s05-map-caption")).toHaveText("Oyo: 7 reviewed reports");
+  await expect(page.getByTestId("s05-map-outline-OY")).toBeAttached();
+  await page.getByTestId("s05-map-clear").click();
+  await expect(page.getByTestId("s05-map-outline-OY")).toHaveCount(0);
+
+  // The table is the keyboard way in: Enter on a row picks that state on the map.
+  const soRow = page.getByTestId("s05-map-table").locator("tbody tr", { has: page.getByTestId("s05-map-row-SO") });
+  await soRow.focus();
+  await expect(page.getByTestId("s05-map-outline-SO")).toBeAttached();
+  await soRow.press("Enter");
+  await expect(page.getByTestId("s05-map-caption")).toHaveText("Sokoto: fewer than 5 reviewed reports");
+
+  // The legend has "None", "Fewer than 5" and at least one range of shown counts.
+  expect(await page.getByTestId("s05-map-legend").locator("li").count()).toBeGreaterThanOrEqual(3);
+
+  // On a phone the map and table stack without sideways scrolling.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(map.getByTestId("s05-map-svg")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+
+  // Only our own server: the outlines are a file in /maps on the same host.
   expect([...hosts].every((h) => h === "localhost" || h === "127.0.0.1")).toBe(true);
 });
