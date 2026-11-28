@@ -1,0 +1,23 @@
+{
+  "s05": {
+    "map": {
+      "label": "Maapụ akụkọ dịka steeti si dị maka {period}.",
+      "most": "Akụkọ kachasị: {list}.",
+      "urgentStates": "{count, plural, =0 {Ọ dịghị steeti nwere akụkọ ngwa ngwa.} one {Steeti # nwere akụkọ ngwa ngwa.} other {Steeti # nwere akụkọ ngwa ngwa.}}",
+      "areaLine": "{name}: akụkọ {count}, {urgent} ngwa ngwa",
+      "state": "Steeti",
+      "allStates": "Steeti niile",
+      "showing": "Na-egosi LGA {count} na {state}.",
+      "legendNone": "Enweghị akụkọ",
+      "legendRange": "{min}–{max}",
+      "legendUrgent": "Nwere akụkọ ngwa ngwa",
+      "unmapped": "Anọghị na maapụ: akụkọ {count} (mpaghara na-enweghị oke)",
+      "error": "Maapụ ahụ enweghị ike ibu. Tebụl dị n’okpuru nwere ọnụ ọgụgụ niile.",
+      "empty": "Enweghị akụkọ n’oge a.",
+      "levelState": "E ji steeti chọọ ya. Oke LGA ga-apụta ozugbo e buru data mpaghara gọọmentị.",
+      "attribution": "Oke: GRID3 site na geoBoundaries (CC BY 4.0).",
+      "hint": "Họrọ steeti iji hazie tebụl.",
+      "title": "Akụkọ dịka mpaghara si dị"
+    }
+  }
+}

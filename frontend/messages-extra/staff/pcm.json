@@ -1,0 +1,23 @@
+{
+  "s05": {
+    "map": {
+      "label": "Map of reports by state for {period}.",
+      "most": "Na here get pass reports: {list}.",
+      "urgentStates": "{count, plural, =0 {No state get urgent report.} one {# state get urgent report.} other {# states get urgent report.}}",
+      "areaLine": "{name}: {count, plural, one {# report} other {# reports}}, {urgent} urgent",
+      "state": "State",
+      "allStates": "All states",
+      "showing": "{count, plural, one {E dey show # LGA for {state}.} other {E dey show # LGAs for {state}.}}",
+      "legendNone": "No report",
+      "legendRange": "{min}–{max}",
+      "legendUrgent": "Get urgent report",
+      "unmapped": "No dey for map: {count, plural, one {# report} other {# reports}} (area wey no get outline)",
+      "error": "Map no fit load. Table wey dey down get every number.",
+      "empty": "No report for this time.",
+      "levelState": "Na state we dey shade. LGA outline go show when official area data land.",
+      "attribution": "Boundaries: GRID3 through geoBoundaries (CC BY 4.0).",
+      "hint": "Choose state make table show only am.",
+      "title": "Reports by area"
+    }
+  }
+}

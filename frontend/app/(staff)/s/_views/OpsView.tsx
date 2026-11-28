@@ -10,6 +10,8 @@ import { formatNumber } from "../../../../lib/i18n";
 import { CheckIcon, RetryIcon } from "../../../../ui/icons";
 import { CATEGORY_ROWS } from "../../../(public)/_lib/public";
 import { QUESTIONS } from "../../../(observer)/o/_lib/checklist";
+import { AreaMap } from "../_map/AreaMap";
+import { useStaffT } from "../_lib/staffText";
 import styles from "./OpsView.module.css";
 
 const CATEGORY_KEY = Object.fromEntries(CATEGORY_ROWS.map((row) => [row.value, row.key])) as Record<Category, string>;
@@ -162,7 +164,7 @@ export function OpsView({
       </section>
 
       <div className={styles.split}>
-        <ByLga overview={overview} />
+        <ByLga overview={overview} period={period} />
         <Clusters clusters={clusters} reviewing={reviewing ?? null} onReview={onReviewCluster} />
       </div>
 
@@ -208,9 +210,15 @@ function SectionBody<T>({ section, empty, children }: { section: Section<T>; emp
 
 type LgaRow = OverviewResponse["by_lga"][number];
 
-function ByLga({ overview }: { overview: Section<OverviewResponse> }) {
+function ByLga({ overview, period }: { overview: Section<OverviewResponse>; period: string }) {
   const t = useT();
-  const rows = overview.data?.by_lga ?? [];
+  const st = useStaffT();
+  const all = overview.data?.by_lga ?? [];
+  const [state, setState] = useState<string | null>(null);
+  const [focused, setFocused] = useState<string | null>(null);
+  // A state picked on the map (or in its list) filters the table; it clears when that state has no rows.
+  const selected = state && all.some((r) => r.state_code === state) ? state : null;
+  const rows = selected ? all.filter((r) => r.state_code === selected) : all;
   const max = Math.max(1, ...rows.map((r) => r.count));
   const columns: Column<LgaRow>[] = [
     { key: "lga_name", header: t("s05.lga.lga"), sortable: true, rowHeader: true },
@@ -234,7 +242,17 @@ function ByLga({ overview }: { overview: Section<OverviewResponse> }) {
   ];
   return (
     <section className={styles.card} aria-labelledby="s05-lga">
-      <SectionHead id="s05-lga" title={t("s05.lgaBreakdown.title")} />
+      <SectionHead id="s05-lga" title={st("s05.map.title")} />
+      {overview.error ? null : (
+        <AreaMap
+          rows={all}
+          loading={overview.loading}
+          period={period}
+          selectedState={selected}
+          onSelectState={setState}
+          focusedState={focused}
+        />
+      )}
       <SectionBody section={overview} empty={rows.length === 0}>
         <DataTable
           caption={t("s05.lgaBreakdown.title")}
@@ -243,6 +261,7 @@ function ByLga({ overview }: { overview: Section<OverviewResponse> }) {
           rows={rows}
           rowKey={(row) => row.lga_code}
           initialSort={{ key: "count", direction: "descending" }}
+          onRowFocus={(row) => setFocused(row.state_code)}
           data-testid="s05-lga-table"
         />
       </SectionBody>

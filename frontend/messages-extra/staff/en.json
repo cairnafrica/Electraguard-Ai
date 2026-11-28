@@ -1,0 +1,23 @@
+{
+  "s05": {
+    "map": {
+      "label": "Map of reports by state for {period}.",
+      "most": "Most reports: {list}.",
+      "urgentStates": "{count, plural, =0 {No state has urgent reports.} one {# state has urgent reports.} other {# states have urgent reports.}}",
+      "areaLine": "{name}: {count, plural, one {# report} other {# reports}}, {urgent} urgent",
+      "state": "State",
+      "allStates": "All states",
+      "showing": "{count, plural, one {Showing # LGA in {state}.} other {Showing # LGAs in {state}.}}",
+      "legendNone": "No reports",
+      "legendRange": "{min}–{max}",
+      "legendUrgent": "Has urgent reports",
+      "unmapped": "Not on the map: {count, plural, one {# report} other {# reports}} (areas with no outline)",
+      "error": "The map could not load. The table below has every number.",
+      "empty": "No reports in this range.",
+      "levelState": "Shaded by state. LGA outlines appear once official area data is loaded.",
+      "attribution": "Boundaries: GRID3 via geoBoundaries (CC BY 4.0).",
+      "hint": "Choose a state to filter the table.",
+      "title": "Reports by area"
+    }
+  }
+}
