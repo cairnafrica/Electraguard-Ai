@@ -59,7 +59,7 @@ def build(snapshot):
         organisation=org, report_id=OuterRef("pk"), action=ReviewEvent.Action.CLOSE,
     ).order_by("-version").values("change__outcome")
     reports = Report.objects.filter(organisation=org).annotate(closed_outcome=Subquery(closure[:1]))
-    excluded = dict.fromkeys(("not_closed", "withdrawn", "after_cutoff", "other_kinds"), 0)
+    excluded = dict.fromkeys(("not_closed", "withdrawn", "after_cutoff", "other_kinds", "simulated"), 0)
     states = {}
     counts, state_totals, outcomes, timeline = Counter(), Counter(), Counter(), Counter()
     columns = ["status", "incident_details", "occurred_at", "closed_outcome", *(["kind"] if has_kind_field() else [])]
@@ -69,6 +69,8 @@ def build(snapshot):
         category = observed_category(details)
         if row["status"] == Report.Status.WITHDRAWN:
             excluded["withdrawn"] += 1
+        elif details.get("simulated"):
+            excluded["simulated"] += 1
         elif not is_incident(details, row.get("kind", "incident")) or category not in CATEGORIES or not area.get("state_code"):
             excluded["other_kinds"] += 1
         elif row["status"] != Report.Status.CLOSED:
@@ -95,6 +97,38 @@ def build(snapshot):
     if any(sum(item["suppressed"] for item in dimension.values()) == 1 for dimension in dependencies):
         total_cell = cell(None)
         masked_outcomes = {key: cell(None) for key in masked_outcomes}
+
+    # Differencing protection: suppress cells whose change from the previous published snapshot is < K.
+    from .models import Snapshot
+    prev = Snapshot.objects.filter(organisation=org, status=Snapshot.Status.PUBLISHED).exclude(pk=snapshot.pk).order_by("-published_at").first()
+    if prev and prev.preview:
+        prev_preview = prev.preview
+        prev_total = (prev_preview.get("total") or {}).get("count")
+        if prev_total is not None and 0 < abs(total - prev_total) < K:
+            total_cell = cell(None)
+        prev_states = {s["state_code"]: s for s in prev_preview.get("by_state", [])}
+        for state in states:
+            ps = prev_states.get(state, {})
+            prev_st = (ps.get("total") or {}).get("count")
+            if prev_st is not None and not masked_states[state]["suppressed"] and 0 < abs(state_totals[state] - prev_st) < K:
+                masked_states[state] = cell(None)
+            prev_cats = ps.get("by_category") or {}
+            for cat in CATEGORIES:
+                pc = (prev_cats.get(cat) or {}).get("count")
+                if pc is not None and (state, cat) not in hidden and 0 < abs(counts[state, cat] - pc) < K:
+                    hidden.add((state, cat))
+        prev_outcomes = {row["outcome"]: row for row in prev_preview.get("outcomes", [])}
+        for outcome in list(masked_outcomes.keys()):
+            po = (prev_outcomes.get(outcome) or {}).get("count")
+            if po is not None and not masked_outcomes[outcome]["suppressed"] and 0 < abs(outcomes.get(outcome, 0) - po) < K:
+                masked_outcomes[outcome] = cell(None)
+        prev_timeline = {row["hour_start"]: row["count"] for row in prev_preview.get("timeline", [])}
+        for hr in list(masked_timeline.keys()):
+            pt = prev_timeline.get(wat(hr))
+            if isinstance(pt, dict):
+                pt = pt.get("count")
+            if pt is not None and not masked_timeline[hr]["suppressed"] and 0 < abs(timeline[hr] - pt) < K:
+                masked_timeline[hr] = cell(None)
     snapshot.preview = {
         "organisation": {"id": str(org.pk), "name": org.name},
         "snapshot_id": str(snapshot.pk), "published_at": None, "cutoff": wat(snapshot.cutoff),
