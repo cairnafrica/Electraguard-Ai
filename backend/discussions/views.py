@@ -10,6 +10,7 @@ from accounts.models import ObserverCode, User
 from accounts.observer_auth import endpoint, error, validation, wat
 from accounts.observer_credentials import normalize_code, rate_limit
 from accounts.organisations import org_scope
+from accounts.staff_sessions import VERIFIED, staff_required
 from reference.models import AreaDataset, KnownPollingUnit, resolve_place
 from reports.conversation import uuid_text
 from reports.idempotency import idempotent
@@ -25,10 +26,13 @@ VISIBLE = ("invited", "member")
 
 
 def permission(request, moderator=False):
+    if moderator:
+        return staff_required(request, User.Role.MODERATOR)
     if not request.user.is_authenticated:
         return error(401, "not_authenticated", "Sign in to continue.")
-    allowed = (User.Role.MODERATOR,) if moderator else (User.Role.MODERATOR, User.Role.OBSERVER)
-    if not any(request.user.has_role(role) for role in allowed):
+    if request.user.has_role(User.Role.MODERATOR):
+        return staff_required(request, User.Role.MODERATOR)
+    if not request.user.has_role(User.Role.OBSERVER):
         return error(403, "forbidden", "Your role cannot do this.")
     return None
 
@@ -78,11 +82,18 @@ def display(request, discussion, member=None, *, summary=False):
     return result
 
 
+def _author_label(post):
+    if post.hidden_reason:
+        return "Moderator"
+    rank = post.discussion.memberships.filter(pk__lte=post.author_id).count()
+    return f"Observer {rank}"
+
+
 def post_display(request, post):
     hidden = bool(post.hidden_reason)
     is_me = post.author.observer.user_id == request.user.pk
     visible_body = post.body if is_me else safe_text(post)
-    result = dict(id=str(post.public_id), author_label="Moderator" if hidden else post.author.observer.code,
+    result = dict(id=str(post.public_id), author_label=_author_label(post),
                   is_me=is_me, body=None if hidden else visible_body,
                   state="hidden" if hidden else "visible", created_at=wat(post.created_at))
     if moderator(request):

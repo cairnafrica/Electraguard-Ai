@@ -58,8 +58,11 @@ class NoticesTests(TestCase):
         call_command("load_reference_areas", verbosity=0)
 
     def setUp(self):
+        from staff.test_support import install_verified_staff_login
+
         cache.clear()
         self.addCleanup(cache.clear)
+        install_verified_staff_login(self.client)
 
     def test_not06_questions_list(self):
         res = self.client.get("/api/v1/notices/questions")
@@ -111,7 +114,7 @@ class NoticesTests(TestCase):
             HTTP_IDEMPOTENCY_KEY=key_logistics,
         )
         self.assertEqual(res_log.status_code, 201)
-        self.assertEqual(res_log.json()["status"], "sent")
+        self.assertEqual(res_log.json()["status"], "pending_approval")
 
         # Idempotency replay
         replay = self.client.post(

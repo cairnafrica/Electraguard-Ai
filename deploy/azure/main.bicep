@@ -261,6 +261,7 @@ var djangoEnv = [
   { name: 'DJANGO_DEBUG', value: 'false' }
   { name: 'DJANGO_ALLOWED_HOSTS', value: host }
   { name: 'DJANGO_TRUST_PROXY_HTTPS', value: 'true' }
+  { name: 'DJANGO_AUTH_TRUSTED_PROXY_IPS', value: appsSubnetCidr }
   { name: 'FRONTEND_ORIGIN', value: 'https://${host}' }
   { name: 'OBSERVATION_INTAKE_ENABLED', value: observationIntakeEnabled ? 'true' : 'false' }
   { name: 'POSTGRES_DB', value: 'electraguard' }
@@ -474,6 +475,36 @@ resource mediaJob 'Microsoft.App/jobs@2024-03-01' = if (withApps && mediaWorkerM
         image: backendImage
         command: [entrypoint, 'python', 'manage.py', 'run_media', '--once']
         resources: { cpu: json(mediaWorkerCpu), memory: mediaWorkerMemory }
+        env: runtimeEnv
+        volumeMounts: djangoMounts
+      }]
+      volumes: [runtimeSecretFiles, mediaVolume]
+    }
+  }
+  dependsOn: [registryPull, vaultRead]
+}
+
+resource schedulerJob 'Microsoft.App/jobs@2024-03-01' = if (withApps) {
+  name: '${name}-scheduler'
+  location: location
+  identity: { type: 'UserAssigned', userAssignedIdentities: { '${identity.id}': {} } }
+  properties: {
+    environmentId: appsEnvironment.id
+    workloadProfileName: 'Consumption'
+    configuration: {
+      triggerType: 'Schedule'
+      replicaTimeout: 1800
+      replicaRetryLimit: 0
+      scheduleTriggerConfig: { cronExpression: '*/1 * * * *', parallelism: 1, replicaCompletionCount: 1 }
+      registries: registries
+      secrets: runtimeSecrets
+    }
+    template: {
+      containers: [{
+        name: 'scheduler'
+        image: backendImage
+        command: [entrypoint, 'python', 'manage.py', 'run_scheduler', '--once']
+        resources: { cpu: json('0.5'), memory: '1Gi' }
         env: runtimeEnv
         volumeMounts: djangoMounts
       }]

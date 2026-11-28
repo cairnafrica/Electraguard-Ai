@@ -8,6 +8,7 @@ from django.utils import timezone
 
 from accounts.models import ObserverCode, Organisation, User
 from accounts.observer_credentials import check_symbol
+from staff.test_support import install_verified_staff_login
 
 from .models import Discussion, ModerationAction
 
@@ -28,6 +29,7 @@ class DiscussionTests(TestCase):
         def post(url, data, key=None):
             return self.client.post(url, data, content_type="application/json", HTTP_IDEMPOTENCY_KEY=str(key or uuid4()))
 
+        install_verified_staff_login(self.client)
         self.client.force_login(moderator)
         future = (timezone.now() + timedelta(days=1)).isoformat()
         listing = "/api/v1/discussions"
@@ -50,12 +52,12 @@ class DiscussionTests(TestCase):
         self.assertEqual(post(f"{thread}/posts", {"body": "SYN-KN-01-01-001"}).status_code, 422)
         message = post(f"{thread}/posts", {"body": "Materials arrived."})
         self.assertEqual(message.status_code, 201, message.content)
-        self.assertEqual(message.json()["post"]["author_label"], code)
+        self.assertEqual(message.json()["post"]["author_label"], "Observer 1")
         item = f"{thread}/posts/{message.json()['post']['id']}"
         self.assertEqual(post(f"{item}/flag", {"reason": "other"}).status_code, 204)
         self.client.force_login(peer)
         self.assertEqual(self.client.get(listing).json()["items"][0]["unread_posts"], 1)
-        self.assertEqual(self.client.get(thread).json()["posts"][0]["author_label"], code)
+        self.assertEqual(self.client.get(thread).json()["posts"][0]["author_label"], "Observer 1")
         self.assertEqual(self.client.get(listing).json()["items"][0]["unread_posts"], 0)
         self.client.force_login(moderator)
         self.assertEqual(len(self.client.get("/api/v1/moderation/flags").json()["items"]), 1)

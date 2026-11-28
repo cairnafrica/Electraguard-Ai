@@ -20,6 +20,7 @@ from accounts.models import User
 from accounts.observer_auth import endpoint, error, validation, wat
 from accounts.observer_credentials import rate_limit
 from accounts.organisations import org_scope
+from accounts.staff_sessions import VERIFIED
 
 from .idempotency import idempotent, lock_key
 from .incident_input import field
@@ -593,6 +594,8 @@ def download(request, reference):
     if actor.role == User.Role.OBSERVER:
         items = items.filter(report__observer=actor)
     elif actor.has_role(User.Role.REVIEWER):
+        if not request.session.get(VERIFIED):
+            return error(403, "totp_required", "Finish two-step verification to continue.")
         items = items.filter(report__assigned_reviewer=actor)
     else:
         return missing()

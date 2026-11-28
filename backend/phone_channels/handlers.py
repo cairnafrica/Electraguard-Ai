@@ -13,7 +13,7 @@ from reports.citizen_views import normalize_receipt, persist_reply
 from reports.v1_views import question_id
 
 from .intake import create_report, paused
-from .models import Callback, OutboundSMS, PhoneLanguage, PhoneReporter
+from .models import Callback, OutboundSMS, PhoneLanguage, PhoneReporter, encrypt_destination
 from .text import (
     CATEGORIES, CHECK_MATCHED_REPLY, CHECK_QUEUED_REPLY, CHECK_SAFETY_REPLY,
     KEYWORDS, LABELS, LANGUAGES, LANGUAGE_REPLY, MENUS, ascii_text, help_text,
@@ -159,7 +159,12 @@ def handle_sms(organisation, phone, message_id, short_code, text, *, simulated=F
     reply = sms_command(organisation, phone_hash, text.replace("\x00", "")[:160], simulated, actor or phone_hash)
     Callback.objects.create(organisation=organisation, key=key)
     if reply and not simulated:
-        OutboundSMS.objects.create(organisation=organisation, destination=phone, short_code=short_code[:32], text=reply)
+        OutboundSMS.objects.create(
+            organisation=organisation,
+            destination=encrypt_destination(phone),
+            short_code=short_code[:32],
+            text=reply,
+        )
     return reply
 
 
@@ -290,5 +295,10 @@ def handle_ussd(organisation, phone, session_id, short_code, text, *, simulated=
     response = f"END Received. Code: {report.receipt_code}. We will also send it by SMS."
     Callback.objects.create(organisation=organisation, key=key, response=response)
     if not simulated:
-        OutboundSMS.objects.create(organisation=organisation, destination=phone, short_code=short_code[:32], text=sms)
+        OutboundSMS.objects.create(
+            organisation=organisation,
+            destination=encrypt_destination(phone),
+            short_code=short_code[:32],
+            text=sms,
+        )
     return response, sms
