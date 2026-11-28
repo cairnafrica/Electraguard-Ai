@@ -396,10 +396,12 @@ def overview(request):
                 overdue_by_urgency[level.lower()] += 1
         if report.status == Status.CLOSED:
             outcomes[report.closure_outcome or "unrecorded"] += 1
-            state = area.get("state_code") or ""
-            reviewed[state] += 1
-            if state:
-                reviewed_names.setdefault(state, area.get("state_name") or state)
+            # Simulator reports are practice, not evidence: they never reach the reviewed map.
+            if not report.incident_details.get("simulated"):
+                state = area.get("state_code") or ""
+                reviewed[state] += 1
+                if state:
+                    reviewed_names.setdefault(state, area.get("state_name") or state)
 
     # Open result sheets whose numbers the server flagged (totals that do not add up, more votes than
     # accredited voters, and so on), in the same WAT dates. Each case screen lists the flags themselves.

@@ -54,7 +54,7 @@ const S03_STATES = ["default", "in_review", "result_sheet", "pending_help", "clo
 const S04_STATES = ["default", "results", "loading", "empty", "error"] as const;
 
 /** Screen 42 (S-05) states. */
-const S05_STATES = ["default", "loading", "empty", "partial", "error", "checkins", "checkins-approval", "checkins-mine"] as const;
+const S05_STATES = ["default", "loading", "empty", "partial", "error", "map_error", "checkins", "checkins-approval", "checkins-mine"] as const;
 
 const S02_STATES = ["default", "loading", "empty", "empty_filtered", "error", "forbidden", "new", "more"] as const;
 
@@ -313,6 +313,8 @@ export function StaffStateViewer(): ReactElement {
             lateMaterials={sec(state === "empty" ? { ...FIXTURE_LATE_MATERIALS, rows: [] } : FIXTURE_LATE_MATERIALS)}
             onReviewCluster={() => {}}
             onRefresh={() => {}}
+            // A file that does not exist, to show the map's own failure with the table still there.
+            mapSrc={state === "map_error" ? "/maps/missing-for-preview.json" : undefined}
           />
         );
       }
