@@ -2308,6 +2308,7 @@
   },
   "p02": {
     "heading": "You see wahala for polling unit? Report am.",
+    "headingEmphasis": "Report am.",
     "lead": "ElectraGuard dey keep wetin voters and accredited observers see for election day. Reviewers wey don train dey check every report, and dem dey put the reviewed total here.",
     "report": "Report wetin you see",
     "reportHint": "No account, no name. You go get receipt code to check am later.",
@@ -2350,27 +2351,33 @@
       "panels": {
         "1": {
           "title": "For the polling unit",
-          "body": "Amina see long queue, she report am for her own language. E no reach one minute."
+          "body": "Amina see long queue, she report am for her own language. E no reach one minute.",
+          "key": "report am for her own language"
         },
         "2": {
           "title": "No network",
-          "body": "The report go wait for her phone, e go send by itself when network come back."
+          "body": "The report go wait for her phone, e go send by itself when network come back.",
+          "key": "send by itself"
         },
         "3": {
           "title": "Any phone fit work",
-          "body": "You no get smartphone? Dial the USSD code or send SMS. You go still get receipt code."
+          "body": "You no get smartphone? Dial the USSD code or send SMS. You go still get receipt code.",
+          "key": "receipt code"
         },
         "4": {
           "title": "We dey protect your privacy",
-          "body": "We dey comot names and phone numbers before anybody read the report."
+          "body": "We dey comot names and phone numbers before anybody read the report.",
+          "key": "comot names and phone numbers"
         },
         "5": {
           "title": "Na person go decide",
-          "body": "AI go suggest category. Trained reviewer go accept am, correct am or ask the observer."
+          "body": "AI go suggest category. Trained reviewer go accept am, correct am or ask the observer.",
+          "key": "Trained reviewer"
         },
         "6": {
           "title": "Checked totals for everybody",
-          "body": "Na only checked totals by state we dey publish. Numbers wey small pass 5, we dey hide am."
+          "body": "Na only checked totals by state we dey publish. Numbers wey small pass 5, we dey hide am.",
+          "key": "Na only checked totals by state we dey publish"
         }
       },
       "screen": {

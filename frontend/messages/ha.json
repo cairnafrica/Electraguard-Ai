@@ -2308,6 +2308,7 @@
   },
   "p02": {
     "heading": "Ka ga matsala a rumfar zaɓe? Ka kai rahoto.",
+    "headingEmphasis": "Ka kai rahoto.",
     "lead": "ElectraGuard tana adana abin da masu zaɓe da masu sa ido da aka amince da su suka gani a ranar zaɓe. Masu dubawa da aka horar suna duba kowane rahoto, kuma ana wallafa jimillar da aka duba a nan.",
     "report": "Kai rahoton abin da ka gani",
     "reportHint": "Babu asusu, babu suna. Za ka sami lambar rasiti don ka duba shi daga baya.",
@@ -2350,27 +2351,33 @@
       "panels": {
         "1": {
           "title": "A rumfar zaɓe",
-          "body": "Amina ta ga dogon layi kuma ta kai rahoto da harshenta. Bai kai minti ɗaya ba."
+          "body": "Amina ta ga dogon layi kuma ta kai rahoto da harshenta. Bai kai minti ɗaya ba.",
+          "key": "ta kai rahoto da harshenta"
         },
         "2": {
           "title": "Babu sabis",
-          "body": "Rahoton yana jira lafiya a wayarta, kuma zai aika da kansa idan sabis ya dawo."
+          "body": "Rahoton yana jira lafiya a wayarta, kuma zai aika da kansa idan sabis ya dawo.",
+          "key": "aika da kansa"
         },
         "3": {
           "title": "Kowace waya tana aiki",
-          "body": "Ba ka da wayar zamani? Danna lambar USSD ko aika SMS. Za ka sami lambar shaida."
+          "body": "Ba ka da wayar zamani? Danna lambar USSD ko aika SMS. Za ka sami lambar shaida.",
+          "key": "lambar shaida"
         },
         "4": {
           "title": "Sirri tun farko",
-          "body": "Ana cire sunaye da lambobin waya kafin kowa ya karanta rahoton."
+          "body": "Ana cire sunaye da lambobin waya kafin kowa ya karanta rahoton.",
+          "key": "cire sunaye da lambobin waya"
         },
         "5": {
           "title": "Mutum ne ke yanke shawara",
-          "body": "AI tana ba da shawarar rukuni. Ƙwararren mai dubawa yana karɓa, ko gyara, ko tambayar mai sa ido."
+          "body": "AI tana ba da shawarar rukuni. Ƙwararren mai dubawa yana karɓa, ko gyara, ko tambayar mai sa ido.",
+          "key": "Ƙwararren mai dubawa"
         },
         "6": {
           "title": "Jimillar da aka duba, a fili",
-          "body": "Jimillar da aka duba ta jiha kawai ake wallafawa. Ana ɓoye lambobin da ke ƙasa da 5."
+          "body": "Jimillar da aka duba ta jiha kawai ake wallafawa. Ana ɓoye lambobin da ke ƙasa da 5.",
+          "key": "Jimillar da aka duba ta jiha kawai ake wallafawa"
         }
       },
       "screen": {

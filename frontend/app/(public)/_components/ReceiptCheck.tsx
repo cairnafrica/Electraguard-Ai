@@ -8,7 +8,7 @@ import { localeTags } from "../../../lib/i18n";
 import { Button } from "../../../ui/Button/Button";
 import { Field } from "../../../ui/Field/Field";
 import { StatusBadge } from "../../../ui/StatusBadge/StatusBadge";
-import { formatWatDate, normaliseReceiptCode, OUTCOME_KEYS, STATUS_EXPLAIN_KEYS } from "../_lib/public";
+import { formatWatDate, normaliseReceiptCode, RECEIPT_CODE_PATTERN, OUTCOME_KEYS, STATUS_EXPLAIN_KEYS } from "../_lib/public";
 import styles from "./receipt.module.css";
 
 export type CheckState =
@@ -72,6 +72,8 @@ export function ReceiptCheck({ initial = { kind: "idle" }, initialCode = "" }: {
           inputMode="text"
           maxLength={20}
           numeric
+          placeholder={RECEIPT_CODE_PATTERN}
+          data-tm-type=""
           data-testid="receipt-code"
         />
         <Button type="submit" variant="secondary" loading={state.kind === "checking"} loadingLabel={t("p01.checking")} data-testid="receipt-check">
