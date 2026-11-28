@@ -173,7 +173,7 @@ def list_assignments(request):
     reviewers, loads = reviewers_and_workloads(request)
     reports = org_scope(request, Report).filter(
         status__in=[state for state, wire in STATES.items() if wire in filters["status"]],
-    ).exclude(status=Status.WITHDRAWN)
+    ).exclude(status=Status.WITHDRAWN).exclude(incident_details__contains={"simulated": True})
     assigned = filters["assigned"]
     if assigned == "none":
         reports = reports.filter(assigned_reviewer__isnull=True)
@@ -183,28 +183,55 @@ def list_assignments(request):
         if name in filters:
             reports = reports.filter(**{f"incident_details__area__{name}__in": filters[name]})
 
-    ordered = []
-    for report in reports.select_related("assigned_reviewer", "triage").defer(
-        "description", "redacted_description", "redactions",
-    ):
-        summary = assignment_summary(report, reviewers, loads)
-        level = summary["urgency"]["level"]
-        if "urgency" in filters and level not in filters["urgency"]:
-            continue
-        # Search only what a coordinator sees here: ward, LGA and state, never the exact polling unit.
-        if "q" in filters and not search_matches(summary, filters["q"]):
-            continue
-        key = (-URGENCIES.index(level), report.created_at, str(report.pk))
-        if boundary is None or key > boundary:
-            ordered.append((key, summary))
-    ordered.sort(key=lambda row: row[0])
-    page = ordered[:limit]
+    if "q" in filters or "urgency" in filters:
+        ordered = []
+        for report in reports.select_related("assigned_reviewer", "triage").defer(
+            "description", "redacted_description", "redactions",
+        ):
+            summary = assignment_summary(report, reviewers, loads)
+            level = summary["urgency"]["level"]
+            if "urgency" in filters and level not in filters["urgency"]:
+                continue
+            # Search only what a coordinator sees here: ward, LGA and state, never the exact polling unit.
+            if "q" in filters and not search_matches(summary, filters["q"]):
+                continue
+            key = (-URGENCIES.index(level), report.created_at, str(report.pk))
+            if boundary is None or key > boundary:
+                ordered.append((key, summary))
+        ordered.sort(key=lambda row: row[0])
+        page = ordered[:limit]
+        has_more = len(ordered) > limit
+        items_out = [item for _, item in page]
+    else:
+        # Fast path: rank lightweight rows first and only hydrate the page slice.
+        light_rows = []
+        for pk, created_at, sugg, triage_sugg in reports.values_list(
+            "pk", "created_at", "review_suggestions", "triage__suggestions",
+        ):
+            u_obj = (sugg or {}).get("urgency") or (triage_sugg or {}).get("urgency") or {}
+            u_val = u_obj.get("corrected_value") or u_obj.get("value") or "normal"
+            level = u_val if u_val in URGENCIES else "normal"
+            key = (-URGENCIES.index(level), created_at, str(pk))
+            if boundary is None or key > boundary:
+                light_rows.append((key, pk))
+        light_rows.sort(key=lambda row: row[0])
+        has_more = len(light_rows) > limit
+        page = light_rows[:limit]
+        page_pks = [pk for _, pk in page]
+        by_pk = {
+            r.pk: r
+            for r in reports.filter(pk__in=page_pks).select_related("assigned_reviewer", "triage").defer(
+                "description", "redacted_description", "redactions",
+            )
+        }
+        items_out = [assignment_summary(by_pk[pk], reviewers, loads) for _, pk in page if pk in by_pk]
+
     next_cursor = None
-    if len(ordered) > limit:
+    if has_more and page:
         rank, received, pk = page[-1][0]
         next_cursor = signing.dumps([owner, filters, rank, received.isoformat(), pk], salt=QUEUE_CURSOR)
     return JsonResponse({
-        "items": [item for _, item in page], "next_cursor": next_cursor,
+        "items": items_out, "next_cursor": next_cursor,
         "reviewers": [
             {**reviewer_info(user), **{field: loads[user.pk][field] for field in ("open_cases", "urgent_open", "active_now")},
              "areas": sorted(loads[user.pk]["areas"])}
@@ -358,7 +385,7 @@ def overview(request):
         return validation({"kind": field("invalid_choice", "Choose a valid report kind.")})
     first, last = datetime.combine(start, time.min, WAT), datetime.combine(end, time.max, WAT)
     scope = org_scope(request, Report)
-    active = scope.exclude(status=Status.WITHDRAWN).filter(occurred_at__range=(first, last))
+    active = scope.exclude(status=Status.WITHDRAWN).exclude(incident_details__contains={"simulated": True}).filter(occurred_at__range=(first, last))
     withdrawn = scope.filter(status=Status.WITHDRAWN, withdrawn_at__range=(first, last))
     if kind and kind != "incident":
         active, withdrawn = active.none(), withdrawn.none()

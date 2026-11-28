@@ -174,6 +174,8 @@ def decide(request, data, org, snapshot_id, decision):
     if snapshot.status != Snapshot.Status.DRAFT:
         return error(409, "invalid_transition", "Only a draft snapshot can be changed.")
     if decision == "approve":
+        if snapshot.created_by_id and snapshot.created_by_id == request.user.pk:
+            return error(403, "same_person_approval", "A different coordinator must approve this snapshot.")
         if snapshot.cutoff > latest_cutoff(org, timezone.now()):
             return invalid("cutoff", "too_recent", "The cutoff is too recent for the current delay.")
         publish(snapshot, request.user)

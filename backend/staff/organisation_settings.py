@@ -122,7 +122,7 @@ def patch_settings(request, data):
             "at the next purge. Send again with confirm to proceed.",
         )
     if ("party_labels" in changes and changes["party_labels"] != organisation.party_labels
-            and Report.objects.filter(organisation=organisation, incident_details__kind="result_sheet").exists()):
+            and Report.objects.filter(organisation=organisation, kind="result_sheet").exists()):
         return error(409, "invalid_transition", "Party labels cannot change after a result sheet exists.")
     if area := changes.pop("coverage_area", None):
         changes.update(coverage_state_codes=area["state_codes"], coverage_lga_codes=area["lga_codes"])
