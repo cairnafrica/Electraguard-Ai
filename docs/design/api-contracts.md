@@ -1314,7 +1314,7 @@ All OPS contracts: **coordinator** only; aggregates and links, never report text
   }
   ```
 - Category uses correction, then suggestion, then the observer's choice (existing rule, with the observer's choice added). Withdrawn reports are counted only in `totals.withdrawn`.
-- `reviewed_by_state` (the S-05 reports map) counts closed reports only, in the same organisation, dates and kind. It uses the public data rule (`publicdata.aggregate`): a count under 5 is sent as `null` with `suppressed: true`, and further cells are hidden until the hidden cells number at least two and sum to 5 or more, so no hidden count can be worked out from `total`. `total` is hidden when it is 1 to 4. `states` lists only states with a reviewed report; `no_area` is the reviewed reports with no state.
+- `reviewed_by_state` (the S-05 reports map) counts closed reports only, in the same organisation, dates and kind, and never simulator reports (`incident_details.simulated`). It uses the public data rule (`publicdata.aggregate`): a count under 5 is sent as `null` with `suppressed: true`, and further cells are hidden until the hidden cells number at least two and sum to 5 or more, so no hidden count can be worked out from `total`. `total` is hidden when it is 1 to 4. `states` lists only states with a reviewed report; `no_area` is the reviewed reports with no state.
 - **Errors:** `422` (`from` after `to`, range over 31 days), common errors.
 
 #### OPS-02 · Cluster warnings (and mark reviewed, thresholds)

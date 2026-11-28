@@ -11,25 +11,27 @@
 import { useEffect, useId, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import type { ReviewedByState } from "../../../../lib/api/types";
 import { formatNumber } from "../../../../lib/i18n";
-import { useLocale } from "../../../../lib/i18n/client";
+import { useLocale, useT } from "../../../../lib/i18n/client";
 import { localeTags } from "../../../../lib/i18n/config";
 import { DataTable, Skeleton, type Column } from "../../../../ui";
-import { useStaffT } from "../_lib/staffText";
 import { shadeOf, shownCounts, splitByOutline, topStates, type StateRow, type StatesFile } from "./areas";
 import { makeSteps, stepOf } from "./bins";
 import styles from "./AreaMap.module.css";
 
-let statesCache: Promise<StatesFile> | null = null;
+export const STATES_FILE = "/maps/ng-states.json";
+const cache = new Map<string, Promise<StatesFile>>();
 
-function loadStates(): Promise<StatesFile> {
-  statesCache ??= fetch("/maps/ng-states.json", { cache: "force-cache" }).then((res) => {
-    if (!res.ok) throw new Error(String(res.status));
-    return res.json() as Promise<StatesFile>;
-  });
-  statesCache.catch(() => {
-    statesCache = null;
-  });
-  return statesCache;
+function loadStates(src: string): Promise<StatesFile> {
+  let p = cache.get(src);
+  if (!p) {
+    p = fetch(src, { cache: "force-cache" }).then((res) => {
+      if (!res.ok) throw new Error(String(res.status));
+      return res.json() as Promise<StatesFile>;
+    });
+    cache.set(src, p);
+    p.catch(() => cache.delete(src));
+  }
+  return p;
 }
 
 export type AreaMapProps = {
@@ -38,12 +40,14 @@ export type AreaMapProps = {
   error: string | null;
   /** "Today" or "5 Dec 2026", for the totals line and the spoken summary. */
   period: string;
+  /** The outline file, on our own server. */
+  src?: string;
 };
 
 type Hover = { text: string; x: number; y: number };
 
-export function AreaMap({ data, loading, error, period }: AreaMapProps) {
-  const t = useStaffT();
+export function AreaMap({ data, loading, error, period, src = STATES_FILE }: AreaMapProps) {
+  const t = useT();
   const { locale } = useLocale();
   const tag = localeTags[locale];
   const num = (n: number) => formatNumber(n, tag);
@@ -57,14 +61,18 @@ export function AreaMap({ data, loading, error, period }: AreaMapProps) {
 
   useEffect(() => {
     let live = true;
-    loadStates().then(
-      (states) => live && setFile(states),
+    loadStates(src).then(
+      (states) => {
+        if (!live) return;
+        setFile(states);
+        setFailed(false);
+      },
       () => live && setFailed(true),
     );
     return () => {
       live = false;
     };
-  }, []);
+  }, [src]);
 
   const rows = useMemo(() => data?.states ?? [], [data]);
   const outlined = useMemo(() => new Set(file?.states.map((s) => s.code) ?? []), [file]);
@@ -157,7 +165,7 @@ export function AreaMap({ data, loading, error, period }: AreaMapProps) {
           <Skeleton lines={5} height={28} delay={0} />
         </div>
       ) : (
-        <div className={styles.body}>
+        <div className={styles.body} data-map-failed={failed ? "" : undefined}>
           <div className={styles.mapCol}>
             {failed ? (
               <p className={styles.note} role="status" data-testid="s05-map-error">

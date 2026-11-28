@@ -59,6 +59,8 @@ export interface OpsViewProps {
   checkins?: ReactNode;
   /** Safety notices waiting for a second coordinator, shown beside the tab name. */
   checkinsWaiting?: number;
+  /** Outline file for the reports map; the dev viewer points it at a missing file to show the failure. */
+  mapSrc?: string;
   "data-testid"?: string;
 }
 
@@ -80,6 +82,7 @@ export function OpsView({
   onTabChange,
   checkins,
   checkinsWaiting = 0,
+  mapSrc,
   "data-testid": testId = "ops-view",
 }: OpsViewProps) {
   const t = useT();
@@ -123,6 +126,7 @@ export function OpsView({
         ))}
       </div>
 
+      <p className={styles.printNote} data-print="keep" data-testid="s05-print-note">{t("s05.print.note")}</p>
       <div id="s05-panel" role="tabpanel" aria-labelledby={`s05-tab-${tab}`} className={styles.panel}>
       {tab === "checkins" ? checkins : null}
       {tab === "late" ? <LateMaterials section={lateMaterials} /> : null}
@@ -162,7 +166,10 @@ export function OpsView({
         ) : null}
       </section>
 
-      <AreaMap data={overview.data?.reviewed_by_state ?? null} loading={overview.loading} error={overview.error} period={period} />
+      {/* Printing is the one way this page leaves the room: only the map (masked by the server) prints. */}
+      <div data-print="keep">
+        <AreaMap data={overview.data?.reviewed_by_state ?? null} loading={overview.loading} error={overview.error} period={period} src={mapSrc} />
+      </div>
 
       <div className={styles.split}>
         <ByLga overview={overview} />
@@ -238,6 +245,7 @@ function ByLga({ overview }: { overview: Section<OverviewResponse> }) {
   return (
     <section className={styles.card} aria-labelledby="s05-lga">
       <SectionHead id="s05-lga" title={t("s05.lgaBreakdown.title")} />
+      <p className={styles.muted} data-testid="s05-lga-exact">{t("s05.lga.exactNote")}</p>
       <SectionBody section={overview} empty={rows.length === 0}>
         <DataTable
           caption={t("s05.lgaBreakdown.title")}

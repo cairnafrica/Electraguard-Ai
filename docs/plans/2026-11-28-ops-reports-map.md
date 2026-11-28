@@ -86,3 +86,59 @@ reader, in all five languages, and quick to load.
 - The "Reports by LGA" table still shows exact counts of all reports to coordinators. It is the existing
   working table for staff and was outside this change; whether staff tables should also apply the
   under-5 rule is a product decision for the owner.
+
+---
+
+# Part 2: exact staff counts, what can leave the room, loose ends (owner decision, 28 Nov 2026)
+
+## Goal
+
+Settle "Reports by LGA" and close the map's loose ends. Rule: staff working tools keep exact counts;
+anything that can leave the Operations room follows the public under-5 rule.
+
+## Context
+
+- OPS-01 (`/api/v1/ops/overview`) feeds both the LGA table (exact) and the map (masked on the server).
+- Roles: observer, reviewer, coordinator, org_admin, moderator (legacy `administrator` becomes
+  coordinator by migration). `coordinator_required` allows only `has_role(COORDINATOR)` (role or
+  additional role); data is scoped with `org_scope`.
+- Route size reports are written by `frontend/scripts/route-sizes.mjs` after `next build`.
+
+## Done when
+
+1. The LGA card says, in all five languages, that its counts are exact for staff and that published
+   totals hide counts under 5.
+2. A backend test shows OPS-01 refuses reviewer, moderator, org admin, observer and anonymous users,
+   and that another organisation's coordinator gets no counts from ours (totals, `by_lga`, `reviewed_by_state`).
+3. Every way a count can leave the Operations room is listed below and either masked or removed, with a test.
+4. `/dev/staff?screen=s05&state=map_error` shows the outline-file failure, with a screenshot.
+5. `docs/reviews/route-sizes/2026-11-28-reports-map*.txt` regenerated from a fresh build.
+
+## Verify by
+
+Backend tests; tsc, eslint (0 errors), `npm run check`; `17-ops-map` on Django 8183 / Next 3383, now
+also checking print output; screenshots in the `ops-map` scratchpad folder.
+
+## Found by reading the code
+
+| # | Finding | Fix |
+|---|---|---|
+| A | OPS-01 is coordinator-only on the server (`coordinator_required`), not "coordinator or admin": an org admin gets 403. That is stricter than the owner's wording, and coordinators are the people who act on the room. | Keep it as it is (coordinator only), and say so. The existing test covers observer, reviewer, org admin and anonymous. Moderator was missing, and the other-organisation check covered only `totals.reports`. A new test adds moderator, plus another organisation's coordinator seeing empty `by_lga` and `reviewed_by_state`. |
+| B | No export, CSV, download, share, copy or briefing path exists in the Operations room (searched `s/ops`, `OpsView`, `_map`; the only CSV in the backend is the audit log export in `staff/audit.py`, and `media_views` serves case media, neither of which carries LGA counts). | Nothing to mask or remove there. |
+| C | The browser's own Print (Ctrl+P) is the one way the page leaves the room. The staff UI has no print styles for S-05, so a printout would carry the exact LGA table, the cluster warnings (an LGA plus an exact report count) and the totals tiles. | Print styles for S-05: only the reviewed reports map card prints (already masked by the server), with its full table (no scroll cut-off) and a printed line saying exact staff counts are not printed. Every other part of the panel, the tabs and the map's buttons are hidden in print. Tested in the real-backend spec with `emulateMedia({ media: "print" })`. |
+| D | The map has no way to show its file-failure state in the dev viewer. | `AreaMap` takes an optional outline file path (`src`, default `/maps/ng-states.json`; the cache is kept per path). OpsView passes it through. The viewer state `map_error` points at a missing file. |
+| E | The route size reports were made before this change. | Rebuild, then regenerate `2026-11-28-reports-map.txt` and `-chunks.txt` (the baseline files stay as the before picture). |
+
+## Order
+
+1. Backend test (A). 2. LGA label in five languages (1). 3. Print styles and print note (C).
+4. `src` prop and viewer state (D). 5. Checks and screenshots. 6. Build, route sizes (E), real-backend spec. 7. Commit.
+
+## Part 2 additions (coordinator, same day)
+
+| # | Finding | Fix |
+|---|---|---|
+| F | The map's text lives in `frontend/messages-extra/staff/*.json`, loaded by `_lib/staffText.ts`. Both came in with `b407854`; the base branch has no `messages-extra`. The text-motion branch is moving every side-folder string into `frontend/messages/*.json`. | Move every key used here into `frontend/messages/*.json` (`s05.map.*`, `s05.lga.exactNote`, `s05.print.note`), in all five languages, with key order and formatting kept (a round trip of each file is byte-identical). Delete `messages-extra/staff/` and `staffText.ts`, and use the normal `useT`. The key and glyph check scripts from `b407854` already skip a missing `messages-extra` folder, so they are left for the text-motion merge. |
+| G | Simulated phone reports (SYSTEM-REVIEW #3) are marked today with `incident_details["simulated"]` (set in `phone_channels/intake.py`; `ops/emerging.py` already skips them). `reviewed_by_state` counts them. | Skip `simulated` reports in `reviewed_by_state`, with a backend test. The LGA table query is not touched here: excluding simulated reports from every OPS-01 number belongs to the simulator isolation slice (#3), which owns `operations_views.py` for that change. |
+
+Order: F and G come before steps 5 to 7 above.

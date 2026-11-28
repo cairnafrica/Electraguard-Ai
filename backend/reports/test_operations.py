@@ -237,6 +237,16 @@ class CoordinatorTests(TestCase):
         closed = {row["status"]: row["count"] for row in body["by_status"]}["closed"]
         self.assertEqual(reviewed["total"]["count"], closed)
 
+    def test_reviewed_by_state_leaves_out_simulated_reports(self):
+        self.area_report("KN", 6)
+        self.area_report("KN", 9)
+        Report.objects.filter(pk__in=list(Report.objects.values_list("pk", flat=True)[:9])).update(
+            incident_details={"area": {"state_code": "KN", "state_name": "State KN", "lga_code": "KN-01"}, "simulated": True, "channel": "sms"},
+        )
+        reviewed = self.client.get(OPS, {"from": "2026-11-23", "to": "2026-11-23"}).json()["reviewed_by_state"]
+        self.assertEqual(reviewed["states"], [{"state_code": "KN", "state_name": "State KN", "count": 6, "suppressed": False}])
+        self.assertEqual(reviewed["total"], {"count": 6, "suppressed": False})
+
     def test_reviewed_by_state_hides_a_lone_small_cell_and_a_small_total(self):
         self.area_report("KN", 12)
         self.area_report("LA", 2)
@@ -255,6 +265,27 @@ class CoordinatorTests(TestCase):
         self.assertNotIn('"count": 2', json.dumps(reviewed))
         empty = self.client.get(OPS, {"from": "2026-11-20", "to": "2026-11-20"}).json()["reviewed_by_state"]
         self.assertEqual(empty, {"total": {"count": 0, "suppressed": False}, "states": [], "no_area": {"count": 0, "suppressed": False}})
+
+    def test_overview_exact_counts_stay_with_this_organisations_coordinators(self):
+        self.area_report("KN", 6)
+        query = {"from": "2026-11-23", "to": "2026-11-23"}
+        mine = self.client.get(OPS, query).json()
+        self.assertEqual(mine["by_lga"][0]["count"], 6)
+        moderator = User.objects.create_user("moderator@operations.example", role=User.Role.MODERATOR)
+        for user in (self.observer, self.reviewer, self.admin, moderator, self.foreign_reviewer):
+            self.client.force_login(user)
+            response = self.client.get(OPS, query)
+            self.assertEqual(response.status_code, 403, user.role)
+            self.assertNotIn("by_lga", response.content.decode())
+        self.client.logout()
+        self.assertEqual(self.client.get(OPS, query).status_code, 401)
+        # Another organisation's coordinator is let in, but sees none of our counts.
+        self.client.force_login(self.foreign_coordinator)
+        theirs = self.client.get(OPS, query).json()
+        self.assertEqual(theirs["totals"]["reports"], 0)
+        self.assertEqual(theirs["by_lga"], [])
+        self.assertEqual(theirs["reviewed_by_state"]["states"], [])
+        self.assertEqual(theirs["reviewed_by_state"]["total"], {"count": 0, "suppressed": False})
 
     def test_assignment_search_matches_ward_lga_and_reference_but_never_the_unit(self):
         found = lambda q: {item["id"] for item in self.client.get("/api/v1/assignments", {"q": q}).json()["items"]}

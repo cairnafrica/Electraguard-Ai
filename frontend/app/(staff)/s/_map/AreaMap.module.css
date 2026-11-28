@@ -52,6 +52,8 @@
 
 .body {
   display: grid;
+  /* minmax(0, …): a long header in another language scrolls inside the table, never the page. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s-5);
   min-width: 0;
 }
@@ -62,12 +64,21 @@
     grid-template-columns: minmax(0, 1.35fr) minmax(16rem, 1fr);
     align-items: start;
   }
+  /* Without the map, the table takes the whole card under the one-line notice. */
+  .body[data-map-failed] {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .mapCol,
 .tableCol {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s-3);
+  min-width: 0;
+}
+
+.tableScroll {
   min-width: 0;
 }
 
@@ -253,6 +264,13 @@
   width: 12%;
 }
 
+/* On a phone the number matters more than the bar; dropping it keeps long headers on screen. */
+@container (max-width: 480px) {
+  .bar {
+    display: none;
+  }
+}
+
 .hiddenText {
   color: var(--ink-2);
   white-space: nowrap;
@@ -301,5 +319,22 @@
   }
   .selectLine {
     stroke: Highlight;
+  }
+}
+
+@media print {
+  .card {
+    border: 0;
+    padding: 0;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .tableScroll {
+    max-height: none;
+    overflow: visible;
+  }
+  .clear,
+  .tip {
+    display: none;
   }
 }
