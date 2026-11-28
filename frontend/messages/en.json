@@ -2344,7 +2344,47 @@
       "1": "You report what you saw, in your language. It still sends when the network comes back.",
       "2": "You get a receipt code. Keep it to check your report.",
       "3": "A trained person checks every report. AI helps sort them; a person decides.",
-      "4": "Reviewed totals by state are published here. Never names, words or photos."
+      "4": "Reviewed totals by state are published here. Never names, words or photos.",
+      "note": "The people and codes in these pictures are made up.",
+      "panels": {
+        "1": {
+          "title": "At the polling unit",
+          "body": "Amina sees a long queue and reports it in her own language. It takes under a minute."
+        },
+        "2": {
+          "title": "No signal",
+          "body": "The report waits safely on her phone and sends by itself when the network returns."
+        },
+        "3": {
+          "title": "Any phone works",
+          "body": "No smartphone? Dial the USSD code or send an SMS. You still get a receipt code."
+        },
+        "4": {
+          "title": "Private by design",
+          "body": "Names and phone numbers are taken out before anyone reads the report."
+        },
+        "5": {
+          "title": "A person decides",
+          "body": "AI suggests a category. A trained reviewer accepts it, corrects it or asks the observer."
+        },
+        "6": {
+          "title": "Reviewed totals, in public",
+          "body": "Only reviewed totals by state are published. Numbers below 5 are hidden."
+        }
+      },
+      "screen": {
+        "unit": "Polling unit {code}",
+        "receipt": "Receipt {code}",
+        "redactLabel": "Report text",
+        "redacted": "I saw {name} giving money to voters. Call me on {phone}.",
+        "name": "name",
+        "phone": "phone number",
+        "confidence": "Confidence: high",
+        "ask": "Ask the observer",
+        "total": "{count} reviewed reports in {state}",
+        "status": "{code}: reviewed",
+        "hidden": "Numbers below 5 are hidden."
+      }
     },
     "ways": {
       "title": "Three ways to report",

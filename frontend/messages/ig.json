@@ -2345,7 +2345,47 @@
       "1": "Ị na-akọ ihe ị hụrụ, n'asụsụ gị. Ọ ka na-aga mgbe netwọk laghachiri.",
       "2": "Ị ga-enweta koodu nnata. Debe ya iji lelee akụkọ gị.",
       "3": "Onye a zụrụ azụ na-enyocha akụkọ ọ bụla. AI na-enyere aka ịhazi ha; mmadụ na-ekpebi.",
-      "4": "A na-ebipụta ngụkọta enyochara site na steeti ebe a. Ọ dịghị mgbe aha, okwu ma ọ bụ foto."
+      "4": "A na-ebipụta ngụkọta enyochara site na steeti ebe a. Ọ dịghị mgbe aha, okwu ma ọ bụ foto.",
+      "note": "Ndị mmadụ na koodu dị na foto ndị a abụghị nke ezi.",
+      "panels": {
+        "1": {
+          "title": "N'ebe ntuli aka",
+          "body": "Amina hụrụ ogologo ahịrị, o jiri asụsụ ya kọọ ya. Ọ dịghị eru otu nkeji."
+        },
+        "2": {
+          "title": "Enweghị netwọk",
+          "body": "Akụkọ ahụ na-echere n'enweghị nsogbu na ekwentị ya, ọ ga-eziga onwe ya mgbe netwọk laghachiri."
+        },
+        "3": {
+          "title": "Ekwentị ọ bụla na-arụ ọrụ",
+          "body": "Ị nweghị smartphone? Pịa koodu USSD ma ọ bụ ziga SMS. Ị ka ga-enweta koodu nnata."
+        },
+        "4": {
+          "title": "Nzuzo site na mmalite",
+          "body": "A na-ewepụ aha na nọmba ekwentị tupu onye ọ bụla agụọ akụkọ ahụ."
+        },
+        "5": {
+          "title": "Mmadụ na-ekpebi",
+          "body": "AI na-atụ aro otu ụdị. Onye nyocha a zụrụ azụ na-anabata ya, mezie ya, ma ọ bụ jụọ onye nlekọta."
+        },
+        "6": {
+          "title": "Ngụkọta enyochara, n'ihu ọha",
+          "body": "Ọ bụ naanị ngụkọta enyochara n'otu steeti ka anyị na-ebipụta. A na-ezo nọmba ndị na-erughị 5."
+        }
+      },
+      "screen": {
+        "unit": "Ebe ntuli aka {code}",
+        "receipt": "Koodu nnata {code}",
+        "redactLabel": "Ederede akụkọ",
+        "redacted": "Ahụrụ m {name} ka ọ na-enye ndị ntuli aka ego. Kpọọ m na {phone}.",
+        "name": "aha",
+        "phone": "nọmba ekwentị",
+        "confidence": "Ntụkwasị obi: dị elu",
+        "ask": "Jụọ onye nlekọta",
+        "total": "Akụkọ {count} enyochara na {state}",
+        "status": "{code}: enyochala ya",
+        "hidden": "A na-ezo nọmba ndị na-erughị 5."
+      }
     },
     "ways": {
       "title": "Ụzọ atọ e si akọ akụkọ",
