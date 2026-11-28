@@ -814,6 +814,147 @@ def closeup():
     A.render()
 
 
+# ---------- motion: seamless 4-second loops (96 frames at 24 fps) ----------
+ANIM = len(A.args) > 4 and A.args[4] == "anim"
+LOOP = 96
+
+
+def wave(f, cycles=1.0, phase=0.0):
+    """A sine that repeats exactly over the loop, so the last frame meets the first."""
+    return math.sin(2 * math.pi * (cycles * (f - 1) / LOOP + phase))
+
+
+def ease_loop(f, keys):
+    """Smoothly interpolated value through [(frame, value)] keys that wrap around the loop."""
+    keys = sorted(keys)
+    ext = [(k - LOOP, v) for k, v in keys] + keys + [(k + LOOP, v) for k, v in keys]
+    for (k0, v0), (k1, v1) in zip(ext, ext[1:]):
+        if k0 <= f <= k1:
+            t = (f - k0) / max(1e-6, k1 - k0)
+            t = t * t * (3 - 2 * t)
+            return v0 + (v1 - v0) * t
+    return keys[0][1]
+
+
+def obj(name):
+    return bpy.data.objects.get(name)
+
+
+def parts(prefix):
+    return [o for o in bpy.data.objects if o.name.startswith(prefix)]
+
+
+def key_each_frame(o, path, fn):
+    """Sets o.<path> from fn(frame) on every frame of the loop."""
+    if o is None:
+        return
+    for f in range(1, LOOP + 1):
+        val = fn(f)
+        setattr(o, path, val)
+        o.keyframe_insert(path, frame=f)
+
+
+def body_idle(name, sway=0.6, breath=0.004, phase=0.0):
+    """Weight shifting from foot to foot and breathing: the whole figure, pivoting at the feet."""
+    root = obj(name + "_root")
+    if root is None:
+        return
+    rot = tuple(root.rotation_euler)
+    sc = tuple(root.scale)
+    key_each_frame(root, "rotation_euler", lambda f: (rot[0], rot[1] + math.radians(sway) * wave(f, 1, phase), rot[2]))
+    key_each_frame(root, "scale", lambda f: (sc[0], sc[1], sc[2] * (1 + breath * wave(f, 2, phase + 0.1))))
+
+
+def head_track(name, keys_pitch, keys_turn):
+    """Head pitch and turn (degrees, added to the pose) through looping keys [(frame, deg)]."""
+    h = obj(name + "_h_head")
+    if h is None:
+        return
+    base = tuple(h.rotation_euler)
+    key_each_frame(h, "rotation_euler", lambda f: (base[0] + math.radians(ease_loop(f, keys_pitch)), base[1],
+                                                   base[2] + math.radians(ease_loop(f, keys_turn))))
+
+
+def blink(name, frames=(30, 77)):
+    """Eyes close for two frames at each blink."""
+    for s_ in (-1, 1):
+        for part in ("eye", "iris", "glint"):
+            o = obj(f"{name}_h_{part}{s_}")
+            if o is None:
+                continue
+            base = tuple(o.scale)
+
+            def fn(f, base=base):
+                shut = any(f in (b, b + 1) for b in frames)
+                half = any(f in (b - 1, b + 2) for b in frames)
+                k = 0.08 if shut else 0.55 if half else 1.0
+                return (base[0], base[1], base[2] * k)
+            key_each_frame(o, "scale", fn)
+
+
+def hands_move(name, fn_left, fn_right, extra=()):
+    """Offsets (metres, figure space) for each hand, its fingers, and anything held (phone, keys)."""
+    for s_, fn in ((-1, fn_right), (1, fn_left)):
+        for o in parts(f"{name}_hand{s_}"):
+            base = tuple(o.location)
+            key_each_frame(o, "location", lambda f, base=base, fn=fn: tuple(b + d for b, d in zip(base, fn(f))))
+    for prefix in extra:
+        for o in parts(prefix):
+            base = tuple(o.location)
+            key_each_frame(o, "location", lambda f, base=base: tuple(b + (dl + dr) / 2 for b, dl, dr in zip(base, fn_left(f), fn_right(f))))
+
+
+def tapping(name, rate=6):
+    """Typing on a phone: the right thumb side taps, the left hand steadies it."""
+    hands_move(name,
+               lambda f: (0.0, 0.0, 0.0015 * wave(f, 1)),
+               lambda f: (0.0, -0.002 * max(0.0, wave(f, rate)), 0.003 * max(0.0, wave(f, rate))),
+               extra=(f"{name}_phone", f"{name}_screen", f"{name}_key"))
+
+
+def typing(name):
+    hands_move(name,
+               lambda f: (0.0, 0.0, 0.004 * max(0.0, wave(f, 7))),
+               lambda f: (0.0, 0.0, 0.004 * max(0.0, wave(f, 7, 0.5))))
+
+
+def trees_sway():
+    for o in bpy.data.objects:
+        if o.name.endswith("_root") and (o.name.startswith("palm") or o.name.startswith("neem")):
+            base = tuple(o.rotation_euler)
+            ph = (hash(o.name) % 100) / 100.0
+            key_each_frame(o, "rotation_euler", lambda f, base=base, ph=ph: (base[0] + math.radians(0.7) * wave(f, 1, ph),
+                                                                             base[1] + math.radians(0.5) * wave(f, 1, ph + 0.25), base[2]))
+
+
+def finish():
+    """A still for the page and the reduced-motion fallback, or the frames of the loop."""
+    if not ANIM:
+        A.render()
+        return
+    sc = A.scene
+    engines = [e.identifier for e in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items]
+    for e in ("BLENDER_EEVEE", "BLENDER_EEVEE_NEXT"):
+        if e in engines:
+            sc.render.engine = e
+            break
+    try:
+        sc.eevee.taa_render_samples = 16
+        sc.eevee.shadow_pool_size = "1024"
+    except Exception:
+        pass
+    sc.view_settings.view_transform = "Standard"
+    sc.render.film_transparent = False  # the world paints the paper behind everything
+    sc.frame_start, sc.frame_end = 1, LOOP
+    sc.frame_step = 2  # drawn "on twos": 48 pictures played at 12 per second, like hand-drawn animation
+    sc.render.fps = 24
+    sc.render.image_settings.file_format = "PNG"
+    sc.render.image_settings.color_mode = "RGB"
+    sc.render.filepath = A.OUT
+    bpy.ops.render.render(animation=True)
+    print("RENDERED FRAMES", A.OUT)
+
+
 def panel1():
     """How a report travels, panel 1: at the polling unit, 08:42. Amina reports the queue from beside it."""
     A.world_paper()
@@ -836,7 +977,18 @@ def panel1():
     cam = A.camera((cx - 0.8, cy - 6.5, 1.8), (cx + 0.3, cy - 0.85, 1.12), lens=38)
     A.sun_disc(cam, 0.86, 0.9, frac=0.028, halo=3.6)
     A.ink_setup()
-    A.render()
+    if ANIM:
+        body_idle("amina", 0.5)
+        head_track("amina", [(1, 0), (34, 0), (46, -14), (64, -14), (76, 0)], [(1, 0), (34, 0), (46, 16), (64, 16), (76, 0)])
+        tapping("amina")
+        for i, key in enumerate(("musa", "mama_ngozi", "tunde", "emeka")):
+            body_idle(key, 0.7, phase=0.2 * (i + 1))
+            blink(key, frames=(12 + 17 * i, 60 + 9 * i))
+        head_track("musa", [(1, 0)], [(1, 0), (20, 0), (30, -12), (52, -12), (62, 0)])
+        head_track("tunde", [(1, 0), (40, 0), (50, 8), (70, 8), (80, 0)], [(1, 0), (40, 0), (50, -10), (70, -10), (80, 0)])
+        head_track("emeka", [(1, 0), (55, 0), (63, 6), (80, 6), (88, 0)], [(1, 0)])
+        blink("amina", frames=(22, 70))
+    finish()
 
 
 def room(name, w=7.0, d=5.0, h=3.0, window=True):
@@ -870,7 +1022,13 @@ def panel2():
     A.sun_light((0.6, 0.55, -0.58), energy=4.0)
     A.sun_disc(cam, 0.82, 0.86, frac=0.026, halo=3.6)
     A.ink_setup()
-    A.render()
+    if ANIM:
+        body_idle("amina", 0.6)
+        head_track("amina", [(1, 0), (28, 0), (42, -20), (62, -20), (76, 0)], [(1, 0), (28, 0), (42, -14), (62, -14), (76, 0)])
+        tapping("amina", rate=5)
+        blink("amina", frames=(18, 66))
+        trees_sway()
+    finish()
 
 
 def panel3():
@@ -886,7 +1044,16 @@ def panel3():
     cam = A.camera((mn[0] - 1.6, mn[1] - 4.4, 1.5), (mn[0] - 0.2, mn[1] + 0.2, 1.25), lens=38)
     A.sun_light((0.6, 0.55, -0.58), energy=4.0)
     A.ink_setup()
-    A.render()
+    if ANIM:
+        body_idle("mama_ngozi", 0.5)
+        tapping("mama_ngozi", rate=8)
+        head_track("mama_ngozi", [(1, 0), (44, 0), (52, -5), (60, 0)], [(1, 0)])
+        blink("mama_ngozi", frames=(26, 74))
+        body_idle("tunde", 0.7, phase=0.4)
+        head_track("tunde", [(1, 0), (30, 0), (40, 6), (66, 6), (76, 0)], [(1, 0), (30, 0), (40, 10), (66, 10), (76, 0)])
+        blink("tunde", frames=(14, 58))
+        trees_sway()
+    finish()
 
 
 def panel4():
@@ -908,7 +1075,12 @@ def panel4():
     A.camera(tuple(eye), tuple(look_at), lens=44)
     A.sun_light((0.6, 0.55, -0.58), energy=4.0)
     A.ink_setup(sil_px=max(1.6, A.WIDTH / 800))
-    A.render()
+    if ANIM:
+        body_idle("amina", 0.35, breath=0.005)
+        head_track("amina", [(1, 0), (40, 0), (52, -13), (70, -13), (82, 0)], [(1, 0), (40, 0), (52, -5), (70, -5), (82, 0)])
+        tapping("amina", rate=6)
+        blink("amina", frames=(20, 60, 88))
+    finish()
 
 
 def panel5():
@@ -924,7 +1096,14 @@ def panel5():
     A.camera((-1.5, -3.0, 1.75), (0.25, 1.4, 1.2), lens=36)
     A.sun_light((0.45, 0.75, -0.6), energy=4.0)
     A.ink_setup()
-    A.render()
+    if ANIM:
+        typing("ifeoma")
+        head_track("ifeoma", [(1, 0), (50, 0), (60, -9), (74, -9), (84, 0)], [(1, 0), (50, 0), (60, 6), (74, 6), (84, 0)])
+        blink("ifeoma", frames=(24, 80))
+        body_idle("emeka", 0.6, phase=0.3)
+        head_track("emeka", [(1, 0)], [(1, 0), (30, 0), (42, -25), (60, -25), (72, 0)])
+        blink("emeka", frames=(16, 66))
+    finish()
 
 
 def panel6():
@@ -939,7 +1118,15 @@ def panel6():
     A.sun_light((-0.75, 0.45, -0.25), energy=3.6)
     A.sun_disc(cam, 0.12, 0.62, frac=0.035, halo=4.0)
     A.ink_setup()
-    A.render()
+    if ANIM:
+        body_idle("tunde", 0.5)
+        tapping("tunde", rate=3)
+        blink("tunde", frames=(20, 68))
+        body_idle("musa", 0.6, phase=0.35)
+        head_track("musa", [(1, 0), (24, 0), (32, 7), (40, 0), (48, 7), (56, 0)], [(1, 0)])
+        blink("musa", frames=(36, 84))
+        trees_sway()
+    finish()
 
 
 

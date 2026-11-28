@@ -22,6 +22,7 @@
 }
 
 .picture {
+  position: relative;
   display: block;
   overflow: hidden;
   border-radius: 12px;
@@ -35,6 +36,21 @@
   height: auto;
   aspect-ratio: 16 / 10;
   object-fit: cover;
+}
+
+/* the looping animation sits exactly over the still and fades in once it plays */
+.video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 400ms ease;
+}
+
+.video[data-playing] {
+  opacity: 1;
 }
 
 /* ---------- the screen card: under the picture on phones, on top of it on wide screens ---------- */
