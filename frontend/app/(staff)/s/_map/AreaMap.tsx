@@ -1,25 +1,25 @@
 "use client";
 
 /*
- * Reports by area: a choropleth of Nigeria's states for the Operations room (S-05).
- * Staff only. Totals by area only: no wards, polling units or points. The outlines come from
- * /maps/*.json on our own server (data/maps/SOURCE.md); nothing is requested from anywhere else.
- * States are shaded today. A state switches to LGA shading by itself once every LGA reported for
- * it has a real boundary in the crosswalk (official area data); fictional LGAs are never drawn.
- * The table under the map stays the exact, keyboard and screen-reader source of every number.
+ * Reviewed reports by state: a map of Nigeria's states for the Operations room (S-05). Staff only.
+ * Counts come from OPS-01 `reviewed_by_state`, already masked by the server (under 5 is "fewer than
+ * 5"); this component never sums, subtracts or guesses a hidden number. States only: no LGA, ward,
+ * polling unit or point is ever drawn. Outlines are /maps/ng-states.json on our own server
+ * (data/maps/SOURCE.md). The table beside the map is the keyboard and screen-reader way to every number.
  */
 
-import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import type { ReviewedByState } from "../../../../lib/api/types";
+import { formatNumber } from "../../../../lib/i18n";
+import { useLocale } from "../../../../lib/i18n/client";
+import { localeTags } from "../../../../lib/i18n/config";
+import { DataTable, Skeleton, type Column } from "../../../../ui";
 import { useStaffT } from "../_lib/staffText";
-import { Skeleton } from "../../../../ui";
-import { lgaLevelReady, topAreas, totalsByState, type AreaTotal, type LgaFile, type LgaRowLike, type StatesFile } from "./areas";
+import { shadeOf, shownCounts, splitByOutline, topStates, type StateRow, type StatesFile } from "./areas";
 import { makeSteps, stepOf } from "./bins";
 import styles from "./AreaMap.module.css";
 
-type Row = LgaRowLike & { lga_name: string };
-
 let statesCache: Promise<StatesFile> | null = null;
-const lgaCache = new Map<string, Promise<LgaFile>>();
 
 function loadStates(): Promise<StatesFile> {
   statesCache ??= fetch("/maps/ng-states.json", { cache: "force-cache" }).then((res) => {
@@ -32,44 +32,33 @@ function loadStates(): Promise<StatesFile> {
   return statesCache;
 }
 
-function loadLgas(state: string): Promise<LgaFile> {
-  let p = lgaCache.get(state);
-  if (!p) {
-    p = fetch(`/maps/ng-lga-${state}.json`, { cache: "force-cache" }).then((res) => {
-      if (!res.ok) throw new Error(String(res.status));
-      return res.json() as Promise<LgaFile>;
-    });
-    lgaCache.set(state, p);
-    p.catch(() => lgaCache.delete(state));
-  }
-  return p;
-}
-
 export type AreaMapProps = {
-  rows: readonly Row[];
+  data: ReviewedByState | null;
   loading: boolean;
-  /** "5 Dec 2026", used in the map's spoken summary. */
+  error: string | null;
+  /** "Today" or "5 Dec 2026", for the totals line and the spoken summary. */
   period: string;
-  selectedState: string | null;
-  onSelectState: (state: string | null) => void;
-  /** State of the table row that has focus, outlined on the map. */
-  focusedState?: string | null;
 };
 
-type Hover = { name: string; count: number; urgent: number; x: number; y: number };
+type Hover = { text: string; x: number; y: number };
 
-export function AreaMap({ rows, loading, period, selectedState, onSelectState, focusedState = null }: AreaMapProps) {
+export function AreaMap({ data, loading, error, period }: AreaMapProps) {
   const t = useStaffT();
+  const { locale } = useLocale();
+  const tag = localeTags[locale];
+  const num = (n: number) => formatNumber(n, tag);
   const [file, setFile] = useState<StatesFile | null>(null);
   const [failed, setFailed] = useState(false);
-  const [lgaFile, setLgaFile] = useState<LgaFile | null>(null);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [focused, setFocused] = useState<string | null>(null);
   const [hover, setHover] = useState<Hover | null>(null);
   const frame = useRef<HTMLDivElement>(null);
+  const hatch = `eg-hatch-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
 
   useEffect(() => {
     let live = true;
     loadStates().then(
-      (data) => live && setFile(data),
+      (states) => live && setFile(states),
       () => live && setFailed(true),
     );
     return () => {
@@ -77,196 +66,220 @@ export function AreaMap({ rows, loading, period, selectedState, onSelectState, f
     };
   }, []);
 
-  const mapped = useMemo(() => new Set(file?.states.map((s) => s.code) ?? []), [file]);
+  const rows = useMemo(() => data?.states ?? [], [data]);
+  const outlined = useMemo(() => new Set(file?.states.map((s) => s.code) ?? []), [file]);
   const names = useMemo(() => new Map(file?.states.map((s) => [s.code, s.name]) ?? []), [file]);
-  const { byState, unmapped } = useMemo(() => totalsByState(rows, mapped), [rows, mapped]);
-  const steps = useMemo(() => makeSteps([...byState.values()].map((s) => s.count)), [byState]);
+  const { onMap, offMap } = useMemo(() => splitByOutline(rows, outlined), [rows, outlined]);
+  const steps = useMemo(() => makeSteps(shownCounts(onMap.values())), [onMap]);
+  const byCode = useMemo(() => new Map(rows.map((r) => [r.state_code, r])), [rows]);
 
-  // LGA level only when every LGA reported for the selected state has a real boundary.
-  const lgaReady = Boolean(file && selectedState && lgaLevelReady(selectedState, rows, file.lgaCrosswalk));
-  useEffect(() => {
-    let live = true;
-    if (lgaReady && selectedState) {
-      loadLgas(selectedState).then(
-        (data) => live && setLgaFile(data),
-        () => live && setLgaFile(null),
-      );
-    }
-    return () => {
-      live = false;
-      setLgaFile(null);
-    };
-  }, [lgaReady, selectedState]);
+  const nameOf = (code: string) => byCode.get(code)?.state_name || names.get(code) || code;
+  const lineFor = (code: string) => {
+    const shade = shadeOf(byCode.get(code));
+    const name = nameOf(code);
+    if (shade.kind === "hidden") return t("s05.map.stateHidden", { name });
+    if (shade.kind === "count") return t("s05.map.stateLine", { name, count: shade.count });
+    return t("s05.map.stateNone", { name });
+  };
 
-  const lgaTotals = useMemo(() => {
-    if (!lgaFile || !file) return null;
-    const byBoundary = new Map<string, AreaTotal & { name: string }>();
-    for (const row of rows) {
-      if (row.state_code !== lgaFile.state) continue;
-      const id = file.lgaCrosswalk[row.lga_code];
-      if (id) byBoundary.set(id, { code: id, name: row.lga_name, count: row.count, urgent: row.urgent, lgas: 1 });
-    }
-    return byBoundary;
-  }, [lgaFile, file, rows]);
-  const lgaSteps = useMemo(() => (lgaTotals ? makeSteps([...lgaTotals.values()].map((a) => a.count)) : []), [lgaTotals]);
-
-  const withData = [...byState.values()].filter((s) => s.count > 0);
-  const urgentStates = withData.filter((s) => s.urgent > 0).length;
-  const top = topAreas(byState.values()).map((a) => `${names.get(a.code) ?? a.code} ${a.count}`);
+  const total = data?.total;
+  const empty = Boolean(data) && rows.length === 0 && !data?.no_area.suppressed && (data?.no_area.count ?? 0) === 0;
+  const hiddenStates = rows.filter((r) => r.suppressed).length;
+  const top = topStates(onMap.values()).map((r) => `${nameOf(r.state_code)} ${num(r.count)}`);
   const summary = [
     t("s05.map.label", { period }),
-    top.length ? t("s05.map.most", { list: top.join(", ") }) : t("s05.map.empty"),
-    t("s05.map.urgentStates", { count: urgentStates }),
-  ].join(" ");
+    empty ? t("s05.map.empty") : top.length ? t("s05.map.most", { list: top.join(", ") }) : "",
+    hiddenStates ? t("s05.map.hiddenStates", { count: hiddenStates }) : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
 
-  const selected = selectedState ? byState.get(selectedState) : undefined;
-  const stateOptions = [...withData].sort((a, b) => (names.get(a.code) ?? a.code).localeCompare(names.get(b.code) ?? b.code));
+  const pick = (code: string) => setSelected((now) => (now === code ? null : code));
 
-  function track(event: ReactPointerEvent, name: string, total: { count: number; urgent: number }) {
+  function track(event: ReactPointerEvent, code: string) {
     if (event.pointerType === "touch") return;
     const box = frame.current?.getBoundingClientRect();
     if (!box) return;
-    setHover({ name, count: total.count, urgent: total.urgent, x: event.clientX - box.left, y: event.clientY - box.top });
+    setHover({ text: lineFor(code), x: event.clientX - box.left, y: event.clientY - box.top });
   }
 
-  const areaLine = (name: string, total: { count: number; urgent: number }) => t("s05.map.areaLine", { name, count: total.count, urgent: total.urgent });
+  const max = Math.max(1, ...shownCounts(rows));
+  const columns: Column<StateRow>[] = [
+    { key: "state_name", header: t("s05.map.colState"), sortable: true, rowHeader: true, sortValue: (r) => nameOf(r.state_code), render: (r) => nameOf(r.state_code) },
+    {
+      key: "count",
+      header: t("s05.map.colReports"),
+      sortable: true,
+      numeric: true,
+      // Hidden counts sort below every shown one (every shown count is 5 or more).
+      sortValue: (r) => (r.suppressed ? 0 : r.count),
+      render: (r) => (
+        <span className={styles.barCell} data-testid={`s05-map-row-${r.state_code}`}>
+          <span className={styles.bar} aria-hidden="true">
+            {r.suppressed ? <span className={styles.barHidden} /> : <span style={{ width: `${(r.count / max) * 100}%` }} />}
+          </span>
+          <span className={r.suppressed ? styles.hiddenText : undefined}>{r.suppressed ? t("s05.map.fewerThan") : num(r.count)}</span>
+        </span>
+      ),
+    },
+  ];
+
+  const caption = selected ? lineFor(selected) : empty ? t("s05.map.empty") : t("s05.map.hint");
+  const outlineCodes = [selected, focused].filter((c, i, all): c is string => Boolean(c) && all.indexOf(c) === i);
 
   return (
-    <div className={styles.wrap} data-testid="s05-map">
-      <div className={styles.controls}>
-        <label className={styles.stateField}>
-          <span>{t("s05.map.state")}</span>
-          <select
-            value={selectedState ?? ""}
-            onChange={(e) => onSelectState(e.target.value || null)}
-            data-testid="s05-map-state"
-            disabled={!file || withData.length === 0}
-          >
-            <option value="">{t("s05.map.allStates")}</option>
-            {stateOptions.map((s) => (
-              <option key={s.code} value={s.code}>
-                {names.get(s.code) ?? s.code}
-              </option>
-            ))}
-          </select>
-        </label>
-        {selectedState ? (
-          <button type="button" className={styles.clear} onClick={() => onSelectState(null)} data-testid="s05-map-all">
-            {t("s05.map.allStates")}
-          </button>
+    <section className={styles.card} aria-labelledby="s05-map-title" data-testid="s05-map">
+      <div className={styles.head}>
+        <h2 id="s05-map-title" className={styles.title}>
+          {t("s05.map.title")}
+        </h2>
+        {total ? (
+          <p className={styles.total} data-testid="s05-map-total">
+            {total.suppressed ? (
+              <strong>{t("s05.map.totalHidden")}</strong>
+            ) : (
+              <>
+                <strong className="eg-tnum">{num(total.count)}</strong> {t("s05.map.totalUnit", { count: total.count })}
+              </>
+            )}
+            <span className={styles.period}>{period}</span>
+          </p>
         ) : null}
       </div>
 
-      {failed ? (
-        <p className={styles.note} role="status" data-testid="s05-map-error">
-          {t("s05.map.error")}
+      {error ? (
+        <p className={styles.error} role="alert" data-testid="s05-map-request-error">
+          {error}
         </p>
-      ) : !file || (loading && rows.length === 0) ? (
-        <div className={styles.frame}>
-          <Skeleton lines={1} height={260} delay={0} />
+      ) : loading && !data ? (
+        <div className={styles.body}>
+          <Skeleton lines={1} height={280} delay={0} />
+          <Skeleton lines={5} height={28} delay={0} />
         </div>
       ) : (
-        <div ref={frame} className={styles.frame} onPointerLeave={() => setHover(null)}>
-          {lgaFile && lgaTotals ? (
-            <svg className={styles.svg} viewBox={lgaFile.viewBox} role="img" aria-label={summary} data-level="lga">
-              <g>
-                {lgaFile.lgas.map((lga) => {
-                  const total = lgaTotals.get(lga.boundaryId) ?? { count: 0, urgent: 0 };
-                  return (
-                    <path
-                      key={lga.boundaryId}
-                      d={lga.d}
-                      className={styles.area}
-                      data-step={stepOf(total.count, lgaSteps)}
-                      data-urgent={total.urgent > 0 || undefined}
-                      onPointerMove={(e) => track(e, lga.name, total)}
-                    />
-                  );
-                })}
-              </g>
-            </svg>
-          ) : (
-            <svg className={styles.svg} viewBox={file.viewBox} role="img" aria-label={summary} data-level="state">
-              <g>
-                {file.states.map((s) => {
-                  const total = byState.get(s.code) ?? { count: 0, urgent: 0 };
-                  return (
-                    <path
-                      key={s.code}
-                      d={s.d}
-                      className={styles.area}
-                      data-step={stepOf(total.count, steps)}
-                      data-dim={selectedState && selectedState !== s.code ? "" : undefined}
-                      onPointerMove={(e) => track(e, s.name, total)}
-                      onClick={() => total.count > 0 && onSelectState(selectedState === s.code ? null : s.code)}
-                      data-testid={`s05-map-area-${s.code}`}
-                      data-count={total.count}
-                      data-urgent={total.urgent > 0 || undefined}
-                    />
-                  );
-                })}
-              </g>
-              {/* Outlines drawn on top, so a neighbour never covers them. */}
-              <g className={styles.overlay} aria-hidden="true">
-                {file.states
-                  .filter((s) => (byState.get(s.code)?.urgent ?? 0) > 0)
-                  .map((s) => (
-                    <path key={s.code} d={s.d} className={styles.urgentLine} />
+        <div className={styles.body}>
+          <div className={styles.mapCol}>
+            {failed ? (
+              <p className={styles.note} role="status" data-testid="s05-map-error">
+                {t("s05.map.error")}
+              </p>
+            ) : !file ? (
+              <Skeleton lines={1} height={280} delay={0} />
+            ) : (
+              <>
+                <div ref={frame} className={styles.frame} onPointerLeave={() => setHover(null)}>
+                  <svg className={styles.svg} viewBox={file.viewBox} role="img" aria-label={summary} data-testid="s05-map-svg">
+                    <defs>
+                      <pattern id={hatch} patternUnits="userSpaceOnUse" width="9" height="9" patternTransform="rotate(45)">
+                        <rect width="9" height="9" className={styles.hatchBack} />
+                        <line x1="0" y1="0" x2="0" y2="9" className={styles.hatchLine} />
+                      </pattern>
+                    </defs>
+                    <g>
+                      {file.states.map((s) => {
+                        const shade = shadeOf(onMap.get(s.code));
+                        return (
+                          <path
+                            key={s.code}
+                            d={s.d}
+                            className={styles.area}
+                            data-step={shade.kind === "count" ? stepOf(shade.count, steps) : 0}
+                            data-shade={shade.kind}
+                            // Inline, because the class's fill would beat a fill attribute.
+                            style={shade.kind === "hidden" ? { fill: `url(#${hatch})` } : undefined}
+                            onPointerMove={(e) => track(e, s.code)}
+                            onClick={() => pick(s.code)}
+                            data-testid={`s05-map-area-${s.code}`}
+                            data-count={shade.kind === "count" ? shade.count : shade.kind === "hidden" ? "hidden" : 0}
+                          />
+                        );
+                      })}
+                    </g>
+                    {/* Drawn on top, so a neighbour never covers the outline. */}
+                    <g className={styles.overlay} aria-hidden="true">
+                      {file.states
+                        .filter((s) => outlineCodes.includes(s.code))
+                        .map((s) => (
+                          <path key={s.code} d={s.d} className={styles.selectLine} data-testid={`s05-map-outline-${s.code}`} />
+                        ))}
+                    </g>
+                  </svg>
+                  {hover ? (
+                    <div className={styles.tip} style={{ left: hover.x, top: hover.y }} aria-hidden="true">
+                      {hover.text}
+                    </div>
+                  ) : null}
+                </div>
+
+                <div className={styles.captionRow}>
+                  <p className={styles.caption} aria-live="polite" data-testid="s05-map-caption">
+                    {caption}
+                  </p>
+                  {selected ? (
+                    <button type="button" className={styles.clear} onClick={() => setSelected(null)} data-testid="s05-map-clear">
+                      {t("s05.map.clear")}
+                    </button>
+                  ) : null}
+                </div>
+
+                <ul className={styles.legend} data-testid="s05-map-legend">
+                  <li>
+                    <span className={styles.swatch} data-step="0" aria-hidden="true" />
+                    {t("s05.map.legendNone")}
+                  </li>
+                  <li>
+                    <span className={styles.swatch} data-hidden="" aria-hidden="true" />
+                    {t("s05.map.legendHidden")}
+                  </li>
+                  {steps.map((step, i) => (
+                    <li key={`${step.min}-${step.max}`}>
+                      <span className={styles.swatch} data-step={i + 1} aria-hidden="true" />
+                      <span className="eg-tnum">{step.min === step.max ? num(step.min) : t("s05.map.legendRange", { min: num(step.min), max: num(step.max) })}</span>
+                    </li>
                   ))}
-                {file.states
-                  .filter((s) => s.code === selectedState || s.code === focusedState)
-                  .map((s) => (
-                    <path key={s.code} d={s.d} className={styles.selectLine} data-testid={`s05-map-outline-${s.code}`} />
-                  ))}
-              </g>
-            </svg>
-          )}
-          {hover ? (
-            <div className={styles.tip} style={{ left: hover.x, top: hover.y }} aria-hidden="true">
-              {areaLine(hover.name, hover)}
+                </ul>
+              </>
+            )}
+          </div>
+
+          <div
+            className={styles.tableCol}
+            onBlur={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(null);
+            }}
+          >
+            <div className={styles.tableScroll}>
+              <DataTable
+                caption={t("s05.map.tableCaption")}
+                captionHidden
+                columns={columns}
+                rows={rows}
+                rowKey={(r) => r.state_code}
+                initialSort={{ key: "count", direction: "descending" }}
+                onRowActivate={(r) => pick(r.state_code)}
+                onRowFocus={(r) => setFocused(r.state_code)}
+                selectedKey={selected ?? undefined}
+                emptyText={t("s05.map.empty")}
+                data-testid="s05-map-table"
+              />
             </div>
-          ) : null}
+            {data && (data.no_area.suppressed || data.no_area.count > 0) ? (
+              <p className={styles.note} data-testid="s05-map-no-area">
+                {data.no_area.suppressed ? t("s05.map.noAreaHidden") : t("s05.map.noArea", { count: data.no_area.count })}
+              </p>
+            ) : null}
+            {file && offMap.length ? (
+              <p className={styles.note} data-testid="s05-map-off-map">
+                {t("s05.map.offMap", { count: offMap.length })}
+              </p>
+            ) : null}
+          </div>
         </div>
       )}
 
-      <p className={styles.caption} aria-live="polite" data-testid="s05-map-caption">
-        {selected && selectedState
-          ? `${areaLine(names.get(selectedState) ?? selectedState, selected)} ${t("s05.map.showing", { count: selected.lgas, state: names.get(selectedState) ?? selectedState })}`
-          : file && withData.length === 0 && !loading
-            ? t("s05.map.empty")
-            : t("s05.map.hint")}
+      <p className={styles.footnote}>
+        {t("s05.map.privacy")} {t("s05.map.attribution")}
       </p>
-
-      {file ? (
-        <ul className={styles.legend} data-testid="s05-map-legend">
-          <li>
-            <span className={styles.swatch} data-step="0" aria-hidden="true" />
-            {t("s05.map.legendNone")}
-          </li>
-          {(lgaFile ? lgaSteps : steps).map((step, i) => (
-            <li key={`${step.min}-${step.max}`}>
-              <span className={styles.swatch} data-step={i + 1} aria-hidden="true" />
-              <span className="eg-tnum">{step.min === step.max ? String(step.min) : t("s05.map.legendRange", { min: step.min, max: step.max })}</span>
-            </li>
-          ))}
-          <li>
-            <span className={styles.swatch} data-urgent="" aria-hidden="true" />
-            {t("s05.map.legendUrgent")}
-          </li>
-        </ul>
-      ) : null}
-
-      {unmapped.lgas > 0 ? (
-        <p className={styles.note} data-testid="s05-map-unmapped">
-          {t("s05.map.unmapped", { count: unmapped.count })}
-        </p>
-      ) : null}
-      {file ? (
-        <p className={styles.footnote}>
-          {lgaFile ? null : `${t("s05.map.levelState")} `}
-          {t("s05.map.attribution")}
-        </p>
-      ) : null}
-    </div>
+    </section>
   );
 }

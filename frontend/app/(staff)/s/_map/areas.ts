@@ -1,54 +1,47 @@
 /**
- * Turns the operations overview's `by_lga` rows into what the reports map draws. Totals by area
- * only: no wards, polling units or points ever reach the map.
+ * Turns the overview's `reviewed_by_state` into what the reports map draws. The server has already
+ * hidden every count under 5 (and any count that would reveal one), so this file never sees a small
+ * exact number and never computes one: hidden cells stay hidden, and nothing is summed or subtracted.
  */
-export type LgaRowLike = { state_code: string; lga_code: string; count: number; urgent: number };
-export type AreaTotal = { code: string; count: number; urgent: number; lgas: number };
+export type Cell = { count: number; suppressed: false } | { count: null; suppressed: true };
+export type StateRow = { state_code: string; state_name: string } & Cell;
 
 export type StatesFile = {
   version: string;
   attribution: string;
   viewBox: string;
-  lgaCrosswalk: Record<string, string>;
   states: Array<{ code: string; name: string; d: string; labelAt: [number, number] }>;
 };
 
-export type LgaFile = {
-  state: string;
-  viewBox: string;
-  lgas: Array<{ boundaryId: string; name: string; d: string }>;
-};
+/** What a state looks like on the map: no reviewed reports, hidden (fewer than 5), or a shown count. */
+export type Shade = { kind: "none" } | { kind: "hidden" } | { kind: "count"; count: number };
 
-/** Sums rows by state. Rows whose state has no outline are kept apart as `unmapped`, never dropped. */
-export function totalsByState(rows: readonly LgaRowLike[], mapped: ReadonlySet<string>) {
-  const byState = new Map<string, AreaTotal>();
-  const unmapped = { count: 0, urgent: 0, lgas: 0 };
+export function shadeOf(row: StateRow | undefined): Shade {
+  if (!row) return { kind: "none" };
+  return row.suppressed ? { kind: "hidden" } : row.count > 0 ? { kind: "count", count: row.count } : { kind: "none" };
+}
+
+/** Rows whose state has an outline, and the ones that do not (they stay in the table, never dropped). */
+export function splitByOutline(rows: readonly StateRow[], outlined: ReadonlySet<string>) {
+  const onMap = new Map<string, StateRow>();
+  const offMap: StateRow[] = [];
   for (const row of rows) {
-    if (!mapped.has(row.state_code)) {
-      unmapped.count += row.count;
-      unmapped.urgent += row.urgent;
-      unmapped.lgas += 1;
-      continue;
-    }
-    const total = byState.get(row.state_code) ?? { code: row.state_code, count: 0, urgent: 0, lgas: 0 };
-    total.count += row.count;
-    total.urgent += row.urgent;
-    total.lgas += 1;
-    byState.set(row.state_code, total);
+    if (outlined.has(row.state_code)) onMap.set(row.state_code, row);
+    else offMap.push(row);
   }
-  return { byState, unmapped };
+  return { onMap, offMap };
 }
 
-/**
- * LGA shading turns on for a state only when every LGA reported for it has a real boundary in the
- * crosswalk. With the synthetic area release ("Kano LGA-1") the crosswalk is empty, so it never does.
- */
-export function lgaLevelReady(state: string, rows: readonly LgaRowLike[], crosswalk: Readonly<Record<string, string>>): boolean {
-  const own = rows.filter((row) => row.state_code === state);
-  return own.length > 0 && own.every((row) => Boolean(crosswalk[row.lga_code]));
+/** The states with the most shown reports, for the map's spoken summary. Hidden ones never rank. */
+export function topStates(rows: Iterable<StateRow>, n = 3): Array<{ state_code: string; state_name: string; count: number }> {
+  const shown: Array<{ state_code: string; state_name: string; count: number }> = [];
+  for (const row of rows) if (!row.suppressed && row.count > 0) shown.push({ state_code: row.state_code, state_name: row.state_name, count: row.count });
+  return shown.sort((a, b) => b.count - a.count || a.state_code.localeCompare(b.state_code)).slice(0, n);
 }
 
-/** The three areas with the most reports, for the map's spoken summary. */
-export function topAreas(totals: Iterable<AreaTotal>, n = 3): AreaTotal[] {
-  return [...totals].filter((t) => t.count > 0).sort((a, b) => b.count - a.count || a.code.localeCompare(b.code)).slice(0, n);
+/** Shown counts only, for the shading steps. */
+export function shownCounts(rows: Iterable<StateRow>): number[] {
+  const out: number[] = [];
+  for (const row of rows) if (!row.suppressed) out.push(row.count);
+  return out;
 }

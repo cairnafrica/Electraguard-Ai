@@ -1267,7 +1267,20 @@ export interface OverviewResponse {
   by_category: Array<{ category: Category; count: number }>;
   by_channel: Array<{ channel: Channel; count: number }>;
   by_lga: Array<{ state_code: StateCode; lga_code: LgaCode; lga_name: string; count: number; urgent: number }>;
+  /** Reviewed (closed) reports by state for the reports map. Counts under 5 never leave the server. */
+  reviewed_by_state: ReviewedByState;
   generated_at: DateTimeString;
+}
+
+/** A count the server may hide: under 5, or hidden so a hidden neighbour cannot be worked out. */
+export type ReviewedCell = { count: number; suppressed: false } | { count: null; suppressed: true };
+
+export interface ReviewedByState {
+  total: ReviewedCell;
+  /** Only states with at least one reviewed report, by code. */
+  states: Array<{ state_code: StateCode; state_name: string } & ReviewedCell>;
+  /** Reviewed reports with no state recorded. */
+  no_area: ReviewedCell;
 }
 
 export interface Cluster {

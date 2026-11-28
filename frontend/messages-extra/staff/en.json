@@ -1,23 +1,31 @@
 {
   "s05": {
     "map": {
-      "label": "Map of reports by state for {period}.",
-      "most": "Most reports: {list}.",
-      "urgentStates": "{count, plural, =0 {No state has urgent reports.} one {# state has urgent reports.} other {# states have urgent reports.}}",
-      "areaLine": "{name}: {count, plural, one {# report} other {# reports}}, {urgent} urgent",
-      "state": "State",
-      "allStates": "All states",
-      "showing": "{count, plural, one {Showing # LGA in {state}.} other {Showing # LGAs in {state}.}}",
-      "legendNone": "No reports",
+      "title": "Reviewed reports by state",
+      "totalUnit": "{count, plural, one {reviewed report} other {reviewed reports}}",
+      "totalHidden": "Fewer than 5 reviewed reports",
+      "label": "Map of reviewed reports by state, {period}.",
+      "most": "Most: {list}.",
+      "hiddenStates": "{count, plural, one {# state has fewer than 5.} other {# states have fewer than 5.}}",
+      "stateLine": "{name}: {count, plural, one {# reviewed report} other {# reviewed reports}}",
+      "stateHidden": "{name}: fewer than 5 reviewed reports",
+      "stateNone": "{name}: no reviewed reports",
+      "hint": "Select a state on the map or in the table to see its number.",
+      "clear": "Clear selection",
+      "legendNone": "None",
+      "legendHidden": "Fewer than 5",
       "legendRange": "{min}–{max}",
-      "legendUrgent": "Has urgent reports",
-      "unmapped": "Not on the map: {count, plural, one {# report} other {# reports}} (areas with no outline)",
-      "error": "The map could not load. The table below has every number.",
-      "empty": "No reports in this range.",
-      "levelState": "Shaded by state. LGA outlines appear once official area data is loaded.",
-      "attribution": "Boundaries: GRID3 via geoBoundaries (CC BY 4.0).",
-      "hint": "Choose a state to filter the table.",
-      "title": "Reports by area"
+      "colState": "State",
+      "colReports": "Reviewed reports",
+      "fewerThan": "Fewer than 5",
+      "tableCaption": "Reviewed reports in each state",
+      "empty": "No reviewed reports for this date.",
+      "error": "The map could not load. The table has every number.",
+      "noArea": "{count, plural, one {# reviewed report has} other {# reviewed reports have}} no state recorded.",
+      "noAreaHidden": "Fewer than 5 reviewed reports have no state recorded.",
+      "offMap": "{count, plural, one {# state in the table has} other {# states in the table have}} no outline on the map.",
+      "privacy": "Counts under 5 show as fewer than 5. States only, never a place inside a state.",
+      "attribution": "Boundaries: GRID3 via geoBoundaries (CC BY 4.0)."
     }
   }
 }

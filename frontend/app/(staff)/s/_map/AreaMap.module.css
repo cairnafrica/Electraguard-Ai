@@ -1,52 +1,83 @@
-/* Reports by area (S-05). Ink ramp from tokens so dark mode follows; red only for urgent (a status). */
+/* Reviewed reports by state (S-05). Ink on paper only: the map shows no status, so it has no colour. */
 
-.wrap {
+.card {
+  display: grid;
+  gap: var(--s-4);
+  min-width: 0;
+  padding: var(--s-4) var(--s-5);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-lg);
+  background: var(--paper-raised);
+  container-type: inline-size;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-1) var(--s-4);
+}
+
+.title {
+  margin: 0;
+  font: var(--t-heading);
+  font-size: 1.0625rem;
+}
+
+.total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--s-2);
+  margin: 0;
+  color: var(--ink);
+  font: var(--t-small);
+}
+
+.total strong {
+  font-size: 1.125rem;
+  font-weight: 650;
+}
+
+.period {
+  color: var(--ink-2);
+}
+
+.period::before {
+  content: "·";
+  margin-right: var(--s-2);
+  color: var(--ink-3);
+}
+
+.body {
+  display: grid;
+  gap: var(--s-5);
+  min-width: 0;
+}
+
+/* Wide card: map on the left, its table beside it. */
+@container (min-width: 760px) {
+  .body {
+    grid-template-columns: minmax(0, 1.35fr) minmax(16rem, 1fr);
+    align-items: start;
+  }
+}
+
+.mapCol,
+.tableCol {
   display: grid;
   gap: var(--s-3);
   min-width: 0;
 }
 
-.controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  gap: var(--s-3);
-}
-
-.stateField {
-  display: grid;
-  gap: var(--s-1);
-  font-size: 0.875rem;
-  color: var(--ink-2);
-}
-
-.stateField select {
-  min-height: 40px;
-  min-width: 12rem;
-  padding: 0 var(--s-3);
-  border: 1px solid var(--rule-control);
-  border-radius: var(--radius-sm);
-  background: var(--paper);
-  color: var(--ink);
-  font: inherit;
-}
-
-.clear {
-  min-height: 40px;
-  padding: 0 var(--s-3);
-  border: 1px solid var(--rule-control);
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--ink);
-  font: inherit;
-  font-size: 0.875rem;
-  cursor: pointer;
-}
-
-.stateField select:focus-visible,
-.clear:focus-visible {
-  outline: var(--focus-outline, 2px solid var(--ink));
-  outline-offset: 2px;
+/* Beside the map the table scrolls in place, so 37 states never stretch the card far below the map. */
+@container (min-width: 760px) {
+  .tableScroll {
+    max-height: 30rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
 }
 
 .frame {
@@ -58,27 +89,36 @@
   display: block;
   width: 100%;
   height: auto;
-  max-height: min(420px, 70vw);
+  max-height: 440px;
 }
 
 .area {
-  --step-0: color-mix(in oklab, var(--ink) 5%, var(--paper));
-  fill: var(--step-0);
-  stroke: var(--paper-raised);
-  stroke-width: 1.2;
+  fill: var(--paper);
+  stroke: var(--ink-3);
+  stroke-width: 0.75;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
-  transition: fill var(--dur-fade) var(--ease-out), opacity var(--dur-fade) var(--ease-out);
+  cursor: pointer;
+  transition: fill var(--dur-fade) var(--ease-out);
 }
 
-.area[data-step="1"] { fill: color-mix(in oklab, var(--ink) 20%, var(--paper)); }
-.area[data-step="2"] { fill: color-mix(in oklab, var(--ink) 38%, var(--paper)); }
-.area[data-step="3"] { fill: color-mix(in oklab, var(--ink) 60%, var(--paper)); }
-.area[data-step="4"] { fill: color-mix(in oklab, var(--ink) 84%, var(--paper)); }
-.area[data-dim] { opacity: 0.45; }
+.area[data-step="1"] { fill: color-mix(in oklab, var(--ink) 18%, var(--paper)); }
+.area[data-step="2"] { fill: color-mix(in oklab, var(--ink) 36%, var(--paper)); }
+.area[data-step="3"] { fill: color-mix(in oklab, var(--ink) 58%, var(--paper)); }
+.area[data-step="4"] { fill: color-mix(in oklab, var(--ink) 82%, var(--paper)); }
 
-.area[data-count]:not([data-count="0"]) {
-  cursor: pointer;
+.area[data-step="3"],
+.area[data-step="4"] {
+  stroke: var(--paper-raised);
+}
+
+.hatchBack {
+  fill: var(--paper);
+}
+
+.hatchLine {
+  stroke: color-mix(in oklab, var(--ink) 55%, var(--paper));
+  stroke-width: 2.5;
 }
 
 .overlay path {
@@ -86,11 +126,6 @@
   vector-effect: non-scaling-stroke;
   stroke-linejoin: round;
   pointer-events: none;
-}
-
-.urgentLine {
-  stroke: var(--danger);
-  stroke-width: 2.4;
 }
 
 .selectLine {
@@ -115,10 +150,37 @@
   white-space: nowrap;
 }
 
+.captionRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2) var(--s-3);
+  min-height: 40px;
+}
+
 .caption {
   margin: 0;
-  font-size: 0.875rem;
   color: var(--ink);
+  font: var(--t-small);
+  font-weight: 600;
+}
+
+.clear {
+  min-height: 40px;
+  padding: 0 var(--s-3);
+  border: 1px solid var(--rule-control);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.clear:focus-visible {
+  outline: var(--focus-outline, 2px solid var(--ink));
+  outline-offset: 2px;
 }
 
 .legend {
@@ -128,8 +190,8 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 0.8125rem;
   color: var(--ink-2);
+  font-size: 0.8125rem;
 }
 
 .legend li {
@@ -142,29 +204,79 @@
   display: inline-block;
   width: 18px;
   height: 12px;
+  border: 1px solid var(--ink-3);
   border-radius: 3px;
-  border: 1px solid var(--rule);
-  background: color-mix(in oklab, var(--ink) 5%, var(--paper));
+  background: var(--paper);
 }
 
-.swatch[data-step="1"] { background: color-mix(in oklab, var(--ink) 20%, var(--paper)); }
-.swatch[data-step="2"] { background: color-mix(in oklab, var(--ink) 38%, var(--paper)); }
-.swatch[data-step="3"] { background: color-mix(in oklab, var(--ink) 60%, var(--paper)); }
-.swatch[data-step="4"] { background: color-mix(in oklab, var(--ink) 84%, var(--paper)); }
-.swatch[data-urgent] {
-  background: transparent;
-  border: 2.4px solid var(--danger);
+.swatch[data-step="1"] { background: color-mix(in oklab, var(--ink) 18%, var(--paper)); }
+.swatch[data-step="2"] { background: color-mix(in oklab, var(--ink) 36%, var(--paper)); }
+.swatch[data-step="3"] { background: color-mix(in oklab, var(--ink) 58%, var(--paper)); }
+.swatch[data-step="4"] { background: color-mix(in oklab, var(--ink) 82%, var(--paper)); }
+
+/* Same hatch as the map's hidden states. */
+.swatch[data-hidden],
+.barHidden {
+  background: repeating-linear-gradient(
+    -45deg,
+    color-mix(in oklab, var(--ink) 55%, var(--paper)) 0 2px,
+    var(--paper) 2px 6px
+  );
 }
 
-.note,
+.barCell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--s-2);
+  width: 100%;
+}
+
+.bar {
+  display: block;
+  flex: 1 1 5rem;
+  max-width: 8rem;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--paper-2);
+  overflow: hidden;
+}
+
+.bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--ink-3);
+}
+
+.bar > .barHidden {
+  width: 12%;
+}
+
+.hiddenText {
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.note {
+  margin: 0;
+  color: var(--ink-2);
+  font: var(--t-small);
+}
+
+.error {
+  margin: 0;
+  color: var(--danger);
+  font: var(--t-small);
+  font-weight: 600;
+}
+
 .footnote {
   margin: 0;
-  font-size: 0.8125rem;
+  padding-top: var(--s-2);
+  border-top: 1px dashed var(--rule-control);
   color: var(--ink-2);
-}
-
-.footnote {
-  color: var(--ink-3);
+  font: var(--t-small);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -180,8 +292,12 @@
     stroke: CanvasText;
     forced-color-adjust: none;
   }
-  .urgentLine {
-    stroke: Mark;
+  .area[data-shade="count"] {
+    fill: CanvasText;
+    stroke: Canvas;
+  }
+  .hatchLine {
+    stroke: CanvasText;
   }
   .selectLine {
     stroke: Highlight;

@@ -1,23 +1,31 @@
 {
   "s05": {
     "map": {
-      "label": "Maapụ akụkọ dịka steeti si dị maka {period}.",
-      "most": "Akụkọ kachasị: {list}.",
-      "urgentStates": "{count, plural, =0 {Ọ dịghị steeti nwere akụkọ ngwa ngwa.} one {Steeti # nwere akụkọ ngwa ngwa.} other {Steeti # nwere akụkọ ngwa ngwa.}}",
-      "areaLine": "{name}: akụkọ {count}, {urgent} ngwa ngwa",
-      "state": "Steeti",
-      "allStates": "Steeti niile",
-      "showing": "Na-egosi LGA {count} na {state}.",
-      "legendNone": "Enweghị akụkọ",
+      "title": "Akụkọ enyochara site na steeti",
+      "totalUnit": "{count, plural, one {akụkọ enyochara} other {akụkọ enyochara}}",
+      "totalHidden": "Akụkọ enyochara erughị 5",
+      "label": "Maapụ akụkọ enyochara site na steeti, {period}.",
+      "most": "Nke kachasị: {list}.",
+      "hiddenStates": "{count, plural, one {Steeti # erughị 5.} other {Steeti # erughị 5.}}",
+      "stateLine": "{name}: {count, plural, one {akụkọ enyochara #} other {akụkọ enyochara #}}",
+      "stateHidden": "{name}: akụkọ enyochara erughị 5",
+      "stateNone": "{name}: enweghị akụkọ enyochara",
+      "hint": "Họrọ steeti na maapụ ma ọ bụ na tebụl iji hụ ọnụọgụ ya.",
+      "clear": "Wepụ nhọrọ",
+      "legendNone": "Enweghị",
+      "legendHidden": "Erughị 5",
       "legendRange": "{min}–{max}",
-      "legendUrgent": "Nwere akụkọ ngwa ngwa",
-      "unmapped": "Anọghị na maapụ: akụkọ {count} (mpaghara na-enweghị oke)",
-      "error": "Maapụ ahụ enweghị ike ibu. Tebụl dị n’okpuru nwere ọnụ ọgụgụ niile.",
-      "empty": "Enweghị akụkọ n’oge a.",
-      "levelState": "E ji steeti chọọ ya. Oke LGA ga-apụta ozugbo e buru data mpaghara gọọmentị.",
-      "attribution": "Oke: GRID3 site na geoBoundaries (CC BY 4.0).",
-      "hint": "Họrọ steeti iji hazie tebụl.",
-      "title": "Akụkọ dịka mpaghara si dị"
+      "colState": "Steeti",
+      "colReports": "Akụkọ enyochara",
+      "fewerThan": "Erughị 5",
+      "tableCaption": "Akụkọ enyochara na steeti ọ bụla",
+      "empty": "Enweghị akụkọ enyochara maka ụbọchị a.",
+      "error": "Maapụ ahụ emeghee. Tebụl ahụ nwere ọnụọgụ niile.",
+      "noArea": "{count, plural, one {Akụkọ enyochara # enweghị} other {Akụkọ enyochara # enweghị}} steeti e dere.",
+      "noAreaHidden": "Akụkọ enyochara na-enweghị steeti erughị 5.",
+      "offMap": "{count, plural, one {Steeti # nọ na tebụl enweghị} other {Steeti # nọ na tebụl enweghị}} oke na maapụ.",
+      "privacy": "Ọnụọgụ erughị 5 na-egosi dịka \"erughị 5\". Naanị steeti, ọ dịghị ebe n'ime steeti.",
+      "attribution": "Oke: GRID3 site na geoBoundaries (CC BY 4.0)."
     }
   }
 }
