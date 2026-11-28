@@ -13,6 +13,7 @@ from django.utils import timezone
 from accounts.models import AccountSession, User
 from accounts.observer_auth import endpoint, error, validation, wat
 from accounts.organisations import org_scope
+from publicdata.aggregate import cell, series
 
 from . import capabilities
 from .dashboard import incident_count
@@ -372,6 +373,7 @@ def overview(request):
 
     statuses, categories, channels, urgencies, outcomes, overdue_by_urgency = (Counter() for _ in range(6))
     lgas = {}
+    reviewed, reviewed_names = Counter(), {}
     references = []
     urgent_open = 0
     for report in active:
@@ -394,6 +396,12 @@ def overview(request):
                 overdue_by_urgency[level.lower()] += 1
         if report.status == Status.CLOSED:
             outcomes[report.closure_outcome or "unrecorded"] += 1
+            # Simulator reports are practice, not evidence: they never reach the reviewed map.
+            if not report.incident_details.get("simulated"):
+                state = area.get("state_code") or ""
+                reviewed[state] += 1
+                if state:
+                    reviewed_names.setdefault(state, area.get("state_name") or state)
 
     # Open result sheets whose numbers the server flagged (totals that do not add up, more votes than
     # accredited voters, and so on), in the same WAT dates. Each case screen lists the flags themselves.
@@ -427,5 +435,26 @@ def overview(request):
             {"state_code": state, "lga_code": code, **group}
             for (state, code), group in sorted(lgas.items(), key=lambda item: (item[0][0] or "", item[0][1] or ""))
         ],
+        "reviewed_by_state": reviewed_by_state(reviewed, reviewed_names),
         "generated_at": wat(timezone.now()),
     })
+
+
+def reviewed_by_state(counts, names):
+    """Reviewed (closed) reports by state for the reports map, with the public small-number rule.
+
+    Any count under 5 is sent as {"count": null, "suppressed": true}, and further cells are hidden
+    until no hidden cell can be worked out from the total, so the browser never receives one.
+    Reports with no state are one cell of the same line (key ""), sent as "no_area".
+    """
+    masked = series(dict(counts))
+    total = sum(counts.values())
+    return {
+        # No reviewed reports at all is not a small number to hide: the map says "none".
+        "total": cell(total) if total else {"count": 0, "suppressed": False},
+        "states": [
+            {"state_code": state, "state_name": names[state], **masked[state]}
+            for state in sorted(key for key in counts if key)
+        ],
+        "no_area": masked.get("", {"count": 0, "suppressed": False}),
+    }

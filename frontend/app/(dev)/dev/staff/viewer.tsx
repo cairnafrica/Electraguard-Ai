@@ -54,7 +54,7 @@ const S03_STATES = ["default", "in_review", "result_sheet", "pending_help", "clo
 const S04_STATES = ["default", "results", "loading", "empty", "error"] as const;
 
 /** Screen 42 (S-05) states. */
-const S05_STATES = ["default", "loading", "empty", "partial", "error", "checkins", "checkins-approval", "checkins-mine"] as const;
+const S05_STATES = ["default", "loading", "empty", "partial", "error", "map_error", "checkins", "checkins-approval", "checkins-mine"] as const;
 
 const S02_STATES = ["default", "loading", "empty", "empty_filtered", "error", "forbidden", "new", "more"] as const;
 
@@ -303,7 +303,7 @@ export function StaffStateViewer(): ReactElement {
             date="2026-12-05"
             today="2026-12-05"
             stage="voting"
-            overview={sec(state === "empty" ? { ...FIXTURE_OVERVIEW, by_lga: [], totals: { reports: 0, incidents_after_links: 0, urgent_open: 0, open_questions: 0, result_sheet_flags_open: 0, withdrawn: 0 } } : FIXTURE_OVERVIEW)}
+            overview={sec(state === "empty" ? { ...FIXTURE_OVERVIEW, by_lga: [], reviewed_by_state: { total: { count: 0, suppressed: false }, states: [], no_area: { count: 0, suppressed: false } }, totals: { reports: 0, incidents_after_links: 0, urgent_open: 0, open_questions: 0, result_sheet_flags_open: 0, withdrawn: 0 } } : FIXTURE_OVERVIEW)}
             clusters={sec(state === "empty" ? [] : FIXTURE_CLUSTERS)}
             coverage={
               state === "partial"
@@ -313,6 +313,8 @@ export function StaffStateViewer(): ReactElement {
             lateMaterials={sec(state === "empty" ? { ...FIXTURE_LATE_MATERIALS, rows: [] } : FIXTURE_LATE_MATERIALS)}
             onReviewCluster={() => {}}
             onRefresh={() => {}}
+            // A file that does not exist, to show the map's own failure with the table still there.
+            mapSrc={state === "map_error" ? "/maps/missing-for-preview.json" : undefined}
           />
         );
       }
