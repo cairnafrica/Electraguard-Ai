@@ -141,8 +141,9 @@ function withKey(body: string, key: string) {
   );
 }
 
-export function StoryPanels({ t }: { t: Translate }) {
+export function StoryPanels({ t, th }: { t: Translate; th?: Translate }) {
   const items = screens(t);
+  const ht = th ?? t;
   return (
     <>
       <ol className={styles.panels}>
@@ -158,7 +159,7 @@ export function StoryPanels({ t }: { t: Translate }) {
                 <span className={styles.no} aria-hidden="true">{n}</span>
                 <div className={styles.text}>
                   <h3 className={styles.panelTitle}>{t(`p02.how.panels.${n}.title`)}</h3>
-                  <p className={styles.body}>{withKey(t(`p02.how.panels.${n}.body`), t(`p02.how.panels.${n}.key`))}</p>
+                  <p className={styles.body}>{withKey(t(`p02.how.panels.${n}.body`), ht(`p02.how.panels.${n}.key`))}</p>
                 </div>
               </div>
             </li>

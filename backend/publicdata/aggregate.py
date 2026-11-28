@@ -35,14 +35,14 @@ def complementary(counts, hidden):
         hidden.add(visible[0][1])
 
 
-def series(counts):
-    hidden = {key for key, value in counts.items() if value < K}
+def series(counts, pre_hidden=None):
+    hidden = set(pre_hidden or ()) | {key for key, value in counts.items() if value < K}
     complementary(counts, hidden)
     return {key: cell(value, key in hidden) for key, value in counts.items()}
 
 
-def matrix(counts, states):
-    hidden = {key for key, count in counts.items() if count < K}
+def matrix(counts, states, pre_hidden=None):
+    hidden = set(pre_hidden or ()) | {key for key, count in counts.items() if count < K}
     while True:
         previous = len(hidden)
         for state in states:
@@ -51,6 +51,47 @@ def matrix(counts, states):
             complementary({(state, cat): counts[state, cat] for state in states}, hidden)
         if len(hidden) == previous:
             return hidden
+
+
+def _prior_visible(org, exclude_pk):
+    """Collect the most recent visible count for every cell across all prior published/superseded releases."""
+    from .models import Snapshot
+
+    priors = (
+        Snapshot.objects.filter(
+            organisation=org,
+            status__in=(Snapshot.Status.PUBLISHED, Snapshot.Status.SUPERSEDED),
+        )
+        .exclude(pk=exclude_pk)
+        .order_by("published_at", "created_at")
+        .values_list("preview", flat=True)
+    )
+    vis_total = None
+    vis_states = {}
+    vis_cells = {}
+    vis_outcomes = {}
+    vis_timeline = {}
+    for prev in priors:
+        if not prev:
+            continue
+        t = (prev.get("total") or {}).get("count")
+        if t is not None:
+            vis_total = t
+        for s in prev.get("by_state", []):
+            st = (s.get("total") or {}).get("count")
+            if st is not None:
+                vis_states[s["state_code"]] = st
+            for cat, c in (s.get("by_category") or {}).items():
+                if (c or {}).get("count") is not None:
+                    vis_cells[(s["state_code"], cat)] = c["count"]
+        for row in prev.get("outcomes", []):
+            if row.get("count") is not None:
+                vis_outcomes[row["outcome"]] = row["count"]
+        for row in prev.get("timeline", []):
+            cnt = (row.get("count") or {}).get("count") if isinstance(row.get("count"), dict) else row.get("count")
+            if cnt is not None:
+                vis_timeline[row["hour_start"]] = cnt
+    return vis_total, vis_states, vis_cells, vis_outcomes, vis_timeline
 
 
 def build(snapshot):
@@ -87,48 +128,40 @@ def build(snapshot):
             outcomes[row["closed_outcome"]] += 1
             timeline[row["occurred_at"].replace(minute=0, second=0, microsecond=0)] += 1
     counts = {(state, category): counts[state, category] for state in states for category in CATEGORIES}
-    hidden = matrix(counts, states)
-    masked_states = series(state_totals)
-    masked_outcomes = series({outcome: outcomes[outcome] for outcome in Report.Outcome.values})
-    masked_timeline = series(timeline)
+    vis_total, vis_states, vis_cells, vis_outcomes, vis_timeline = _prior_visible(org, snapshot.pk)
+
+    pre_cells = {
+        key for key, val in counts.items()
+        if key in vis_cells and 0 < abs(val - vis_cells[key]) < K
+    }
+    pre_states = {
+        state for state, val in state_totals.items()
+        if state in vis_states and 0 < abs(val - vis_states[state]) < K
+    }
+    outcome_counts = {outcome: outcomes[outcome] for outcome in Report.Outcome.values}
+    pre_outcomes = {
+        outcome for outcome, val in outcome_counts.items()
+        if outcome in vis_outcomes and 0 < abs(val - vis_outcomes[outcome]) < K
+    }
+    pre_timeline = {
+        hr for hr, val in timeline.items()
+        if wat(hr) in vis_timeline and 0 < abs(val - vis_timeline[wat(hr)]) < K
+    }
+
+    hidden = matrix(counts, states, pre_hidden=pre_cells)
+    masked_states = series(state_totals, pre_hidden=pre_states)
+    masked_outcomes = series(outcome_counts, pre_hidden=pre_outcomes)
+    masked_timeline = series(timeline, pre_hidden=pre_timeline)
     total = sum(state_totals.values())
     total_cell = cell(total)
+    if vis_total is not None and 0 < abs(total - vis_total) < K:
+        total_cell = cell(None)
     dependencies = (masked_states, masked_outcomes, masked_timeline)
     if any(sum(item["suppressed"] for item in dimension.values()) == 1 for dimension in dependencies):
         total_cell = cell(None)
+    if total_cell["suppressed"]:
         masked_outcomes = {key: cell(None) for key in masked_outcomes}
 
-    # Differencing protection: suppress cells whose change from the previous published snapshot is < K.
-    from .models import Snapshot
-    prev = Snapshot.objects.filter(organisation=org, status=Snapshot.Status.PUBLISHED).exclude(pk=snapshot.pk).order_by("-published_at").first()
-    if prev and prev.preview:
-        prev_preview = prev.preview
-        prev_total = (prev_preview.get("total") or {}).get("count")
-        if prev_total is not None and 0 < abs(total - prev_total) < K:
-            total_cell = cell(None)
-        prev_states = {s["state_code"]: s for s in prev_preview.get("by_state", [])}
-        for state in states:
-            ps = prev_states.get(state, {})
-            prev_st = (ps.get("total") or {}).get("count")
-            if prev_st is not None and not masked_states[state]["suppressed"] and 0 < abs(state_totals[state] - prev_st) < K:
-                masked_states[state] = cell(None)
-            prev_cats = ps.get("by_category") or {}
-            for cat in CATEGORIES:
-                pc = (prev_cats.get(cat) or {}).get("count")
-                if pc is not None and (state, cat) not in hidden and 0 < abs(counts[state, cat] - pc) < K:
-                    hidden.add((state, cat))
-        prev_outcomes = {row["outcome"]: row for row in prev_preview.get("outcomes", [])}
-        for outcome in list(masked_outcomes.keys()):
-            po = (prev_outcomes.get(outcome) or {}).get("count")
-            if po is not None and not masked_outcomes[outcome]["suppressed"] and 0 < abs(outcomes.get(outcome, 0) - po) < K:
-                masked_outcomes[outcome] = cell(None)
-        prev_timeline = {row["hour_start"]: row["count"] for row in prev_preview.get("timeline", [])}
-        for hr in list(masked_timeline.keys()):
-            pt = prev_timeline.get(wat(hr))
-            if isinstance(pt, dict):
-                pt = pt.get("count")
-            if pt is not None and not masked_timeline[hr]["suppressed"] and 0 < abs(timeline[hr] - pt) < K:
-                masked_timeline[hr] = cell(None)
     snapshot.preview = {
         "organisation": {"id": str(org.pk), "name": org.name},
         "snapshot_id": str(snapshot.pk), "published_at": None, "cutoff": wat(snapshot.cutoff),
@@ -142,7 +175,7 @@ def build(snapshot):
         ],
         "outcomes": [
             {"outcome": key, **value, "share_percent": (
-                round(100 * value["count"] / total, 1) if not value["suppressed"] else None
+                round(100 * value["count"] / total, 1) if not (value["suppressed"] or total_cell["suppressed"]) else None
             )}
             for key, value in masked_outcomes.items()
         ],

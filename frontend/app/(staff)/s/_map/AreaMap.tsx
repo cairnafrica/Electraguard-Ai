@@ -11,7 +11,8 @@
 import { useEffect, useId, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import type { ReviewedByState } from "../../../../lib/api/types";
 import { formatNumber } from "../../../../lib/i18n";
-import { useLocale, useT } from "../../../../lib/i18n/client";
+import { useLocale } from "../../../../lib/i18n/client";
+import { useStaffT } from "../_lib/staffText";
 import { localeTags } from "../../../../lib/i18n/config";
 import { DataTable, Skeleton, type Column } from "../../../../ui";
 import { shadeOf, shownCounts, splitByOutline, topStates, type StateRow, type StatesFile } from "./areas";
@@ -47,7 +48,7 @@ export type AreaMapProps = {
 type Hover = { text: string; x: number; y: number };
 
 export function AreaMap({ data, loading, error, period, src = STATES_FILE }: AreaMapProps) {
-  const t = useT();
+  const t = useStaffT();
   const { locale } = useLocale();
   const tag = localeTags[locale];
   const num = (n: number) => formatNumber(n, tag);
@@ -126,7 +127,7 @@ export function AreaMap({ data, loading, error, period, src = STATES_FILE }: Are
           <span className={styles.bar} aria-hidden="true">
             {r.suppressed ? <span className={styles.barHidden} /> : <span style={{ width: `${(r.count / max) * 100}%` }} />}
           </span>
-          <span className={r.suppressed ? styles.hiddenText : undefined}>{r.suppressed ? t("s05.map.fewerThan") : num(r.count)}</span>
+          <span className={r.suppressed ? styles.hiddenText : undefined}>{r.suppressed ? t("s05.map.hiddenLabel") : num(r.count)}</span>
         </span>
       ),
     },
@@ -138,9 +139,12 @@ export function AreaMap({ data, loading, error, period, src = STATES_FILE }: Are
   return (
     <section className={styles.card} aria-labelledby="s05-map-title" data-testid="s05-map">
       <div className={styles.head}>
-        <h2 id="s05-map-title" className={styles.title}>
-          {t("s05.map.title")}
-        </h2>
+        <div>
+          <h2 id="s05-map-title" className={styles.title}>
+            {t("s05.map.title")}
+          </h2>
+          <p className={styles.note} data-testid="s05-map-counts-note">{t("s05.map.countsNote")}</p>
+        </div>
         {total ? (
           <p className={styles.total} data-testid="s05-map-total">
             {total.suppressed ? (
@@ -256,6 +260,7 @@ export function AreaMap({ data, loading, error, period, src = STATES_FILE }: Are
               if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(null);
             }}
           >
+            <p className={styles.note} data-testid="s05-map-kbd-hint">{t("s05.map.keyboardHint")}</p>
             <div className={styles.tableScroll}>
               <DataTable
                 caption={t("s05.map.tableCaption")}

@@ -20,6 +20,7 @@ import { WayApp, WaySms, WayUssd } from "../_components/landing/WaysArt";
 import waysStyles from "../_components/landing/ways.module.css";
 import storyStyles from "../_components/landing/story.module.css";
 import { CATEGORY_ROWS, USSD_SERVICE_CODE } from "../_lib/public";
+import { getHomeT } from "../_lib/homeText";
 import { KeyChars } from "../_components/landing/text-motion/KeyChars";
 import { HeroHeading } from "../_components/landing/text-motion/HeroHeading";
 import { TextMotion } from "../_components/landing/text-motion/TextMotion";
@@ -72,6 +73,7 @@ const REPORT_HREF = "/o/new/what?as=citizen";
 
 /** P-02 public home (landing plan §4): one polling day told in order, from the hero to the evening scene. */
 export function HomeView({ t, locale, results, guides, check, still }: HomeViewProps) {
+  const th = getHomeT(locale);
   /** The USSD code is written one character per span so it can type in; the rest of the sentence stays plain text. */
   const basicPhone = (text: string) => {
     const parts = text.split(USSD_MARK);
@@ -100,7 +102,7 @@ export function HomeView({ t, locale, results, guides, check, still }: HomeViewP
       <section id="home-hero" className={styles.hero} aria-labelledby="p02-title">
         <HeroArt name="hero" className={styles.art} width={2200} height={920} phone={{ width: 780, height: 600 }} data-testid="home-art" />
         <div className={styles.sky}>
-          <HeroHeading id="p02-title" className={styles.title} text={t("p02.heading")} emphasis={t("p02.headingEmphasis")} />
+          <HeroHeading id="p02-title" className={styles.title} text={t("p02.heading")} emphasis={th("p02.headingEmphasis")} />
           <p className={styles.lead}>{t("p02.lead")}</p>
           <div className={styles.heroActions}>
             <ButtonLink href={REPORT_HREF} data-testid="home-report">
@@ -130,7 +132,7 @@ export function HomeView({ t, locale, results, guides, check, still }: HomeViewP
           <p className={styles.stripText}>{t("p02.check.lead")}</p>
         </div>
         <div className={styles.checkForm}>
-          <ReceiptCheck initial={check?.state} initialCode={check?.code} />
+          <ReceiptCheck initial={check?.state} initialCode={check?.code} animatePlaceholder />
         </div>
       </section>
 
@@ -147,7 +149,7 @@ export function HomeView({ t, locale, results, guides, check, still }: HomeViewP
       {/* 4.3 How a report travels: six illustrated panels, one made-up report followed end to end */}
       <Story className={`${storyStyles.story} eg-story-panels`} labelledBy="p02-how">
         <WordTitle id="p02-how" className={storyStyles.title} text={t("p02.how.title")} />
-        <StoryPanels t={t} />
+        <StoryPanels t={t} th={th} />
       </Story>
 
       <div className={styles.cta}>{reportAction()}</div>

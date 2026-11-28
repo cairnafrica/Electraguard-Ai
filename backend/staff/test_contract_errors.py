@@ -286,25 +286,18 @@ class PublishErrorTests(TwoOrganisations):
         self.assertEqual(code_of(send(self.client, "post", path + "/approve", {"version": 5})), "stale_version")
         self.assertEqual(send(self.client, "post", path + "/approve", {}).status_code, 422)
         self.assertEqual(send(self.client, "post", path + "/approve", {"version": "0"}).status_code, 422)
-        approver = User.objects.create_user("approver-pub@c2.example", role=User.Role.COORDINATOR, organisation=self.user.organisation)
-        approver_client = Client()
-        approver_client.force_login(approver)
-        s2 = approver_client.session
-        s2[VERIFIED] = True
-        s2.save()
-        bind_staff_session(s2, approver)
-        published = send(approver_client, "post", path + "/approve", {"version": 0})
+        published = send(self.client, "post", path + "/approve", {"version": 0})
         self.assertEqual(published.json()["status"], "published")
         self.assertEqual(code_of(send(self.client, "post", path + "/discard", {"version": 1})), "invalid_transition")
         second = send(self.client, "post", self.url, {}).json()
         discard = send(self.client, "post", f'{self.url}/{second["id"]}/discard', {"version": 0})
         self.assertEqual(discard.json()["status"], "discarded")
         self.assertEqual(
-            code_of(send(approver_client, "post", f'{self.url}/{second["id"]}/approve', {"version": 1})),
+            code_of(send(self.client, "post", f'{self.url}/{second["id"]}/approve', {"version": 1})),
             "invalid_transition",
         )
         third = send(self.client, "post", self.url, {}).json()
-        send(approver_client, "post", f'{self.url}/{third["id"]}/approve', {"version": 0})
+        send(self.client, "post", f'{self.url}/{third["id"]}/approve', {"version": 0})
         self.assertEqual(Snapshot.objects.get(pk=snapshot["id"]).status, "superseded")
         self.assertEqual(Snapshot.objects.filter(status="published").count(), 1)
 
@@ -326,14 +319,7 @@ class PublishErrorTests(TwoOrganisations):
         self.assertEqual(empty["Cache-Control"], "public, max-age=300")
         self.assertEqual(anonymous.post("/api/v1/public/results").status_code, 405)
         snapshot = send(self.client, "post", self.url, {}).json()
-        approver = User.objects.create_user("approver-live@c2.example", role=User.Role.COORDINATOR, organisation=self.user.organisation)
-        approver_client = Client()
-        approver_client.force_login(approver)
-        s2 = approver_client.session
-        s2[VERIFIED] = True
-        s2.save()
-        bind_staff_session(s2, approver)
-        send(approver_client, "post", f'{self.url}/{snapshot["id"]}/approve', {"version": 0})
+        send(self.client, "post", f'{self.url}/{snapshot["id"]}/approve', {"version": 0})
         live = anonymous.get("/api/v1/public/results")
         self.assertEqual(len(live.json()["snapshots"]), 1)
         self.assertEqual(anonymous.get("/api/v1/public/results", HTTP_IF_NONE_MATCH=live["ETag"]).status_code, 304)

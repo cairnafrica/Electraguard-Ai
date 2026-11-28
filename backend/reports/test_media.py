@@ -49,7 +49,6 @@ class PhotoUploadTests(TestCase):
     def setUp(self):
         from staff.test_support import install_verified_staff_login
 
-        install_verified_staff_login(self.client)
         directory = TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         setting = override_settings(PRIVATE_MEDIA_ROOT=Path(directory.name))
@@ -57,6 +56,7 @@ class PhotoUploadTests(TestCase):
         self.addCleanup(setting.disable)
         self.root = Path(directory.name)
         self.client = Client(enforce_csrf_checks=True)
+        install_verified_staff_login(self.client)
         self.client.force_login(self.observer)
         self.raw = sample_photo()
         self.report_path = f"/api/v1/reports/{self.report.pk}"

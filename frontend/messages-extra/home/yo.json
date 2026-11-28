@@ -1,0 +1,27 @@
+{
+  "p02": {
+    "headingEmphasis": "Fi ìròyìn ránṣẹ́.",
+    "how": {
+      "panels": {
+        "1": {
+          "key": "fi èdè rẹ̀ ròyìn rẹ̀"
+        },
+        "2": {
+          "key": "fi ara rẹ̀ ránṣẹ́"
+        },
+        "3": {
+          "key": "kóòdù ìwé-ẹ̀rí"
+        },
+        "4": {
+          "key": "yọ orúkọ àti nọ́ńbà fóònù kúrò"
+        },
+        "5": {
+          "key": "Olùyẹ̀wò tó gba ìdánilẹ́kọ̀ọ́"
+        },
+        "6": {
+          "key": "Àpapọ̀ tí a ti yẹ̀wò ní ìpínlẹ̀ kọ̀ọ̀kan nìkan la ń tẹ̀jáde"
+        }
+      }
+    }
+  }
+}

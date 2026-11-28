@@ -1,0 +1,27 @@
+{
+  "p02": {
+    "headingEmphasis": "Report am.",
+    "how": {
+      "panels": {
+        "1": {
+          "key": "report am for her own language"
+        },
+        "2": {
+          "key": "send by itself"
+        },
+        "3": {
+          "key": "receipt code"
+        },
+        "4": {
+          "key": "comot names and phone numbers"
+        },
+        "5": {
+          "key": "Trained reviewer"
+        },
+        "6": {
+          "key": "Na only checked totals by state we dey publish"
+        }
+      }
+    }
+  }
+}

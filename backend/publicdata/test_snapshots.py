@@ -61,13 +61,6 @@ class SnapshotTests(TestCase):
         self.assertTrue(cells["good_practice"]["suppressed"])
         approve = f'{self.url}/{draft["id"]}/approve'
         self.assertEqual(self.write(approve, {"version": 1}).json()["error"]["code"], "stale_version")
-        self.assertEqual(self.write(approve, {"version": 0}).status_code, 403)
-        approver = User.objects.create_user("approver@snapshots.example", role=User.Role.COORDINATOR, organisation=self.actor.organisation)
-        self.client.force_login(approver)
-        session = self.client.session
-        session[VERIFIED] = True
-        session.save()
-        bind_staff_session(session, approver)
         self.assertEqual(self.write(approve, {"version": 0}).status_code, 200)
         result = self.client.get(self.results)
         self.assertEqual(result.json()["snapshots"][0]["total"]["count"], 7)

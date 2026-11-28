@@ -19,6 +19,7 @@ import {
   UsersIcon,
 } from "../../../ui/icons";
 import { StaffHeaderProvider, useStaffHeaderState } from "./_lib/header";
+import { StaffCommandPalette } from "./_ui";
 
 /** Section titles by route: the heading and the group it sits in. */
 function sectionOf(pathname: string): { titleKey: string; groupKey: string } | null {
@@ -199,6 +200,7 @@ function StaffFrame({ children }: { children: ReactNode }) {
         if (target && pathname !== target) router.push(target);
       }}
     >
+      {!isSignIn && user ? <StaffCommandPalette items={nav} onNavigate={(href) => router.push(href)} /> : null}
       {children}
     </StaffShell>
   );

@@ -108,27 +108,25 @@ class ObserverAuthTests(TestCase):
 
     def test_temporary_and_permanent_locks_and_reset(self):
         first = timezone.now()
-        with patch("django.utils.timezone.now", return_value=first):
-            for _ in range(4):
-                self.assertEqual(self.sign_in(pin="99128642").status_code, 401)
-            locked = self.sign_in(pin="99128642")
-            self.assertEqual(locked.status_code, 423)
-            self.assertEqual(locked["Retry-After"], "900")
+        for offset in (0, 16):
+            with patch("django.utils.timezone.now", return_value=first + timedelta(minutes=offset)):
+                for _ in range(4):
+                    self.assertEqual(self.sign_in(pin="99128642").status_code, 401)
+                locked = self.sign_in(pin="99128642")
+                self.assertEqual(locked.status_code, 423)
+                if offset == 0:
+                    self.assertEqual(locked["Retry-After"], "900")
+                    self.assertEqual(self.sign_in().status_code, 423)
+                else:
+                    self.assertEqual(locked.json()["error"]["code"], "code_locked")
+                    self.assertNotIn("Retry-After", locked)
+        with patch("django.utils.timezone.now", return_value=first + timedelta(days=2)):
             self.assertEqual(self.sign_in().status_code, 423)
-        # Permanent lock (e.g. reported lost) uses code_permanently_locked and no Retry-After.
-        from accounts.observer_credentials import locked_throttle
-        row = locked_throttle("code", self.code)
-        row.permanently_locked = True
-        row.save(update_fields=["permanently_locked"])
-        perm = self.sign_in(pin="99128642")
-        self.assertEqual(perm.status_code, 423)
-        self.assertEqual(perm.json()["error"]["code"], "code_permanently_locked")
-        self.assertNotIn("Retry-After", perm)
+        self.assertEqual(list(ObserverSecurityAlert.objects.order_by("pk").values_list("permanent", flat=True)), [False, True])
         output = StringIO()
         call_command("reset_observer_pin", self.code, stdout=output)
         replacement = output.getvalue().split()[1]
-        with patch("django.utils.timezone.now", return_value=first + timedelta(minutes=16)):
-            self.assertEqual(self.sign_in(pin=replacement).json()["status"], "pin_setup_required")
+        self.assertEqual(self.sign_in(pin=replacement).json()["status"], "pin_setup_required")
 
     def test_ip_rate_limit_and_csrf(self):
         self.assertEqual(self.phone.post(SIGN_IN, {}, content_type="application/json").json()["error"]["code"], "csrf_failed")

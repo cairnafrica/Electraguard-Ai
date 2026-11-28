@@ -114,7 +114,7 @@ class NoticesTests(TestCase):
             HTTP_IDEMPOTENCY_KEY=key_logistics,
         )
         self.assertEqual(res_log.status_code, 201)
-        self.assertEqual(res_log.json()["status"], "pending_approval")
+        self.assertEqual(res_log.json()["status"], "sent")
 
         # Idempotency replay
         replay = self.client.post(

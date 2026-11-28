@@ -20,8 +20,8 @@ from django.views.decorators.cache import never_cache
 
 from .models import AccountSession, ObserverCode, ObserverSecurityAlert, User
 from .observer_credentials import (
-    CODE_WINDOW, DAY, SETUP_DUMMY_HASH, TOKEN_LIFE, client_address, digest, locked_throttle, normalize_code, pin_hash,
-    rate_limit, too_simple, verify_pin,
+    CODE_WINDOW, DAY, SETUP_DUMMY_HASH, SETUP_PIN_LIFE, TOKEN_LIFE, client_address, digest, locked_throttle,
+    normalize_code, pin_hash, rate_limit, too_simple, verify_pin,
 )
 from .observer_sessions import end_sessions, start_observer_session
 from .organisations import org_scope
@@ -152,7 +152,7 @@ def invalid_credentials():
 def locked(row):
     if row.permanently_locked:
         return error(
-            423, "code_permanently_locked", "This code is locked. Ask your coordinator to reset it.",
+            423, "code_locked", "This code is locked. Ask your coordinator to reset it.",
             retry=None,
         )
     return error(
@@ -163,6 +163,9 @@ def locked(row):
 
 def register_failure(pair_row, code_row, credential, now):
     now_ts = now.timestamp()
+    was_short = bool(pair_row.locked_until and pair_row.locked_until > now)
+    was_perm = bool(code_row.permanently_locked)
+
     pair_row.attempts = [ts for ts in pair_row.attempts if ts > (now - CODE_WINDOW).timestamp()]
     pair_row.attempts.append(now_ts)
     short_lock = len(pair_row.attempts) >= 5
@@ -171,26 +174,37 @@ def register_failure(pair_row, code_row, credential, now):
 
     code_row.attempts = [ts for ts in code_row.attempts if ts > (now - DAY).timestamp()]
     code_row.attempts.append(now_ts)
-    if len(code_row.attempts) >= 20:
-        delay = min(300, 15 * (len(code_row.attempts) - 19))
-        code_row.locked_until = now + timedelta(seconds=delay)
-        if credential and credential.status != Status.REVOKED:
-            ObserverSecurityAlert.objects.create(
-                organisation_id=credential.organisation_id, credential=credential,
-                permanent=False,
-            )
+    code_row.permanently_locked = was_perm or len(code_row.attempts) >= 10
     code_row.save()
 
+    if code_row.permanently_locked:
+        if credential and credential.status != Status.REVOKED:
+            if credential.status != Status.LOCKED:
+                credential.status = Status.LOCKED
+                credential.save(update_fields=["status"])
+            if not was_perm:
+                ObserverSecurityAlert.objects.create(
+                    organisation_id=credential.organisation_id, credential=credential,
+                    permanent=True,
+                )
+        return locked(code_row)
     if short_lock:
+        if credential and credential.status != Status.REVOKED:
+            if credential.status != Status.LOCKED:
+                credential.status = Status.LOCKED
+                credential.save(update_fields=["status"])
+            if not was_short:
+                ObserverSecurityAlert.objects.create(
+                    organisation_id=credential.organisation_id, credential=credential,
+                    permanent=False,
+                )
         return locked(pair_row)
-    if code_row.locked_until and code_row.locked_until > now:
-        return error(429, "rate_limited", "Too many requests. Try again later.", retry=max(1, ceil((code_row.locked_until - now).total_seconds())))
     return invalid_credentials()
 
 
 @endpoint("GET")
 def csrf(request):
-    return JsonResponse({"csrf_token": get_token(request)})
+    return throttle(request, "csrf-ip", 300, 60) or JsonResponse({"csrf_token": get_token(request)})
 
 
 @endpoint("GET")
@@ -202,9 +216,17 @@ def me(request):
 def sign_in(request, data):
     code = normalize_code(data.get("code"))
     pin = data.get("pin")
-    limited = throttle(request, "sign-in-ip", 30, 600, subject=code)
-    if limited is not None:
-        return limited
+    if code:
+        ip_limited = throttle(request, "sign-in-ip", 180, 600)
+        if ip_limited is not None:
+            return ip_limited
+        code_limited = throttle(request, "sign-in-code-ip", 30, 600, subject=code)
+        if code_limited is not None:
+            return code_limited
+    else:
+        invalid_limited = throttle(request, "sign-in-invalid-ip", 30, 600)
+        if invalid_limited is not None:
+            return invalid_limited
     if code is None or not pin_format(pin, (6, 8)):
         fields = {}
         if code is None:
@@ -222,6 +244,10 @@ def authenticate_code(request, code, pin):
     pair_row = locked_throttle("code-ip", f"{code}:{address}")
     code_row = locked_throttle("code", code)
     credential = org_scope(request, ObserverCode, credential={"code": code}).select_for_update().first()
+    if pair_row.locked_until and not code_row.attempts and not code_row.locked_until and not code_row.permanently_locked:
+        pair_row.attempts = []
+        pair_row.locked_until = None
+        pair_row.save(update_fields=["attempts", "locked_until", "updated_at"])
     setup = len(pin) == 8
     encoded = (credential.setup_hash if setup else credential.pin_hash) if credential else (SETUP_DUMMY_HASH if setup else "")
     correct = verify_pin(pin, encoded)

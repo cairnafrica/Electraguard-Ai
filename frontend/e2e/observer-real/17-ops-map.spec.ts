@@ -44,7 +44,7 @@ test("the map shows reviewed reports by state with small numbers hidden", async 
   await expect(page.getByTestId("s05-map-row-OY")).toContainText("7");
   for (const code of ["SO", "RI"]) {
     await expect(page.getByTestId(`s05-map-area-${code}`)).toHaveAttribute("data-count", "hidden");
-    await expect(page.getByTestId(`s05-map-row-${code}`)).toHaveText(/Fewer than 5/);
+    await expect(page.getByTestId(`s05-map-row-${code}`)).toHaveText(/Hidden for privacy/);
   }
   // A state with no reviewed reports today is plain.
   await expect(page.getByTestId("s05-map-area-FC")).toHaveAttribute("data-count", "0");
@@ -62,7 +62,9 @@ test("the map shows reviewed reports by state with small numbers hidden", async 
   await soRow.focus();
   await expect(page.getByTestId("s05-map-outline-SO")).toBeAttached();
   await soRow.press("Enter");
-  await expect(page.getByTestId("s05-map-caption")).toHaveText("Sokoto: fewer than 5 reviewed reports");
+  await expect(page.getByTestId("s05-map-caption")).toHaveText("Sokoto: hidden for privacy");
+  await expect(page.getByTestId("s05-map-counts-note")).toBeVisible();
+  await expect(page.getByTestId("s05-map-kbd-hint")).toBeVisible();
 
   // The legend has "None", "Fewer than 5" and at least one range of shown counts.
   expect(await page.getByTestId("s05-map-legend").locator("li").count()).toBeGreaterThanOrEqual(3);

@@ -8,6 +8,7 @@ import { formatWatDateTime } from "../../../../ui/format";
 import { RetryIcon } from "../../../../ui/icons";
 import { animate } from "../../../../ui/motion";
 import { ResultsView } from "../../../(public)/_views/ResultsView";
+import { useStaffT } from "../_lib/staffText";
 import styles from "./PublishView.module.css";
 
 /** The shortest gap the screen asks for. The server enforces the organisation's own public delay. */
@@ -424,6 +425,7 @@ function CellText({ cell }: { cell: Cell }) {
 /** One release: the public page exactly as it will be drawn, beside what was left out. */
 function Detail({ record, onApprove, onDiscard }: { record: SnapshotRecord; onApprove: () => void; onDiscard: () => void }) {
   const t = useT();
+  const ts = useStaffT();
   const { locale } = useLocale();
   const titleId = useId();
   const draft = record.status === "draft";
@@ -449,7 +451,8 @@ function Detail({ record, onApprove, onDiscard }: { record: SnapshotRecord; onAp
     { key: "withdrawn", count: record.excluded.withdrawn },
     { key: "afterCutoff", count: record.excluded.after_cutoff },
     { key: "otherKinds", count: record.excluded.other_kinds },
-  ] as const;
+    ...(typeof record.excluded.simulated === "number" ? [{ key: "simulated" as const, count: record.excluded.simulated }] : []),
+  ];
 
   return (
     <section className={styles.detail} aria-labelledby={titleId} data-testid="s07-detail" data-status={record.status}>
@@ -478,7 +481,7 @@ function Detail({ record, onApprove, onDiscard }: { record: SnapshotRecord; onAp
           <ul className={styles.leftList}>
             {left.map((row) => (
               <li key={row.key} data-zero={row.count === 0 ? "" : undefined} className="eg-tnum">
-                {t(`s07.exclusions.${row.key}`, { count: row.count })}
+                {row.key === "simulated" ? ts("s07.exclusions.simulated", { count: row.count }) : t(`s07.exclusions.${row.key}`, { count: row.count })}
               </li>
             ))}
           </ul>

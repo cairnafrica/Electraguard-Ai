@@ -968,7 +968,8 @@
       "title": "Ohun tó kàn",
       "line1": "Olùyẹ̀wò yóò ka ìròyìn rẹ.",
       "line2": "Ṣàyẹ̀wò ipò rẹ̀ pẹ̀lú kóòdù rẹ lórí áàpù yìí, lórí wẹ́ẹ̀bù, tàbí nípasẹ̀ SMS.",
-      "line3": "Tí olùyẹ̀wò bá béèrè ìbéèrè, o lè dáhùn rẹ̀ nígbà tí o bá ṣàyẹ̀wò."
+      "line3": "Tí olùyẹ̀wò bá béèrè ìbéèrè, o lè dáhùn rẹ̀ nígbà tí o bá ṣàyẹ̀wò.",
+      "line4": "Tí olùyẹ̀wò bá yẹ̀ ẹ́ wò tán, yóò dara pọ̀ mọ́ àpapọ̀ gbogbo ènìyàn ní ìtẹ̀jáde wákàtí tó kàn."
     },
     "sms": "Nípasẹ̀ SMS: fi STATUS {code} ránṣẹ́ sí {shortCode}",
     "checkStatus": "Ṣàyẹ̀wò ipò",
@@ -1532,8 +1533,7 @@
     "lga": {
       "lga": "Ìjọba ìbílẹ̀",
       "reports": "Ìròyìn",
-      "urgent": "Kánjúkánjú",
-      "exactNote": "Nọ́ńbà gangan fún òṣìṣẹ́. Àpapọ̀ tí a gbé jáde ń fi nọ́ńbà tí kò tó 5 pamọ́."
+      "urgent": "Kánjúkánjú"
     },
     "late": {
       "rank": "Ipò",
@@ -1551,36 +1551,6 @@
       "checkins": "Àwọn ìbéèrè àyẹ̀wò",
       "coverage": "Ìbòrí",
       "late": "Àwọn ohun èlò tó pẹ́"
-    },
-    "map": {
-      "title": "Ìròyìn tí a ti yẹ̀wò ní ìpínlẹ̀ kọ̀ọ̀kan",
-      "totalUnit": "{count, plural, one {ìròyìn tí a ti yẹ̀wò} other {ìròyìn tí a ti yẹ̀wò}}",
-      "totalHidden": "Ìròyìn tí a ti yẹ̀wò kò tó 5",
-      "label": "Àwòrán ilẹ̀ ìròyìn tí a ti yẹ̀wò ní ìpínlẹ̀ kọ̀ọ̀kan, {period}.",
-      "most": "Èyí tó pọ̀ jù: {list}.",
-      "hiddenStates": "{count, plural, one {Ìpínlẹ̀ # kò tó 5.} other {Ìpínlẹ̀ # kò tó 5.}}",
-      "stateLine": "{name}: {count, plural, one {ìròyìn # tí a ti yẹ̀wò} other {ìròyìn # tí a ti yẹ̀wò}}",
-      "stateHidden": "{name}: ìròyìn tí a ti yẹ̀wò kò tó 5",
-      "stateNone": "{name}: kò sí ìròyìn tí a ti yẹ̀wò",
-      "hint": "Yan ìpínlẹ̀ kan lórí àwòrán ilẹ̀ tàbí nínú tábìlì láti rí nọ́ńbà rẹ̀.",
-      "clear": "Yọ ohun tí o yàn kúrò",
-      "legendNone": "Kò sí",
-      "legendHidden": "Kò tó 5",
-      "legendRange": "{min}–{max}",
-      "colState": "Ìpínlẹ̀",
-      "colReports": "Ìròyìn tí a ti yẹ̀wò",
-      "fewerThan": "Kò tó 5",
-      "tableCaption": "Ìròyìn tí a ti yẹ̀wò ní ìpínlẹ̀ kọ̀ọ̀kan",
-      "empty": "Kò sí ìròyìn tí a ti yẹ̀wò fún ọjọ́ yìí.",
-      "error": "Àwòrán ilẹ̀ náà kò ṣí. Tábìlì náà ní gbogbo nọ́ńbà.",
-      "noArea": "{count, plural, one {Ìròyìn # tí a ti yẹ̀wò kò ní} other {Ìròyìn # tí a ti yẹ̀wò kò ní}} ìpínlẹ̀ tí a kọ sílẹ̀.",
-      "noAreaHidden": "Ìròyìn tí a ti yẹ̀wò tí kò ní ìpínlẹ̀ kò tó 5.",
-      "offMap": "{count, plural, one {Ìpínlẹ̀ # nínú tábìlì kò ní} other {Ìpínlẹ̀ # nínú tábìlì kò ní}} ààlà lórí àwòrán ilẹ̀.",
-      "privacy": "Nọ́ńbà tí kò tó 5 ń hàn gẹ́gẹ́ bí \"kò tó 5\". Ìpínlẹ̀ nìkan, kì í ṣe ibì kan nínú ìpínlẹ̀.",
-      "attribution": "Ààlà: GRID3 nípasẹ̀ geoBoundaries (CC BY 4.0)."
-    },
-    "print": {
-      "note": "A tẹ̀ ẹ́ jáde láti yàrá iṣẹ́: àwòrán ilẹ̀ ìròyìn tí a ti yẹ̀wò nìkan ni a tẹ̀. Nọ́ńbà tí kò tó 5 ń hàn gẹ́gẹ́ bí \"kò tó 5\"; nọ́ńbà gangan òṣìṣẹ́ wà lórí ìbòjú nìkan."
     }
   },
   "s06": {
@@ -2339,7 +2309,6 @@
   },
   "p02": {
     "heading": "Ṣé o rí ìṣòro ní ibùdó ìdìbò? Fi ìròyìn ránṣẹ́.",
-    "headingEmphasis": "Fi ìròyìn ránṣẹ́.",
     "lead": "ElectraGuard ń kọ ohun tí àwọn olùdìbò àti àwọn olùwòye tí a fọwọ́ sí rí ní ọjọ́ ìdìbò sílẹ̀. Àwọn olùyẹ̀wò tí a kọ́ ń yẹ ìròyìn kọ̀ọ̀kan wò, a sì ń gbé àpapọ̀ tí a ti yẹ̀wò jáde níbí.",
     "report": "Fi ohun tí o rí ránṣẹ́",
     "reportHint": "Kò sí àkọọ́lẹ̀, kò sí orúkọ. Wàá gba kóòdù ìjẹ́rìísí láti ṣàyẹ̀wò rẹ̀ lẹ́yìn náà.",
@@ -2368,47 +2337,41 @@
       "open": "Wo àbájáde ní ìpínlẹ̀ kọ̀ọ̀kan"
     },
     "how": {
+      "1": "O fi ohun tí o rí ránṣẹ́, ní èdè rẹ. Yóò tún ránṣẹ́ nígbà tí nẹ́tíwọ̀ọ̀kì bá padà dé.",
+      "2": "Wàá gba kóòdù ìjẹ́rìísí. Pa á mọ́ láti ṣàyẹ̀wò ìròyìn rẹ.",
+      "3": "Ènìyàn tí a kọ́ ń yẹ ìròyìn kọ̀ọ̀kan wò. AI ń ṣèrànwọ́ láti to wọ́n; ènìyàn ló ń pinnu.",
+      "4": "A ń gbé àpapọ̀ tí a ti yẹ̀wò jáde níbí ní ìpínlẹ̀ kọ̀ọ̀kan. Kì í ṣe orúkọ, ọ̀rọ̀ tàbí fọ́tò láé.",
       "title": "Bí ìròyìn ṣe ń rìn",
       "art": {
         "outbox": "Àpótí ìfiránṣẹ́",
         "ai": "AI ló dábàá rẹ̀",
         "reviewed": "A ti yẹ̀ ẹ́ wò"
       },
-      "1": "O fi ohun tí o rí ránṣẹ́, ní èdè rẹ. Yóò tún ránṣẹ́ nígbà tí nẹ́tíwọ̀ọ̀kì bá padà dé.",
-      "2": "Wàá gba kóòdù ìjẹ́rìísí. Pa á mọ́ láti ṣàyẹ̀wò ìròyìn rẹ.",
-      "3": "Ènìyàn tí a kọ́ ń yẹ ìròyìn kọ̀ọ̀kan wò. AI ń ṣèrànwọ́ láti to wọ́n; ènìyàn ló ń pinnu.",
-      "4": "A ń gbé àpapọ̀ tí a ti yẹ̀wò jáde níbí ní ìpínlẹ̀ kọ̀ọ̀kan. Kì í ṣe orúkọ, ọ̀rọ̀ tàbí fọ́tò láé.",
       "note": "Àwọn ènìyàn àti kóòdù inú àwòrán wọ̀nyí kì í ṣe ti gidi.",
       "panels": {
         "1": {
           "title": "Ní ibùdó ìdìbò",
-          "body": "Amina rí ìlà gígùn, ó sì fi èdè rẹ̀ ròyìn rẹ̀. Kò tó ìṣẹ́jú kan.",
-          "key": "fi èdè rẹ̀ ròyìn rẹ̀"
+          "body": "Amina rí ìlà gígùn, ó sì fi èdè rẹ̀ ròyìn rẹ̀. Kò tó ìṣẹ́jú kan."
         },
         "2": {
           "title": "Kò sí nẹ́tíwọ́ọ̀kì",
-          "body": "Ìròyìn náà dúró láìléwu lórí fóònù rẹ̀, yóò sì fi ara rẹ̀ ránṣẹ́ nígbà tí nẹ́tíwọ́ọ̀kì bá padà.",
-          "key": "fi ara rẹ̀ ránṣẹ́"
+          "body": "Ìròyìn náà dúró láìléwu lórí fóònù rẹ̀, yóò sì fi ara rẹ̀ ránṣẹ́ nígbà tí nẹ́tíwọ́ọ̀kì bá padà."
         },
         "3": {
           "title": "Fóònù èyíkéyìí ṣiṣẹ́",
-          "body": "Kò sí fóònù olóye? Tẹ kóòdù USSD tàbí fi SMS ránṣẹ́. Wàá ṣì rí kóòdù ìwé-ẹ̀rí gbà.",
-          "key": "kóòdù ìwé-ẹ̀rí"
+          "body": "Kò sí fóònù olóye? Tẹ kóòdù USSD tàbí fi SMS ránṣẹ́. Wàá ṣì rí kóòdù ìwé-ẹ̀rí gbà."
         },
         "4": {
           "title": "Àṣírí rẹ wà ní ààbò",
-          "body": "A máa ń yọ orúkọ àti nọ́ńbà fóònù kúrò kí ẹnikẹ́ni tó ka ìròyìn náà.",
-          "key": "yọ orúkọ àti nọ́ńbà fóònù kúrò"
+          "body": "A máa ń yọ orúkọ àti nọ́ńbà fóònù kúrò kí ẹnikẹ́ni tó ka ìròyìn náà."
         },
         "5": {
           "title": "Ènìyàn ló ń pinnu",
-          "body": "AI ń dábàá ẹ̀ka kan. Olùyẹ̀wò tó gba ìdánilẹ́kọ̀ọ́ yóò gbà á, ṣàtúnṣe rẹ̀, tàbí bi olùwòye léèrè.",
-          "key": "Olùyẹ̀wò tó gba ìdánilẹ́kọ̀ọ́"
+          "body": "AI ń dábàá ẹ̀ka kan. Olùyẹ̀wò tó gba ìdánilẹ́kọ̀ọ́ yóò gbà á, ṣàtúnṣe rẹ̀, tàbí bi olùwòye léèrè."
         },
         "6": {
           "title": "Àpapọ̀ tí a ti yẹ̀wò, ní gbangba",
-          "body": "Àpapọ̀ tí a ti yẹ̀wò ní ìpínlẹ̀ kọ̀ọ̀kan nìkan la ń tẹ̀jáde. A máa ń fi nọ́ńbà tí kò tó 5 pamọ́.",
-          "key": "Àpapọ̀ tí a ti yẹ̀wò ní ìpínlẹ̀ kọ̀ọ̀kan nìkan la ń tẹ̀jáde"
+          "body": "Àpapọ̀ tí a ti yẹ̀wò ní ìpínlẹ̀ kọ̀ọ̀kan nìkan la ń tẹ̀jáde. A máa ń fi nọ́ńbà tí kò tó 5 pamọ́."
         }
       },
       "screen": {
@@ -2580,17 +2543,17 @@
       "p": "ElectraGuard AI jẹ́ sọ́fítíwọ̀ tí Cairn ṣe. Àwọn àjọ olùwòye ń lò ó láti gba àti yẹ ìròyìn nípa ìdìbò wò. Àjọ tó gba ìròyìn rẹ ló ní ojúṣe rẹ̀. ElectraGuard kò ṣe ẹgbẹ́ kankan, kò sì sí lábẹ́ INEC."
     },
     "never": {
-      "h": "Ohun tí a kì í gbà láé",
       "1": "Orúkọ rẹ. Àwọn ọmọ ìlú àti olùwòye kì í fún wa ní orúkọ.",
       "2": "Ibi tí o wà láti GPS. Áàpù náà kì í kà á láé.",
-      "3": "Nọ́ńbà fóònù rẹ bí ó ṣe rí. Fún SMS àti USSD, a ń tọ́jú nọ́ńbà náà gẹ́gẹ́ bí kóòdù tí a dàrú nìkan, a sì ń pa nọ́ńbà gidi rẹ́ ní kété tí a bá fi èsì wa ránṣẹ́."
+      "3": "Nọ́ńbà fóònù rẹ bí ó ṣe rí. Fún SMS àti USSD, a ń tọ́jú nọ́ńbà náà gẹ́gẹ́ bí kóòdù tí a dàrú nìkan, a sì ń pa nọ́ńbà gidi rẹ́ ní kété tí a bá fi èsì wa ránṣẹ́.",
+      "h": "Ohun tí a kì í gbà láé"
     },
     "keep": {
-      "h": "Ohun tí a ń tọ́jú",
       "1": "Ohun tí o fi ránṣẹ́: ohun tó ṣẹlẹ̀, ibi (kò sún mọ́ ju ibùdó ìdìbò tí o yàn lọ), ìgbà, àti ohun tí o kọ.",
       "2": "Fọ́tò, fídíò àti ohùn tí o fi kún un. A ń yọ ìsọfúnni ibi kúrò nínú fọ́tò lórí fóònù rẹ àti lórí sáfà wa pẹ̀lú. A ń bo ojú tí a lè rí.",
       "3": "Fún olùwòye: kóòdù olùwòye àti PIN tí a dàrú. Àjọ nìkan ló mọ ẹni tó ní kóòdù, ó sì ń pa àkójọ yẹn mọ́ lóde ElectraGuard.",
-      "4": "Àkọsílẹ̀ ààbò díẹ̀, bí ìgbìyànjú ìwọlé tí kò yọrí sí rere, láìsí ohun tó wà nínú ìròyìn kankan."
+      "4": "Àkọsílẹ̀ ààbò díẹ̀, bí ìgbìyànjú ìwọlé tí kò yọrí sí rere, láìsí ohun tó wà nínú ìròyìn kankan.",
+      "h": "Ohun tí a ń tọ́jú"
     },
     "see": {
       "h": "Ta ló lè rí ìròyìn rẹ",
@@ -2609,11 +2572,11 @@
       "p": "Bí o bá lo Sọ̀rọ̀, iṣẹ́ ohùn fóònù rẹ lè ṣiṣẹ́ lórí ohùn rẹ láti sọ ọ́ di ọ̀rọ̀. O lè lo títẹ̀ pẹ̀lú ohùn lórí bọ́tìnnì rẹ, tàbí kí o tẹ̀ ẹ́, dípò rẹ̀."
     },
     "rights": {
-      "h": "Ohun tí o lè ṣe",
       "1": "Fa ìròyìn sẹ́yìn kí àyẹ̀wò tó bẹ̀rẹ̀. A ó pa ọ̀rọ̀ àti fáìlì rẹ̀ rẹ́.",
       "2": "Ṣàyẹ̀wò ìròyìn rẹ nígbàkígbà pẹ̀lú kóòdù ìjẹ́rìísí rẹ̀.",
       "3": "Pa fóònù tí a ń pín lò mọ́: àwọn olùwòye lè jáde kí wọ́n sì yọ gbogbo nǹkan kúrò lórí fóònù ní ìgbésẹ̀ kan.",
-      "4": "Lábẹ́ Òfin Ààbò Ìsọfúnni Nàìjíríà ti 2023, o lè béèrè lọ́wọ́ àjọ tó gba ìròyìn rẹ pé kí wọ́n fi hàn, ṣàtúnṣe tàbí pa ìsọfúnni nípa rẹ rẹ́."
+      "4": "Lábẹ́ Òfin Ààbò Ìsọfúnni Nàìjíríà ti 2023, o lè béèrè lọ́wọ́ àjọ tó gba ìròyìn rẹ pé kí wọ́n fi hàn, ṣàtúnṣe tàbí pa ìsọfúnni nípa rẹ rẹ́.",
+      "h": "Ohun tí o lè ṣe"
     },
     "keepFor": {
       "h": "Bí a ṣe ń pa ìròyìn mọ́ pẹ́ tó",

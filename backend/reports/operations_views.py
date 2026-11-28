@@ -21,7 +21,7 @@ from .dashboard import incident_count
 from .idempotency import lock_key, request_digest
 from .incident_input import KINDS, WAT, aware_datetime, field
 from .models import AssignmentBatch, Report, ReviewEvent, TriageMatch
-from .reviewer_views import ACTIVE, URGENCIES, queue_item, search_matches, search_needle
+from .reviewer_views import ACTIVE, URGENCIES, effective_urgency_level, queue_item, search_matches, search_needle
 from .v1_views import STATES
 from .workflow import record_change
 
@@ -173,7 +173,7 @@ def list_assignments(request):
     reviewers, loads = reviewers_and_workloads(request)
     reports = org_scope(request, Report).filter(
         status__in=[state for state, wire in STATES.items() if wire in filters["status"]],
-    ).exclude(status=Status.WITHDRAWN).exclude(incident_details__contains={"simulated": True})
+    ).exclude(status=Status.WITHDRAWN)
     assigned = filters["assigned"]
     if assigned == "none":
         reports = reports.filter(assigned_reviewer__isnull=True)
@@ -203,14 +203,12 @@ def list_assignments(request):
         has_more = len(ordered) > limit
         items_out = [item for _, item in page]
     else:
-        # Fast path: rank lightweight rows first and only hydrate the page slice.
+        # Fast path: rank lightweight rows with the shared urgency rule before hydrating the page.
         light_rows = []
-        for pk, created_at, sugg, triage_sugg in reports.values_list(
-            "pk", "created_at", "review_suggestions", "triage__suggestions",
+        for pk, created_at, details, sugg, triage_status, triage_sugg in reports.values_list(
+            "pk", "created_at", "incident_details", "review_suggestions", "triage__status", "triage__suggestions",
         ):
-            u_obj = (sugg or {}).get("urgency") or (triage_sugg or {}).get("urgency") or {}
-            u_val = u_obj.get("corrected_value") or u_obj.get("value") or "normal"
-            level = u_val if u_val in URGENCIES else "normal"
+            level = effective_urgency_level(details, sugg, triage_status, triage_sugg)
             key = (-URGENCIES.index(level), created_at, str(pk))
             if boundary is None or key > boundary:
                 light_rows.append((key, pk))

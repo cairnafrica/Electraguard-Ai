@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import type { Category, ChecklistStage, Cluster, CoverageResponse, LateMaterialsResponse, OverviewResponse } from "../../../../lib/api/types";
 import { useLocale, useT } from "../../../../lib/i18n/client";
 import { Banner, Button, Count, DataTable, MetricTile, Skeleton, StatusBadge, TextArea, type Column, type StatusTone } from "../../../../ui";
@@ -11,6 +11,8 @@ import { CheckIcon, RetryIcon } from "../../../../ui/icons";
 import { CATEGORY_ROWS } from "../../../(public)/_lib/public";
 import { QUESTIONS } from "../../../(observer)/o/_lib/checklist";
 import { AreaMap } from "../_map/AreaMap";
+import { useStaffT } from "../_lib/staffText";
+import { StaffTabs } from "../_ui";
 import styles from "./OpsView.module.css";
 
 const CATEGORY_KEY = Object.fromEntries(CATEGORY_ROWS.map((row) => [row.value, row.key])) as Record<Category, string>;
@@ -86,47 +88,32 @@ export function OpsView({
   "data-testid": testId = "ops-view",
 }: OpsViewProps) {
   const t = useT();
+  const ts = useStaffT();
   const { locale } = useLocale();
   const totals = overview.data?.totals;
   const period = date === today ? t("s05.today") : formatDay(date, locale);
 
-  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
-  const moveTab = (event: KeyboardEvent, from: number) => {
-    const last = TABS.length - 1;
-    const next = event.key === "ArrowRight" ? (from + 1) % TABS.length : event.key === "ArrowLeft" ? (from - 1 + TABS.length) % TABS.length : event.key === "Home" ? 0 : event.key === "End" ? last : -1;
-    if (next < 0) return;
-    event.preventDefault();
-    onTabChange?.(TABS[next].value);
-    tabRefs.current[next]?.focus();
-  };
-
   return (
     <div className={styles.page} data-testid={testId}>
-      <div className={styles.tabs} role="tablist" aria-label={t("s05.tabs.label")} data-testid="s05-tabs">
-        {TABS.map((item, index) => (
-          <button
-            key={item.value}
-            ref={(el) => {
-              tabRefs.current[index] = el;
-            }}
-            type="button"
-            role="tab"
-            id={`s05-tab-${item.value}`}
-            aria-selected={tab === item.value}
-            aria-controls="s05-panel"
-            tabIndex={tab === item.value ? 0 : -1}
-            className={styles.tab}
-            onClick={() => onTabChange?.(item.value)}
-            onKeyDown={(event) => moveTab(event, index)}
-            data-testid={`s05-tab-${item.value}`}
-          >
-            {t(item.key)}
-            {item.value === "checkins" && checkinsWaiting > 0 ? <Count value={checkinsWaiting} tone="needs" data-testid="s05-checkins-count" /> : null}
-          </button>
-        ))}
+      <div data-testid="s05-tabs">
+        <StaffTabs
+          items={TABS.map((item) => ({
+            value: item.value,
+            label: t(item.key),
+            badge: item.value === "checkins" && checkinsWaiting > 0 ? <Count value={checkinsWaiting} tone="needs" data-testid="s05-checkins-count" /> : undefined,
+            testId: `s05-tab-${item.value}`,
+          }))}
+          value={tab}
+          onChange={(next) => onTabChange?.(next)}
+          ariaLabel={t("s05.tabs.label")}
+          panelId="s05-panel"
+          idPrefix="s05-tab"
+          className={styles.tabs}
+          tabClassName={styles.tab}
+        />
       </div>
 
-      <p className={styles.printNote} data-print="keep" data-testid="s05-print-note">{t("s05.print.note")}</p>
+      <p className={styles.printNote} data-print="keep" data-testid="s05-print-note">{ts("s05.print.note")}</p>
       <div id="s05-panel" role="tabpanel" aria-labelledby={`s05-tab-${tab}`} className={styles.panel}>
       {tab === "checkins" ? checkins : null}
       {tab === "late" ? <LateMaterials section={lateMaterials} /> : null}

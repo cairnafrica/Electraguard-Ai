@@ -44,6 +44,7 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument("--limit", type=int, default=50)
+        parser.add_argument("--cleanup-only", action="store_true")
 
     def handle(self, *args, **options):
         now = timezone.now()
@@ -51,6 +52,8 @@ class Command(BaseCommand):
         OutboundSMS.objects.filter(created_at__lt=now - timedelta(hours=1)).delete()
         PhoneLanguage.objects.filter(expires_at__lte=now).delete()
         SimulatorSend.objects.filter(created_at__lt=now - timedelta(days=30)).delete()
+        if options.get("cleanup_only"):
+            return
         if not settings.CHANNEL_SMS_API_KEY:
             raise CommandError("Set CHANNEL_SMS_API_KEY before delivering SMS.")
         job_ids = list(OutboundSMS.objects.order_by("pk").values_list("pk", flat=True)[:options["limit"]])

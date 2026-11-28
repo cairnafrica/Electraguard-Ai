@@ -1,41 +1,59 @@
 import logging
 import time
-from datetime import timedelta
 
 from django.conf import settings
 from django.core.management import call_command
 from django.core.management.base import BaseCommand
+from django.db import transaction
 from django.utils import timezone
+
+from accounts.models import Organisation
+from accounts.observer_credentials import locked_throttle
 
 LOG = logging.getLogger(__name__)
 
-# (interval_seconds, command_name, requires_sms_key)
+# (interval_seconds, command_name)
 SCHEDULE = [
-    (60, "run_review_clocks", False),
-    (60, "send_channel_sms", True),
-    (300, "run_emerging_alerts", False),
-    (300, "detect_observation_clusters", False),
-    (3600, "publish_hourly_snapshots", False),
-    (86400, "purge_retention", False),
-    (86400, "prune_private_media", False),
-    (86400, "close_expired_discussions", False),
-    (86400, "prune_report_idempotency", False),
-    (86400, "write_materials_risk", False),
+    (60, "run_review_clocks"),
+    (60, "send_channel_sms"),
+    (300, "run_emerging_alerts"),
+    (300, "detect_observation_clusters"),
+    (3600, "publish_hourly_snapshots"),
+    (86400, "purge_retention"),
+    (86400, "prune_private_media"),
+    (86400, "close_expired_discussions"),
+    (86400, "prune_report_idempotency"),
+    (86400, "write_materials_risk"),
 ]
 
 
-def run_due_jobs(last_run, now_ts):
-    for interval, cmd, needs_sms in SCHEDULE:
-        if needs_sms and not settings.CHANNEL_SMS_API_KEY:
-            continue
-        prev = last_run.get(cmd)
-        if prev is not None and now_ts - prev < interval:
+@transaction.atomic
+def _should_run(cmd, interval, now_ts):
+    row = locked_throttle("scheduler-run", cmd)
+    last = row.attempts[0] if row.attempts else None
+    if last is not None and now_ts - last < interval:
+        return False
+    row.attempts = [now_ts]
+    row.save(update_fields=["attempts", "updated_at"])
+    return True
+
+
+def run_due_jobs(now_ts=None):
+    if now_ts is None:
+        now_ts = timezone.now().timestamp()
+    for interval, cmd in SCHEDULE:
+        if not _should_run(cmd, interval, now_ts):
             continue
         try:
-            call_command(cmd)
+            if cmd == "send_channel_sms":
+                call_command("send_channel_sms", cleanup_only=not bool(settings.CHANNEL_SMS_API_KEY))
+            elif cmd == "write_materials_risk":
+                for org_id in Organisation.objects.values_list("pk", flat=True):
+                    call_command("write_materials_risk", str(org_id))
+            else:
+                call_command(cmd)
         except Exception:
             LOG.exception("Scheduled job %s failed", cmd)
-        last_run[cmd] = now_ts
 
 
 class Command(BaseCommand):
@@ -45,10 +63,9 @@ class Command(BaseCommand):
         parser.add_argument("--once", action="store_true", help="Run one sweep and exit.")
 
     def handle(self, *args, **options):
-        last_run = {}
         if options["once"]:
-            run_due_jobs(last_run, time.monotonic())
+            run_due_jobs()
             return
         while True:
-            run_due_jobs(last_run, time.monotonic())
+            run_due_jobs()
             time.sleep(30)

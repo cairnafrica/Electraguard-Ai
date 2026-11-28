@@ -1,4 +1,4 @@
-from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth import logout
 from django.db import transaction
 from django.http import JsonResponse
 from django.middleware.csrf import get_token
@@ -8,8 +8,7 @@ from django.views.decorators.http import require_GET, require_POST
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 
-from .models import StaffCredential, User
-from .observer_sessions import track_session
+from .models import User
 from .permissions import require_role
 
 

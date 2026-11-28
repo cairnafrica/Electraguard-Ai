@@ -1,0 +1,27 @@
+{
+  "p02": {
+    "headingEmphasis": "Kọọ ya.",
+    "how": {
+      "panels": {
+        "1": {
+          "key": "jiri asụsụ ya kọọ ya"
+        },
+        "2": {
+          "key": "ga-eziga onwe ya"
+        },
+        "3": {
+          "key": "koodu nnata"
+        },
+        "4": {
+          "key": "na-ewepụ aha na nọmba ekwentị"
+        },
+        "5": {
+          "key": "Onye nyocha a zụrụ azụ"
+        },
+        "6": {
+          "key": "Ọ bụ naanị ngụkọta enyochara n'otu steeti ka anyị na-ebipụta"
+        }
+      }
+    }
+  }
+}

@@ -38,10 +38,15 @@ function once(el: Element, ratio: number, enter: () => void, cleanups: Array<() 
   cleanups.push(() => observer.disconnect());
 }
 
-/** Types the field's placeholder in, one character at a time. Stops at once, showing it in full, when the field is used. */
-function typePlaceholder(input: HTMLInputElement, cleanups: Array<() => void>) {
-  const full = input.placeholder;
-  if (!full || input.value || document.activeElement === input) return;
+/** Types the field's hint in, one character at a time, on an aria-hidden element or input placeholder. */
+function typePlaceholder(el: HTMLElement, cleanups: Array<() => void>) {
+  const isInput = el instanceof HTMLInputElement;
+  const full = isInput ? el.placeholder : (el.dataset.tmFull || el.textContent || "");
+  if (!full || (isInput && (el.value || document.activeElement === el))) return;
+  const setText = (val: string) => {
+    if (isInput) el.placeholder = val;
+    else el.textContent = val;
+  };
   let frame = 0;
   let started = 0;
   let shown = -1;
@@ -50,9 +55,9 @@ function typePlaceholder(input: HTMLInputElement, cleanups: Array<() => void>) {
     if (done) return;
     done = true;
     if (frame) cancelAnimationFrame(frame);
-    input.placeholder = full;
-    input.removeEventListener("focus", finish);
-    input.removeEventListener("input", finish);
+    setText(full);
+    el.removeEventListener("focus", finish);
+    el.removeEventListener("input", finish);
   };
   // requestAnimationFrame does not run in a hidden tab, so the typing waits there.
   const tick = (now: number) => {
@@ -64,13 +69,13 @@ function typePlaceholder(input: HTMLInputElement, cleanups: Array<() => void>) {
     }
     if (count !== shown) {
       shown = count;
-      input.placeholder = `${full.slice(0, count)}|`;
+      setText(`${full.slice(0, count)}|`);
     }
     frame = requestAnimationFrame(tick);
   };
-  input.placeholder = "|";
-  input.addEventListener("focus", finish);
-  input.addEventListener("input", finish);
+  setText("|");
+  el.addEventListener("focus", finish);
+  el.addEventListener("input", finish);
   frame = requestAnimationFrame(tick);
   cleanups.push(finish);
 }
@@ -140,8 +145,8 @@ export function runTextMotion(root: HTMLElement, level: TextMotionLevel): () => 
       cleanups.push(() => keys.setAttribute("data-tm-keys", ""));
     });
 
-    root.querySelectorAll<HTMLInputElement>("input[data-tm-type]").forEach((input) => {
-      once(input, 0.6, () => typePlaceholder(input, cleanups), cleanups);
+    root.querySelectorAll<HTMLElement>("[data-tm-type]").forEach((el) => {
+      once(el, 0.6, () => typePlaceholder(el, cleanups), cleanups);
     });
   }
 
