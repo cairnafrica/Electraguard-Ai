@@ -20,7 +20,7 @@ from django.utils.crypto import salted_hmac
 
 from .models import AccountSession, StaffCredential, StaffSecurityAlert, User
 from .observer_auth import endpoint, error, field_error, identity, throttle, validation, wat
-from .observer_credentials import DUMMY_HASH, digest, locked_throttle
+from .observer_credentials import DUMMY_HASH, client_address, digest, locked_throttle
 from .observer_sessions import end_sessions
 from .staff_sessions import discard, start
 
@@ -92,10 +92,10 @@ def begin(request, user, credential):
 
 @endpoint("POST", max_body_bytes=4096)
 def sign_in(request, data):
-    limited = throttle(request, "staff-sign-in-ip", 30, 600)
+    email, password = email_address(data.get("email")), data.get("password")
+    limited = throttle(request, "staff-sign-in-ip", 30, 600, subject=email) if email else throttle(request, "staff-sign-in-ip", 120, 600)
     if limited is not None:
         return limited
-    email, password = email_address(data.get("email")), data.get("password")
     fields = {}
     if email is None:
         fields["email"] = field_error(data, "email", "Enter a valid email address.")
@@ -106,15 +106,19 @@ def sign_in(request, data):
 
 @transaction.atomic
 def authenticate_staff(request, email, password):
-    row = locked_throttle("staff-password", email)
+    address = client_address(request)
+    pair_row = locked_throttle("staff-password-ip", f"{email}:{address}")
+    email_row = locked_throttle("staff-password", email)
     now = timezone.now()
     user = User.objects.select_for_update().filter(email=email).first()
     eligible = user and user.role in (*STAFF_ROLES, User.Role.ADMINISTRATOR) and user.is_active and not (user.is_staff or user.is_superuser)
     correct = check_password(password, user.password if eligible and user.has_usable_password() else DUMMY_HASH)
     if user and not eligible:
         return invalid_credentials()
-    if row.locked_until and row.locked_until > now:
-        return account_locked(row.locked_until, now)
+    if pair_row.locked_until and pair_row.locked_until > now:
+        return account_locked(pair_row.locked_until, now)
+    if email_row.locked_until and email_row.locked_until > now:
+        return error(429, "rate_limited", "Too many requests. Try again later.", retry=max(1, ceil((email_row.locked_until - now).total_seconds())))
     if correct and eligible:
         credential = get_credential(user)
         totp_limit = locked_throttle("staff-totp", str(user.pk))
@@ -122,14 +126,28 @@ def authenticate_staff(request, email, password):
             return account_locked(totp_limit.locked_until, now, totp_attempt=True)
         return begin(request, user, credential)
 
-    row.attempts = [attempt for attempt in row.attempts if attempt > (now - PASSWORD_WINDOW).timestamp()]
-    row.attempts.append(now.timestamp())
-    if len(row.attempts) >= 5:
-        row.locked_until = now + PASSWORD_WINDOW
+    pair_row.attempts = [attempt for attempt in pair_row.attempts if attempt > (now - PASSWORD_WINDOW).timestamp()]
+    pair_row.attempts.append(now.timestamp())
+    if len(pair_row.attempts) >= 5:
+        pair_row.locked_until = now + PASSWORD_WINDOW
         if user:
             alert(user, StaffSecurityAlert.Rule.SIGN_IN, failures=5, window_minutes=15)
-    row.save()
-    return account_locked(row.locked_until, now) if len(row.attempts) >= 5 else invalid_credentials()
+    pair_row.save()
+
+    email_row.attempts = [attempt for attempt in email_row.attempts if attempt > (now - timedelta(hours=24)).timestamp()]
+    email_row.attempts.append(now.timestamp())
+    if len(email_row.attempts) >= 20:
+        delay = min(300, 15 * (len(email_row.attempts) - 19))
+        email_row.locked_until = now + timedelta(seconds=delay)
+        if user:
+            alert(user, StaffSecurityAlert.Rule.SIGN_IN, failures=len(email_row.attempts), window_minutes=1440)
+    email_row.save()
+
+    if len(pair_row.attempts) >= 5:
+        return account_locked(pair_row.locked_until, now)
+    if email_row.locked_until and email_row.locked_until > now:
+        return error(429, "rate_limited", "Too many requests. Try again later.", retry=max(1, ceil((email_row.locked_until - now).total_seconds())))
+    return invalid_credentials()
 
 
 def locked_pending(request):

@@ -4,6 +4,7 @@ x-django-environment: &django-environment
   DJANGO_DEBUG: "false"
   DJANGO_ALLOWED_HOSTS: ${ELECTRAGUARD_HOST:?Set ELECTRAGUARD_HOST}
   DJANGO_TRUST_PROXY_HTTPS: "true"
+  DJANGO_AUTH_TRUSTED_PROXY_IPS: ${DJANGO_AUTH_TRUSTED_PROXY_IPS:-172.16.0.0/12,10.0.0.0/8,192.168.0.0/16}
   FRONTEND_ORIGIN: https://${ELECTRAGUARD_HOST:?Set ELECTRAGUARD_HOST}
   OBSERVATION_INTAKE_ENABLED: ${OBSERVATION_INTAKE_ENABLED:-false}
   POSTGRES_DB: electraguard
@@ -111,6 +112,19 @@ services:
       - /bin/sh
       - -ec
       - python manage.py migrate --check && exec python manage.py run_media
+
+  scheduler:
+    <<: *django
+    environment: *django-environment
+    volumes:
+      - private-media:/var/lib/electraguard/media
+    restart: unless-stopped
+    # Schedules: run_review_clocks, send_channel_sms, run_emerging_alerts, detect_observation_clusters,
+    # publish_hourly_snapshots, purge_retention, prune_private_media, close_expired_discussions, write_materials_risk.
+    command:
+      - /bin/sh
+      - -ec
+      - python manage.py migrate --check && exec python manage.py run_scheduler
 
   frontend:
     image: electraguard-frontend:${ELECTRAGUARD_RELEASE:?Set ELECTRAGUARD_RELEASE}

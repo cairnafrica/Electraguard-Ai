@@ -8,7 +8,7 @@ from django.core.management.base import BaseCommand, CommandError
 from django.core.validators import validate_email
 from django.db import IntegrityError, transaction
 
-from accounts.models import User
+from accounts.models import StaffCredential, User
 
 
 class Command(BaseCommand):
@@ -48,7 +48,13 @@ class Command(BaseCommand):
             raise CommandError(" ".join(exc.messages)) from exc
         try:
             with transaction.atomic():
-                User.objects.create_user(email, password=password, role=user.role)
+                created = User.objects.create_user(email, password=password, role=user.role)
+                if created.role != User.Role.OBSERVER:
+                    StaffCredential.objects.create(
+                        user=created,
+                        organisation_id=created.organisation_id,
+                        enforce_totp=True,
+                    )
         except IntegrityError as exc:
             raise CommandError("Account creation conflicted with another write.") from exc
         self.stdout.write(self.style.SUCCESS("Application account created."))

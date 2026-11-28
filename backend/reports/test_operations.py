@@ -41,7 +41,10 @@ class CoordinatorTests(TestCase):
         )
 
     def setUp(self):
+        from staff.test_support import install_verified_staff_login
+
         self.client = Client(enforce_csrf_checks=True)
+        install_verified_staff_login(self.client)
         self.client.force_login(self.coordinator)
 
     def report(self, date="2026-11-23T09:00:00+01:00", **kwargs):

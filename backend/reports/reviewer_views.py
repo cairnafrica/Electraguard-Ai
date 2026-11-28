@@ -14,6 +14,7 @@ from accounts.models import User
 from accounts.observer_auth import endpoint, error, validation, wat
 from accounts.observer_credentials import rate_limit
 from accounts.organisations import org_scope
+from accounts.staff_sessions import staff_required
 from privacy.redactor import safe_text
 from staff.audit import record
 
@@ -46,10 +47,7 @@ def cases(request):
 
 
 def permission(request, *, object_route=False):
-    if not request.user.is_authenticated:
-        return error(401, "not_authenticated", "Sign in to continue.")
-    if not request.user.has_role(User.Role.REVIEWER):
-        return missing() if object_route else error(403, "forbidden", "Your role cannot do this.")
+    return staff_required(request, User.Role.REVIEWER, not_found_on_forbidden=object_route)
 
 
 def channel(report):
