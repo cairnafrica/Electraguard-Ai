@@ -1,7 +1,7 @@
-// Every character in every messages/*.json string must be covered by the unicode-range of the
+// Every character in every messages/*.json and messages-extra/*/*.json string must be covered by the unicode-range of the
 // self-hosted fonts: Noto Sans (ui/tokens.css) and Noto Sans Display (ui/fonts-display.css).
 // Run: node scripts/check-glyphs.ts
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 const root = join(import.meta.dirname, "..");
@@ -50,11 +50,19 @@ function strings(value: unknown, path: string, out: Array<[string, string]> = []
   return out;
 }
 
+const messages = join(root, "messages");
+const extra = join(root, "messages-extra");
+const sets = ["", ...(existsSync(extra) ? readdirSync(extra).filter((name) => statSync(join(extra, name)).isDirectory()).sort().map((name) => join("..", "messages-extra", name)) : [])];
+
 let problems = 0;
 for (const locale of locales) {
-  const data = JSON.parse(readFileSync(join(root, "messages", `${locale}.json`), "utf8"));
+  const all: Array<[string, string]> = [];
+  for (const set of sets) {
+    const file = join(messages, set, `${locale}.json`);
+    if (existsSync(file)) all.push(...strings(JSON.parse(readFileSync(file, "utf8")), set));
+  }
   const found = new Map<string, Set<string>>();
-  for (const [key, text] of strings(data, "")) {
+  for (const [key, text] of all) {
     for (const ch of text) {
       const cp = ch.codePointAt(0)!;
       for (const font of fonts) {

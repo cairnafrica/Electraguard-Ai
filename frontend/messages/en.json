@@ -1531,7 +1531,8 @@
     "lga": {
       "lga": "LGA",
       "reports": "Reports",
-      "urgent": "Urgent"
+      "urgent": "Urgent",
+      "exactNote": "Exact counts for staff. Published totals hide counts under 5."
     },
     "late": {
       "rank": "Rank",
@@ -1549,6 +1550,36 @@
       "checkins": "Check-ins",
       "coverage": "Coverage",
       "late": "Late materials"
+    },
+    "map": {
+      "title": "Reviewed reports by state",
+      "totalUnit": "{count, plural, one {reviewed report} other {reviewed reports}}",
+      "totalHidden": "Fewer than 5 reviewed reports",
+      "label": "Map of reviewed reports by state, {period}.",
+      "most": "Most: {list}.",
+      "hiddenStates": "{count, plural, one {# state has fewer than 5.} other {# states have fewer than 5.}}",
+      "stateLine": "{name}: {count, plural, one {# reviewed report} other {# reviewed reports}}",
+      "stateHidden": "{name}: fewer than 5 reviewed reports",
+      "stateNone": "{name}: no reviewed reports",
+      "hint": "Select a state on the map or in the table to see its number.",
+      "clear": "Clear selection",
+      "legendNone": "None",
+      "legendHidden": "Fewer than 5",
+      "legendRange": "{min}–{max}",
+      "colState": "State",
+      "colReports": "Reviewed reports",
+      "fewerThan": "Fewer than 5",
+      "tableCaption": "Reviewed reports in each state",
+      "empty": "No reviewed reports for this date.",
+      "error": "The map could not load. The table has every number.",
+      "noArea": "{count, plural, one {# reviewed report has} other {# reviewed reports have}} no state recorded.",
+      "noAreaHidden": "Fewer than 5 reviewed reports have no state recorded.",
+      "offMap": "{count, plural, one {# state in the table has} other {# states in the table have}} no outline on the map.",
+      "privacy": "Counts under 5 show as fewer than 5. States only, never a place inside a state.",
+      "attribution": "Boundaries: GRID3 via geoBoundaries (CC BY 4.0)."
+    },
+    "print": {
+      "note": "Printed from the Operations room: only the reviewed reports map is printed. Counts under 5 show as fewer than 5; exact staff counts stay on screen."
     }
   },
   "s06": {
