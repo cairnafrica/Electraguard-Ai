@@ -58,17 +58,8 @@ export function StaffCommandPalette({ items, onNavigate }: StaffCommandPalettePr
 
   useEffect(() => {
     const onGlobalKey = (event: globalThis.KeyboardEvent) => {
-      const target = event.target as HTMLElement | null;
-      const inEditable =
-        !!target &&
-        (target.tagName === "INPUT" ||
-          target.tagName === "TEXTAREA" ||
-          target.tagName === "SELECT" ||
-          target.isContentEditable);
-
       const isModK = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k";
-      const isSlash = !event.ctrlKey && !event.metaKey && !event.altKey && event.key === "/" && !inEditable;
-      if (!isModK && !isSlash) return;
+      if (!isModK) return;
 
       event.preventDefault();
       openerRef.current = document.activeElement as HTMLElement | null;
@@ -134,7 +125,7 @@ export function StaffCommandPalette({ items, onNavigate }: StaffCommandPalettePr
       onKeyDown={handleKeyDown}
       data-testid="staff-command-palette"
     >
-      <h2 id={titleId} className="sr-only">
+      <h2 id={titleId} className={styles.title}>
         {ts("s00.cmd.heading")}
       </h2>
       <div className={styles.head}>

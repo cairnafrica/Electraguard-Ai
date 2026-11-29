@@ -49,7 +49,7 @@ The first run builds the site and can take several minutes. It then serves `http
 
 It runs periodic background jobs (hourly public snapshot releases, overdue-case alerts, and surge detection) so closed reports appear in public totals automatically. Leave it open.
 
-Open `http://localhost:3382`. The home page should show **38 reviewed reports** for Kano.
+Open `http://localhost:3382`. On a fresh database, the home page should show **38 reviewed reports** for Kano. Public totals move in steps of at least 5 reviewed reports at the next hourly release (held until 5 new closed reports are ready so no single report can be picked out).
 
 ## What the seed builds
 

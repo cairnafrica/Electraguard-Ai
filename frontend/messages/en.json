@@ -968,7 +968,7 @@
       "line1": "A reviewer will read your report.",
       "line2": "Check its status with your code on this app, on the website, or by SMS.",
       "line3": "If a reviewer asks a question, you can answer it when you check.",
-      "line4": "Once a reviewer checks it, it joins the public totals at the next hourly release."
+      "line4": "Reviewed reports join public totals at a later hourly release, moving in steps of at least 5 so no single report can be picked out."
     },
     "sms": "By SMS: send STATUS {code} to {shortCode}",
     "checkStatus": "Check status",

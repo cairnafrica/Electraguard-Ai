@@ -14,6 +14,14 @@
   background: rgba(15, 23, 28, 0.45);
 }
 
+.title {
+  margin: 0;
+  padding: 12px 14px 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+
 .head {
   display: flex;
   align-items: center;

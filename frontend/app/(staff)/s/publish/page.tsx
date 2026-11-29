@@ -4,12 +4,14 @@ import { useCallback, useEffect, useState } from "react";
 import { api } from "../../../../lib/api/client";
 import type { ApiErrorBody, SnapshotRecord } from "../../../../lib/api/types";
 import { useT } from "../../../../lib/i18n/client";
+import { useStaffT } from "../_lib/staffText";
 import { PublishView, type PublishNotice, type PublishResult } from "../_views/PublishView";
 
 type Failure = { status: number; error: ApiErrorBody["error"] | { code: string; message: string } };
 
 export default function PublishPage() {
   const t = useT();
+  const ts = useStaffT();
 
   const [snapshots, setSnapshots] = useState<SnapshotRecord[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
@@ -30,12 +32,13 @@ export default function PublishPage() {
       if (res.status === 403) return t("staff.forbidden");
       if (res.status === 404 && kind === "list") return t("staff.endpointNotReady");
       if (error.code === "stale_version") return kind === "schedule" ? t("s07.schedule.stale") : t("s07.errors.stale");
+      if (error.code === "too_few_new_reports") return ts("s07.errors.tooFewNewReports");
       if (error.code === "invalid_transition") return t("s07.errors.transition");
       if (error.fields?.cutoff?.code === "too_recent") return t("s07.errors.tooRecent");
       if (error.code === "validation_failed") return t("s07.errors.invalid");
       return t("staff.networkError");
     },
-    [t],
+    [t, ts],
   );
 
   useEffect(() => {

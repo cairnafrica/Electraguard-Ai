@@ -5,7 +5,8 @@
       "empty": "No screen match.",
       "heading": "Staff navigation",
       "goToCase": "Open case {ref}",
-      "shortcutHint": "Ctrl+K"
+      "shortcutHint": "Ctrl+K",
+      "helpShortcut": "Open navigation palette"
     }
   },
   "s05": {
@@ -49,6 +50,9 @@
   "s07": {
     "exclusions": {
       "simulated": "{count, plural, one {# practice or simulator report no enter} other {# practice or simulator reports no enter}}"
+    },
+    "errors": {
+      "tooFewNewReports": "At least 5 more reviewed reports dey needed before we publish so nobody fit pick one report."
     }
   }
 }

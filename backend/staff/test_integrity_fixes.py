@@ -1,6 +1,9 @@
 from datetime import timedelta
 from uuid import uuid4
 
+from unittest.mock import patch
+
+from django.core.management import call_command
 from django.test import Client, TestCase
 from django.utils import timezone
 
@@ -10,12 +13,12 @@ from accounts.staff_sessions import VERIFIED
 from phone_channels.handlers import status_text
 from phone_channels.models import decrypt_destination
 from publicdata.aggregate import build
-from publicdata.models import Snapshot
+from publicdata.models import Schedule, Snapshot
 from reports.models import Report, ReviewEvent
 from rumours.matching import match_candidates
 from rumours.models import Claim
 from staff.audit import record as audit_record
-from staff.management.commands.run_scheduler import _should_run
+from staff.management.commands.run_scheduler import _is_due, _should_run, run_due_jobs
 from staff.test_support import bind_staff_session
 
 
@@ -229,3 +232,117 @@ class IntegrityRegressionTests(TestCase):
         self.assertTrue(_should_run("purge_retention", 86400, now_ts))
         self.assertFalse(_should_run("purge_retention", 86400, now_ts + 60))
         self.assertTrue(_should_run("purge_retention", 86400, now_ts + 86401))
+
+    def test_scheduler_retries_failed_job_after_five_minutes(self):
+        now_ts = timezone.now().timestamp()
+
+        def fake_call(cmd, *args, **kwargs):
+            if cmd == "purge_retention":
+                raise RuntimeError("boom")
+
+        with patch("staff.management.commands.run_scheduler.call_command", side_effect=fake_call):
+            run_due_jobs(now_ts=now_ts)
+
+        self.assertFalse(_is_due("purge_retention", 86400, now_ts + 60))
+        self.assertTrue(_is_due("purge_retention", 86400, now_ts + 301))
+
+    def _add_closed_reports(self, count, prefix, category="late_materials", state_code="SYN-KN", state_name="Kano", hours_ago=3):
+        past = timezone.now() - timedelta(hours=hours_ago)
+        for i in range(count):
+            r = Report.objects.create(
+                organisation=self.org,
+                observer=self.observer,
+                kind="incident",
+                status=Report.Status.CLOSED,
+                receipt_code=f"EG-{prefix}-{i:04d}",
+                submission_key=uuid4(),
+                occurred_at=past,
+                description=f"Closed {prefix} {i}",
+                incident_details={"category_observer": category, "area": {"state_code": state_code, "state_name": state_name}},
+            )
+            ReviewEvent.objects.create(
+                organisation=self.org,
+                report=r,
+                actor=self.coord1,
+                action=ReviewEvent.Action.CLOSE,
+                version=1,
+                change={"outcome": "corroborated"},
+            )
+
+    def test_held_small_change_release_keeps_40_and_publishes_45(self):
+        self._add_closed_reports(40, "HLD1")
+        Schedule.objects.update_or_create(organisation=self.org, defaults={"hourly": True, "approver": self.coord1})
+        call_command("publish_hourly_snapshots")
+        pub = self.client1.get("/api/v1/public/results").json()
+        self.assertEqual(pub["snapshots"][0]["total"]["count"], 40)
+
+        # 40 -> 41: hourly job skips & records attempt; manual approve returns 409 too_few_new_reports
+        self._add_closed_reports(1, "HLD2")
+        Schedule.objects.filter(organisation=self.org).update(last_attempt_at=None)
+        call_command("publish_hourly_snapshots")
+        sched = Schedule.objects.get(organisation=self.org)
+        self.assertIsNotNone(sched.last_attempt_at)
+        pub_after_one = self.client1.get("/api/v1/public/results").json()
+        self.assertEqual(pub_after_one["snapshots"][0]["total"]["count"], 40)
+
+        draft = self.client1.post(
+            "/api/v1/publish/snapshots",
+            {},
+            content_type="application/json",
+            HTTP_IDEMPOTENCY_KEY=str(uuid4()),
+        ).json()
+        res = self.client1.post(
+            f"/api/v1/publish/snapshots/{draft['id']}/approve",
+            {"version": draft["version"]},
+            content_type="application/json",
+            HTTP_IDEMPOTENCY_KEY=str(uuid4()),
+        )
+        self.assertEqual(res.status_code, 409)
+        self.assertEqual(res.json()["error"]["code"], "too_few_new_reports")
+
+        # 40 -> 45: hourly job publishes 45
+        self._add_closed_reports(4, "HLD3")
+        Schedule.objects.filter(organisation=self.org).update(last_attempt_at=None)
+        call_command("publish_hourly_snapshots")
+        pub_after_five = self.client1.get("/api/v1/public/results").json()
+        self.assertEqual(pub_after_five["snapshots"][0]["total"]["count"], 45)
+
+    def test_row_sum_complementary_delta_prevents_deduction(self):
+        # Release 1: Kano has 10 late_materials + 10 intimidation (state=20); Lagos has 10 late_materials (state=10); total=30
+        self._add_closed_reports(10, "R2A", category="late_materials", state_code="SYN-KN", state_name="Kano")
+        self._add_closed_reports(10, "R2B", category="voter_intimidation", state_code="SYN-KN", state_name="Kano")
+        self._add_closed_reports(10, "R2C", category="late_materials", state_code="SYN-LA", state_name="Lagos")
+        s1 = Snapshot(organisation=self.org, cutoff=timezone.now() - timedelta(hours=1), status=Snapshot.Status.PUBLISHED, published_at=timezone.now() - timedelta(minutes=30), created_by=self.coord1)
+        build(s1)
+        s1.save()
+
+        # Release 2: Kano late_materials +6, Kano voter_intimidation +1 -> Kano total +7, national total +7
+        self._add_closed_reports(6, "R2D", category="late_materials", state_code="SYN-KN", state_name="Kano")
+        self._add_closed_reports(1, "R2E", category="voter_intimidation", state_code="SYN-KN", state_name="Kano")
+        s2 = Snapshot(organisation=self.org, cutoff=timezone.now() - timedelta(hours=1))
+        build(s2)
+
+        # Brute-force check: for every row with a visible total change where all visible cells were visible in s1,
+        # the hidden change sum (row_delta - shown_delta) must be 0 or >= 5 (never 1..4).
+        p1, p2 = s1.preview, s2.preview
+        s1_states = {s["state_code"]: s for s in p1["by_state"]}
+        for st2 in p2["by_state"]:
+            st1 = s1_states.get(st2["state_code"])
+            if not st1 or st1["total"]["suppressed"] or st2["total"]["suppressed"]:
+                continue
+            row_delta = st2["total"]["count"] - st1["total"]["count"]
+            cats1 = st1["by_category"]
+            cats2 = st2["by_category"]
+            shown_deltas = [
+                cats2[c]["count"] - cats1[c]["count"]
+                for c in cats2
+                if not cats2[c]["suppressed"] and c in cats1 and not cats1[c]["suppressed"]
+            ]
+            all_shown_known = all(
+                (not cats2[c]["suppressed"]) and (c in cats1 and not cats1[c]["suppressed"])
+                or cats2[c]["suppressed"]
+                for c in cats2
+            )
+            if all_shown_known:
+                rem = abs(row_delta - sum(shown_deltas))
+                self.assertTrue(rem == 0 or rem >= 5, f"State {st2['state_code']} leaked hidden delta {rem}")

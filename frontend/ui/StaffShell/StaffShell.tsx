@@ -56,6 +56,8 @@ export type StaffShellProps = {
   onSearch?: (query: string) => void;
   /** Controls at the end of the header, before the help button. */
   headerEnd?: ReactNode;
+  /** Additional keyboard shortcuts to list in the help sheet. */
+  extraShortcuts?: Array<[string, string]>;
   /** Single-pane content. */
   children?: ReactNode;
   /** Two-pane layout: list on the left, detail on the right from 900 px. */
@@ -278,6 +280,7 @@ export function StaffShell({
   onSignOut,
   onSearch,
   headerEnd,
+  extraShortcuts = [],
   children,
   list,
   detail,
@@ -380,6 +383,7 @@ export function StaffShell({
 
   const shortcuts: Array<[string, string]> = [
     ["/", t("staff.shell.keys.search")],
+    ...extraShortcuts,
     ["?", t("staff.shell.keys.help")],
     ["J", t("staff.shell.keys.next")],
     ["K", t("staff.shell.keys.previous")],
