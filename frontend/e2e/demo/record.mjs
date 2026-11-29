@@ -3,7 +3,7 @@
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import { BASE, PYTHON, signins, staffSignIn } from "./common.mjs";
-import { beat, clip, stateFor, tap, typeSlowly } from "./recorder.mjs";
+import { beat, clip, mark, stateFor, tap, typeSlowly } from "./recorder.mjs";
 
 const REPO = join(import.meta.dirname, "../../..");
 const query = (code) => execFileSync(PYTHON, ["manage.py", "shell", "-c", code], { cwd: join(REPO, "backend"), encoding: "utf8" }).trim().split("\n").pop();
@@ -72,6 +72,7 @@ const choosePlaceOnPage = (page, wardIndex) => choosePlace(page, wardIndex);
 const clips = {
   async "01a-citizen-phone"() {
     await clip("01a-citizen-phone", { phone: true }, async (page) => {
+      mark("home");
       await page.goto(BASE);
       await beat(page, 3000);
       // Header language control: Hausa, then back to English so the rest is readable.
@@ -80,17 +81,35 @@ const clips = {
       await tap(page, page.locator('text="Hausa" >> visible=true').first(), { after: 3000 });
       await tap(page, page.locator('text="English" >> visible=true').first(), { after: 1500 });
       await tap(page, page.getByRole("button", { name: /close menu/i }), { after: 800 });
+      mark("lang_end");
       await tap(page, page.getByRole("link", { name: /report what you saw/i }).first());
       await page.waitForURL(/\/o\/new/);
+      mark("report_start");
       await reportSteps(page, { path: "/o/new/what?as=citizen", category: "late_materials", description: "Ballot papers had not reached the unit by nine. About sixty people are waiting in the line.", wardIndex: 1 });
+      mark("report_send");
       await tap(page, page.getByTestId("o11-send"), { after: 4000 });
+      mark("receipt");
       const receipt = (await page.locator("body").innerText()).match(/EG-[0-9A-Z]{4}-[0-9A-Z]{4}/)?.[0];
+      await beat(page, 2500);
+      // The receipt also says when the report reaches public totals: in steps of at least 5, at the next hourly release.
+      await page.getByText(/steps of at least 5/i).first().scrollIntoViewIfNeeded().catch(() => {});
       await beat(page, 3000);
+      mark("status_start");
       await page.goto(BASE + "/status");
       await beat(page, 1500);
       await typeSlowly(page, page.locator('[data-testid="p01-code"] input, input[data-testid="p01-code"]').first(), receipt ?? "", 80);
       await page.keyboard.press("Enter");
       await beat(page, 4000);
+      mark("status_end");
+      // The reporter can withdraw (delete) the report from this phone while it has not been picked up.
+      const withdraw = page.getByTestId("p01-withdraw");
+      if (await withdraw.isVisible().catch(() => false)) {
+        await tap(page, withdraw, { after: 2500 });
+        await beat(page, 2500);
+        mark("withdraw_confirm");
+        await tap(page, page.getByTestId("p01-withdraw-confirm"), { after: 3500 });
+      }
+      mark("withdraw_end");
     });
   },
   async "01b-check-rumour"() {
@@ -129,6 +148,7 @@ const clips = {
   },
   async "02-observer-phone"() {
     await clip("02-observer-phone", { phone: true }, async (page, context) => {
+      mark("signin");
       await page.goto(BASE + "/o/start?view=sign-in");
       const [code, info] = Object.entries(signins().observers).find(([, v]) => v.label === "Demo observer 04");
       await beat(page, 1500);
@@ -139,15 +159,20 @@ const clips = {
       await page.reload();
       await page.waitForFunction(() => navigator.serviceWorker?.controller !== null, null, { timeout: 30000 }).catch(() => {});
       await beat(page, 2000);
+      mark("steps_start");
       await reportSteps(page, { category: "queues_crowding", description: "One accreditation table only. The line is about two hundred people and moving slowly.", wardIndex: 0 });
+      mark("steps_end");
       await context.setOffline(true);
       await beat(page, 800);
       await tap(page, page.getByTestId("o11-send"), { after: 3000 });
+      mark("saved");
       await page.waitForURL(/\/o$/, { timeout: 15000 }).catch(() => {});
       await beat(page, 3500);
+      mark("back_online");
       await context.setOffline(false);
       await page.getByTestId("o04-unsent").waitFor({ state: "detached", timeout: 60000 }).catch(() => {});
       await beat(page, 4000);
+      mark("sent");
       await page.goto(BASE + "/o/messages");
       await beat(page, 2500);
       await tap(page, page.getByTestId("report-row").first(), { after: 2500 });
@@ -164,12 +189,17 @@ const clips = {
     query("from reports.models import Report, ReviewEvent; r = Report.objects.get(description__startswith='Ballot papers had not arrived at the unit by 9:15'); ReviewEvent.objects.filter(report=r, action__in=['accept_suggestion', 'correct_suggestion', 'request_clarification', 'respond', 'message']).delete(); r.review_suggestions = {}; r.status = 'in_review'; r.version = max(ReviewEvent.objects.filter(report=r).values_list('version', flat=True)); r.save(); print('reset')");
     const state = await stateFor("amina", (p) => staffSignIn(p, "reviewer.amina"));
     await clip("03-reviewer", { storageState: state }, async (page) => {
+      mark("queue");
       await page.goto(BASE + "/s/queue");
-      await beat(page, 4000);
+      await page.getByText(/EG-[A-Z0-9]{4}-/).first().waitFor({ timeout: 30000 });
+      await beat(page, 3500);
+      mark("case");
       await page.goto(BASE + `/s/cases/${ref}`);
       await beat(page, 4000);
+      mark("redact");
       await tap(page, page.getByTestId("s03-redact"), { after: 2500 });
       await tap(page, page.getByRole("button", { name: /cancel/i }).first(), { after: 1000 });
+      mark("suggestion");
       const category = page.getByTestId("s03-suggestion-category");
       await category.scrollIntoViewIfNeeded();
       await beat(page, 2500);
@@ -182,11 +212,15 @@ const clips = {
       await page.locator("select").last().selectOption("high");
       await beat(page, 1200);
       await tap(page, page.getByRole("button", { name: /apply correction/i }), { after: 2500 });
-      await page.getByText(/Evidence/i).first().scrollIntoViewIfNeeded();
-      await beat(page, 3500);
-      await page.getByText(/Audit trail/i).first().scrollIntoViewIfNeeded();
+      await page.getByTestId("s03-ask").waitFor({ timeout: 30000 });
       await beat(page, 1500);
-      await tap(page, page.getByRole("button", { name: /record chain/i }), { after: 3500 }).catch(() => {});
+      mark("evidence");
+      await page.getByRole("heading", { name: /evidence/i }).first().scrollIntoViewIfNeeded();
+      await beat(page, 4000);
+      mark("audit");
+      await page.getByRole("heading", { name: /audit trail/i }).first().scrollIntoViewIfNeeded();
+      await beat(page, 3000);
+      mark("question");
       await page.getByText(/Ask formal question/i).first().scrollIntoViewIfNeeded();
       await typeSlowly(page, "#s03-question", "Which polling unit was this at, and what time did the first ballot papers arrive?", 40);
       await tap(page, page.getByTestId("s03-ask"), { after: 4000 });
@@ -195,10 +229,16 @@ const clips = {
   async "04a-coordinator"() {
     const state = await stateFor("ngozi", (p) => staffSignIn(p, "coordinator.ngozi"));
     await clip("04a-coordinator", { storageState: state }, async (page) => {
+      mark("overview");
       await page.goto(BASE + "/s/ops");
       await beat(page, 4500);
+      // The reviewed-reports-by-state map: counts of closed reports only.
+      mark("map");
+      await page.getByTestId("s05-map").scrollIntoViewIfNeeded();
+      await beat(page, 3500);
       await page.getByTestId("s05-lga-table").scrollIntoViewIfNeeded();
       await beat(page, 3000);
+      mark("checkins");
       await tap(page, page.getByTestId("s05-tab-checkins"), { after: 2500 });
       await tap(page, page.getByTestId("ci-scope-kind").getByRole("tab", { name: "LGA", exact: true }), { after: 800 });
       const place = page.getByTestId("ci-scope-code");
@@ -208,26 +248,62 @@ const clips = {
       await tap(page, page.getByTestId("ci-mode").getByRole("tab", { name: /write/i }), { after: 800 });
       await typeSlowly(page, page.getByTestId("ci-text"), "Keep calm and stay at your unit. Report any crowd near the gate to your coordinator.", 40);
       await beat(page, 1500);
+      mark("written");
       await tap(page, page.getByTestId("ci-send"), { after: 4000 });
+      mark("pending");
     });
   },
   async "04b-second-coordinator"() {
     const state = await stateFor("ibrahim", (p) => staffSignIn(p, "coordinator.ibrahim"));
     await clip("04b-second-coordinator", { storageState: state }, async (page) => {
+      mark("start");
       await page.goto(BASE + "/s/ops?tab=checkins");
       await beat(page, 3500);
       await page.getByTestId("ci-approval").scrollIntoViewIfNeeded();
       await beat(page, 3000);
+      mark("approve");
       await tap(page, page.locator('[data-testid="ci-approve"]:not([disabled])').first(), { after: 4000 });
+      mark("approved");
+      // Staff Ctrl+K navigation to the rumour desk, then the asks that came from the public.
+      await page.keyboard.press("Control+k");
+      await beat(page, 1200);
+      await typeSlowly(page, page.getByTestId("staff-command-input"), "rumour", 120);
+      await beat(page, 900);
+      mark("palette");
+      await page.keyboard.press("Enter");
+      await page.waitForURL(/\/s\/rumours/, { timeout: 30000 });
+      await beat(page, 2500);
+      await tap(page, page.getByTestId("s06-source").getByText("From the public"), { after: 3500 }).catch(() => {});
+      mark("rumours");
+    });
+  },
+  async "04c-verify-chain"() {
+    const state = await stateFor("ngozi3", (p) => staffSignIn(p, "coordinator.ngozi"));
+    await clip("04c-verify-chain", { storageState: state }, async (page) => {
+      await page.goto(BASE + "/s/ops");
+      await beat(page, 1500);
+      await page.keyboard.press("Control+k");
+      await beat(page, 1000);
+      await typeSlowly(page, page.getByTestId("staff-command-input"), "security", 110);
+      await beat(page, 800);
+      await page.keyboard.press("Enter");
+      await page.waitForURL(/\/s\/security/, { timeout: 30000 });
+      await beat(page, 2000);
+      mark("verify");
+      await tap(page, page.getByTestId("s12-verify-run"), { after: 3500 });
+      mark("verified");
+      await beat(page, 2500);
     });
   },
   async "05a-result-sheet-phone"() {
     await clip("05a-result-sheet-phone", { phone: true }, async (page) => {
+      mark("signin");
       await observerSignInSlow(page, 1);
       await page.goto(BASE + "/o/checklist/arrival");
       await beat(page, 2000);
       await choosePlaceOnPage(page, 0);
       await tap(page, page.getByTestId("o15-send"), { after: 3500 });
+      mark("sheet");
       await page.goto(BASE + "/o/checklist/results/sheet");
       await beat(page, 2500);
       await tap(page, page.getByTestId("o16-skip"), { after: 1500 });
@@ -239,7 +315,9 @@ const clips = {
       await beat(page, 1500);
       const confirm = page.getByTestId("o16-confirm");
       if (await confirm.count()) await tap(page, confirm, { after: 1500 });
+      mark("sheet_filled");
       await tap(page, page.getByTestId("o16-send"), { after: 4500 });
+      mark("sheet_sent");
     });
   },
   async "05b-result-sheet-reviewer"() {
@@ -255,6 +333,7 @@ const clips = {
   async "05c-publish-and-results"() {
     const state = await stateFor("ngozi2", (p) => staffSignIn(p, "coordinator.ngozi"));
     await clip("05c-publish-and-results", { storageState: state }, async (page) => {
+      mark("publish");
       await page.goto(BASE + "/s/publish");
       await beat(page, 3500);
       await tap(page, page.getByTestId("s07-generate"), { after: 3500 });
@@ -262,6 +341,7 @@ const clips = {
       await beat(page, 3000);
       await tap(page, page.getByTestId("s07-approve"), { after: 2000 });
       await tap(page, page.getByTestId("s07-publish-confirm"), { after: 3500 });
+      mark("results");
       await page.goto(BASE + "/results");
       await beat(page, 3500);
       await page.mouse.wheel(0, 700); await beat(page, 3000);
@@ -271,6 +351,7 @@ const clips = {
   },
   async "06-privacy-languages"() {
     await clip("06-privacy-languages", { phone: true }, async (page) => {
+      mark("languages");
       await page.goto(BASE);
       await beat(page, 2500);
       for (const name of ["Naijá", "Hausa", "Yorùbá", "Igbo", "English"]) {
@@ -278,6 +359,7 @@ const clips = {
         await tap(page, page.locator(`text="${name}" >> visible=true`).first(), { after: 900 });
         await page.mouse.click(362, 26); await beat(page, 1800);
       }
+      mark("privacy");
       await page.goto(BASE + "/privacy");
       await beat(page, 3000);
       await page.mouse.wheel(0, 700); await beat(page, 3000);

@@ -1,5 +1,5 @@
 // Recording helpers: slow, deliberate pacing, a visible tap marker, one video file per clip.
-import { mkdirSync, readdirSync, renameSync, rmSync } from "node:fs";
+import { mkdirSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { BASE, knownPhone, launch } from "./common.mjs";
 
@@ -8,6 +8,11 @@ export const CLIPS = join(OUT, "clips");
 export const STATE = join(OUT, "state");
 mkdirSync(CLIPS, { recursive: true });
 mkdirSync(STATE, { recursive: true });
+
+// Time marks (seconds from the start of the current clip) so the joiner can cut named stretches of a clip.
+let marks = {};
+let clipStart = 0;
+export const mark = (label) => { marks[label] = Number(((Date.now() - clipStart) / 1000).toFixed(2)); };
 
 export const DESKTOP = { width: 1280, height: 720 }; // upscaled to 1920x1080 when the clips are joined
 export const PHONE = { width: 390, height: 844 };
@@ -38,6 +43,8 @@ export async function clip(name, { phone = false, storageState } = {}, scene) {
   await context.addInitScript(marker);
   const page = await context.newPage();
   const started = Date.now();
+  marks = {};
+  clipStart = started;
   try {
     await scene(page, context);
     await page.waitForTimeout(1200);
@@ -45,13 +52,15 @@ export async function clip(name, { phone = false, storageState } = {}, scene) {
     await context.close();
     await browser.close();
   }
+  writeFileSync(join(CLIPS, `${name}.marks.json`), JSON.stringify(marks, null, 1));
   const file = readdirSync(tmp).find((f) => f.endsWith(".webm"));
   renameSync(join(tmp, file), join(CLIPS, `${name}.webm`));
   rmSync(tmp, { recursive: true, force: true });
   console.log(`clip ${name}: ${((Date.now() - started) / 1000).toFixed(1)}s`);
 }
 
-export const beat = (page, ms = 1400) => page.waitForTimeout(ms);
+const PACE = Number(process.env.EG_PACE ?? 0.75); // below 1 shortens every pause so the take fits the 3-minute cut
+export const beat = (page, ms = 1400) => page.waitForTimeout(Math.round(ms * PACE));
 
 /** Move the pointer to an element, rest on it, then click. */
 export async function tap(page, target, { rest = 500, after = 900 } = {}) {
