@@ -56,6 +56,8 @@ export type StaffShellProps = {
   onSearch?: (query: string) => void;
   /** Controls at the end of the header, before the help button. */
   headerEnd?: ReactNode;
+  /** Additional keyboard shortcuts to list in the help sheet. */
+  extraShortcuts?: Array<[string, string]>;
   /** Single-pane content. */
   children?: ReactNode;
   /** Two-pane layout: list on the left, detail on the right from 900 px. */
@@ -142,10 +144,12 @@ function Rail({ variant, nav, organisation, intake, user, onSignOut, onShortcuts
     <div className={styles.rail} data-variant={variant}>
       <div className={styles.railTop}>
         <div className={styles.brandRow}>
-          <span className={styles.brandMark}>
-            <BrandMark variant="symbol" size="bar" />
-          </span>
-          <span className={styles.brandName}>{t("ui.productName")}</span>
+          <Link href="/" className={styles.brandLink} title={t("pub.homeLink")} data-testid="staff-brand-home">
+            <span className={styles.brandMark}>
+              <BrandMark variant="symbol" size="bar" />
+            </span>
+            <span className={styles.brandName}>{t("ui.productName")}</span>
+          </Link>
           {onClose ? (
             <button type="button" className={styles.iconButton} onClick={onClose} aria-label={t("staff.shell.closeMenu")}>
               <CloseIcon size={20} />
@@ -276,6 +280,7 @@ export function StaffShell({
   onSignOut,
   onSearch,
   headerEnd,
+  extraShortcuts = [],
   children,
   list,
   detail,
@@ -378,6 +383,7 @@ export function StaffShell({
 
   const shortcuts: Array<[string, string]> = [
     ["/", t("staff.shell.keys.search")],
+    ...extraShortcuts,
     ["?", t("staff.shell.keys.help")],
     ["J", t("staff.shell.keys.next")],
     ["K", t("staff.shell.keys.previous")],

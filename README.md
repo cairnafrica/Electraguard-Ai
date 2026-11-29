@@ -188,7 +188,7 @@ Each point below links to the code or a measured result in this repository. Numb
 - **Run the demonstration yourself:** [`docs/demo/RUN-THE-DEMO.md`](docs/demo/RUN-THE-DEMO.md) starts the backend, the website and a seeded synthetic polling day in Kano (about 69 reports, 8 rumour claims, 4 check-ins, a published snapshot) with four scripts in [`scripts/demo/`](scripts/demo/). Staff sign-in codes come from `manage.py demo_totp`, which works only with `DJANGO_DEBUG=true`. Sign-ins are written to a private file outside the project folder, never into the repository.
 - **Demo video (2:07):** [`docs/media/electraguard-demo.mp4`](docs/media/electraguard-demo.mp4?raw=true), recorded from the finished code with voiceover and captions.
 - **Video script:** [`docs/submission/VIDEO_SCRIPT.md`](docs/submission/VIDEO_SCRIPT.md). It notes where the demo stack differs from the product (for example, on a Windows demo laptop without Tesseract the result-sheet numbers are typed; the server image includes Tesseract, so deployed photo reading works).
-- **Tests:** 348 backend tests and 32 real-server browser tests (see "Tests and checks" below).
+- **Tests:** 348 backend tests and 35 real-server browser tests (see "Tests and checks" below).
 - **Guides with screenshots of the current interface:** [`docs/guides/`](docs/guides/).
 - **Documentation index:** [`docs/README.md`](docs/README.md).
 
@@ -220,7 +220,7 @@ Electraguard-Ai/
 │   ├── app/(citizen)/        # Receipt status page
 │   ├── app/(public)/         # Home, results, ask, check, guides, phone simulator, privacy
 │   ├── app/(staff)/s/        # Staff console
-│   ├── e2e/                  # observer-real (32 browser tests, real servers), demo (screen check, recorder), observer (older state scripts)
+│   ├── e2e/                  # observer-real (35 browser tests, real servers), demo (screen check, recorder), observer (older state scripts)
 │   ├── lib/                  # API client, offline outbox, drafts, i18n
 │   ├── messages/             # en, pcm, ha, yo, ig
 │   └── ui/                   # Components and design tokens
@@ -245,7 +245,7 @@ pip install -r backend/requirements.txt
 # The backend reads POSTGRES_* and the other settings from .env in the repository root
 python backend/manage.py migrate
 python backend/manage.py load_reference_areas
-python backend/manage.py provision_account --email you@example.org --role coordinator
+python backend/manage.py provision_account --email you@example.org --role coordinator   # TOTP enforced on sign-in; invite more staff from /s/admin (ADM-03)
 python backend/manage.py issue_observer_codes --count 10 --label "Local test"
 python backend/manage.py runserver 127.0.0.1:8000
 ```
@@ -268,7 +268,7 @@ cd frontend && npm run lint && npm run typecheck && npm run build
 
 **Frontend checks.** `npm run lint`, `npm run typecheck`, `npm run build`, and `npm run check` (contrast, message keys, glyphs, privacy). There are no component unit tests.
 
-**Real-server browser tests: 32 tests in 15 files** in `frontend/e2e/observer-real/`, run against Django, PostgreSQL and Next with no mocks (the tests only cut the network the way a phone would). Run them with `npx playwright test -c e2e/observer-real` (set `EG_BASE`; see the header of its `playwright.config.ts`).
+**Real-server browser tests: 35 tests in 16 files** in `frontend/e2e/observer-real/`, run against Django, PostgreSQL and Next with no mocks (the tests only cut the network the way a phone would). Run them with `npx playwright test -c e2e/observer-real` (set `EG_BASE`; see the header of its `playwright.config.ts`).
 
 | Files | Tests | What they cover |
 |---|---|---|
@@ -282,6 +282,7 @@ cd frontend && npm run lint && npm run typecheck && npm run build
 | 13 | 2 | Publishing a snapshot with small-number suppression, history, and the public results page; observer code batches, revoking a code, pausing intake |
 | 14 | 2 | The on-screen phone (SMS report, status, USSD menu) and the public rumour check with the ask count |
 | 15 | 2 | Guide pages and Ask quotes show lists and inline code from the approved text without changing its wording; a list stays with the sentence that introduces it |
+| 16 | 3 | The observer app leads back to the website; the website follows a language chosen in the app, even on a page the browser kept; a language chosen on the website skips the app's language screen; a citizen sees one short intro before the first report, once |
 
 Counts per file come from the `test(` calls in each spec. **Demonstration screen check:** `node e2e/demo/verify.mjs` (from `frontend/`, with the demonstration stack running) opens each demo screen and prints PASS or FAIL; it is a smoke check, not part of CI. CI runs the backend tests, lint, typecheck and build; it does not run the browser tests.
 

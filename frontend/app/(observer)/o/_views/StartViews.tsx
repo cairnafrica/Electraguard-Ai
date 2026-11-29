@@ -52,7 +52,7 @@ export function LanguageView({ selected, onChoose, offline, banner }: LanguageVi
   }
 
   return (
-    <AppShell title={t("ui.language.label")} hideBack offline={offline} banner={banner} data-testid="o01">
+    <AppShell title={t("ui.language.label")} backHref="/" offline={offline} banner={banner} data-testid="o01">
       <BackgroundArt variant="hero" />
       <div className={styles.screen}>
         <h1 className={styles.title} id="o01-title" lang="en">
@@ -171,6 +171,36 @@ export function OfflineWelcomeView({ onBack, onContinue, offline, banner }: Shel
         <OfflineArt />
         <h1 className={styles.welcomeTitle}>{t("ob.title3")}</h1>
         <p className={styles.lead}>{t("ob.body3")}</p>
+      </div>
+    </AppShell>
+  );
+}
+
+/* ---------- C-00: one short intro before a citizen's first report ---------- */
+
+/** Citizens arrive from the website straight into the report, so they never see the observer welcome. */
+export function CitizenIntroView({ onStart, onBack, offline }: { onStart: () => void; onBack: () => void; offline?: boolean }) {
+  const t = useT();
+  return (
+    <AppShell
+      title={t("ui.productName")}
+      onBack={onBack}
+      offline={offline}
+      actions={
+        <Button block onClick={onStart} data-testid="c00-start">
+          {t("c00.start")}
+        </Button>
+      }
+      data-testid="c00"
+    >
+      <div className={`${styles.screen} ${styles.centredPage}`}>
+        <OfflineArt />
+        <h1 className={styles.welcomeTitle}>{t("c00.title")}</h1>
+        <ul className={styles.introPoints}>
+          <li>{t("p02.reportHint")}</li>
+          <li>{t("ob.body3")}</li>
+          <li>{t("pub.footer.emergency")}</li>
+        </ul>
       </div>
     </AppShell>
   );

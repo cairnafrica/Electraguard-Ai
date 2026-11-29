@@ -1,0 +1,66 @@
+{
+  "s00": {
+    "cmd": {
+      "placeholder": "Lọ si oju-iwe oṣiṣẹ tabi nọmba ọran…",
+      "empty": "Ko si oju-iwe to baamu.",
+      "heading": "Lilọ kiri oṣiṣẹ",
+      "goToCase": "Ṣii ọran {ref}",
+      "shortcutHint": "Ctrl+K",
+      "helpShortcut": "Ṣii akojọ lilọ kiri"
+    }
+  },
+  "s05": {
+    "cards": {
+      "exactNote": ""
+    },
+    "map": {
+      "title": "Ìròyìn tí a ti yẹ̀wò ní ìpínlẹ̀ kọ̀ọ̀kan",
+      "totalUnit": "{count, plural, one {ìròyìn tí a ti yẹ̀wò} other {ìròyìn tí a ti yẹ̀wò}}",
+      "totalHidden": "Ìròyìn tí a ti yẹ̀wò kò tó 5",
+      "label": "Àwòrán ilẹ̀ ìròyìn tí a ti yẹ̀wò ní ìpínlẹ̀ kọ̀ọ̀kan, {period}.",
+      "most": "Èyí tó pọ̀ jù: {list}.",
+      "hiddenStates": "{count, plural, one {Ìpínlẹ̀ # kò tó 5.} other {Ìpínlẹ̀ # kò tó 5.}}",
+      "stateLine": "{name}: {count, plural, one {ìròyìn # tí a ti yẹ̀wò} other {ìròyìn # tí a ti yẹ̀wò}}",
+      "stateHidden": "{name}: ti fi pamọ fun aṣiri",
+      "stateNone": "{name}: kò sí ìròyìn tí a ti yẹ̀wò",
+      "hint": "Yan ìpínlẹ̀ kan lórí àwòrán ilẹ̀ tàbí nínú tábìlì láti rí nọ́ńbà rẹ̀.",
+      "clear": "Yọ ohun tí o yàn kúrò",
+      "legendNone": "Kò sí",
+      "legendHidden": "Kò tó 5",
+      "legendRange": "{min}–{max}",
+      "colState": "Ìpínlẹ̀",
+      "colReports": "Ìròyìn tí a ti yẹ̀wò",
+      "fewerThan": "Kò tó 5",
+      "tableCaption": "Ìròyìn tí a ti yẹ̀wò ní ìpínlẹ̀ kọ̀ọ̀kan",
+      "empty": "Kò sí ìròyìn tí a ti yẹ̀wò fún ọjọ́ yìí.",
+      "error": "Àwòrán ilẹ̀ náà kò ṣí. Tábìlì náà ní gbogbo nọ́ńbà.",
+      "noArea": "{count, plural, one {Ìròyìn # tí a ti yẹ̀wò kò ní} other {Ìròyìn # tí a ti yẹ̀wò kò ní}} ìpínlẹ̀ tí a kọ sílẹ̀.",
+      "noAreaHidden": "Ìròyìn tí a ti yẹ̀wò tí kò ní ìpínlẹ̀ kò tó 5.",
+      "offMap": "{count, plural, one {Ìpínlẹ̀ # nínú tábìlì kò ní} other {Ìpínlẹ̀ # nínú tábìlì kò ní}} ààlà lórí àwòrán ilẹ̀.",
+      "privacy": "Nọ́ńbà tí kò tó 5 ń hàn gẹ́gẹ́ bí \"kò tó 5\". Ìpínlẹ̀ nìkan, kì í ṣe ibì kan nínú ìpínlẹ̀.",
+      "attribution": "Ààlà: GRID3 nípasẹ̀ geoBoundaries (CC BY 4.0).",
+      "hiddenLabel": "Ti fi pamọ fun aṣiri",
+      "keyboardHint": "Imọran: tẹ Tab lati lọ si tabili, tabi yan ipinlẹ ni isalẹ.",
+      "countsNote": "Awọn ijabọ ti a ti pa ti o ni ipinlẹ, lati akoko ti a yan."
+    },
+    "print": {
+      "note": "A tẹ̀ ẹ́ jáde láti yàrá iṣẹ́: àwòrán ilẹ̀ ìròyìn tí a ti yẹ̀wò nìkan ni a tẹ̀. Nọ́ńbà tí kò tó 5 ń hàn gẹ́gẹ́ bí \"kò tó 5\"; nọ́ńbà gangan òṣìṣẹ́ wà lórí ìbòjú nìkan."
+    }
+  },
+  "s07": {
+    "exclusions": {
+      "simulated": "{count, plural, one {# ijabọ idanwo ti a yọkuro} other {# awọn ijabọ idanwo ti a yọkuro}}"
+    },
+    "errors": {
+      "tooFewNewReports": "O kere ju awọn ijabọ 5 sii ti a ṣe ayẹwo ni a nilo ki a to ṣe atẹjade ki a ma ba le mu ijabọ kan."
+    }
+  },
+  "s06": {
+    "seenOn": {
+      "public": "Láti ọ̀dọ̀ gbogbo ènìyàn"
+    },
+    "detail": {
+      "askedByPublic": "Gbogbo ènìyàn ló béèrè, {time}"
+    }
+  }
+}

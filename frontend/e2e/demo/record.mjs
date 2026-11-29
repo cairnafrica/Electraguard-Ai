@@ -29,6 +29,12 @@ async function choosePlace(page, wardIndex = 0) {
 /** Seven short steps. Stops on "Check and send". */
 async function reportSteps(page, { path = "/o/new/what", category, description, wardIndex = 0 }) {
   await page.goto(BASE + path);
+  // A citizen's first report opens with the one-screen intro (C-00): show it, then start.
+  const intro = page.getByTestId("c00-start");
+  if (await intro.waitFor({ timeout: 4000 }).then(() => true, () => false)) {
+    await beat(page, 1600);
+    await tap(page, intro);
+  }
   await page.getByTestId("o05").waitFor();
   await beat(page, 1200);
   await tap(page, page.locator(`label:has(input[name="category"][value="${category}"])`));

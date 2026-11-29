@@ -85,7 +85,13 @@ export async function flushNoticeAnswers(owners: string[]) {
       });
       const settle = (state: QueuedAnswerState) => write(read().map((entry) => (entry.key === item.key ? { ...entry, state } : entry)));
       if (result.ok) settle("sent");
-      else if (result.status === 409 || result.status === 404 || result.error.code === "stale_answer") settle("expired");
+      else if (
+        result.status === 409
+        || result.status === 404
+        || result.status === 410
+        || (result.status === 403 && (result.error.code as string) === "out_of_scope")
+        || result.error.code === "stale_answer"
+      ) settle("expired");
       else {
         settle("queued");
         break; // network, session or server trouble: stop and wait for the next trigger

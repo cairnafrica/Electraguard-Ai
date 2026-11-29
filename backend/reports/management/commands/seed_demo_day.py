@@ -728,13 +728,17 @@ class Command(BaseCommand):
 
     def snapshot(self):
         from publicdata.aggregate import latest_cutoff
-        from publicdata.models import Snapshot
+        from publicdata.models import Schedule, Snapshot
         from publicdata.views import create_snapshot, publish
 
+        creator, approver = self.staff["coordinator.ngozi"], self.staff["coordinator.ibrahim"]
+        Schedule.objects.update_or_create(
+            organisation=self.org,
+            defaults={"hourly": True, "approver": approver},
+        )
         if Snapshot.objects.filter(organisation_id=INITIAL_ORGANISATION).exists():
             self.summary["public snapshot"] = "already published"
             return
-        creator, approver = self.staff["coordinator.ngozi"], self.staff["coordinator.ibrahim"]
         with transaction.atomic():
             snapshot = create_snapshot(self.org, creator, latest_cutoff(self.org, timezone.now()))
             publish(snapshot, approver)

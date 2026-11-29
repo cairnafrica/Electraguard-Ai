@@ -13,7 +13,7 @@ from django.utils.crypto import constant_time_compare
 from django.views.decorators.csrf import csrf_exempt
 
 from accounts.observer_auth import endpoint, error, validation, wat
-from accounts.observer_credentials import rate_limit
+from accounts.observer_credentials import client_address, rate_limit
 from reports.idempotency import lock_key, request_digest
 from reports.incident_input import field
 
@@ -135,6 +135,11 @@ def simulator_endpoint(method, *, send=False):
             retry = rate_limit("simulator-request", browser, 60, 600)
             if retry is not None:
                 return limited(retry)
+            if send:
+                # USSD flows take ~5 keypresses per report, so allow 60 sends/hour per client address.
+                addr_retry = rate_limit("simulator-address", client_address(request), 60, 3600)
+                if addr_retry is not None:
+                    return limited(addr_retry)
             try:
                 result = view(request, simulator, data)
             except ChannelLimited as exc:

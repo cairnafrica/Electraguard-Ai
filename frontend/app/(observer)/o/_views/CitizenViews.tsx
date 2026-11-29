@@ -91,6 +91,7 @@ export function CitizenReceiptView(props: CitizenReceiptViewProps) {
             <li>{t("c01.next.line1")}</li>
             <li>{t("c01.next.line2")}</li>
             <li>{t("c01.next.line3")}</li>
+            <li>{t("c01.next.line4")}</li>
           </ol>
         </section>
         <div className={p3.footnote} data-testid="c01-write-down">

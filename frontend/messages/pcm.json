@@ -919,6 +919,7 @@
       "reused": "Choose PIN wey you never use before, and no be the one wey dey your card."
     },
     "privacy": "Privacy notice",
+    "intro": "Look the introduction again",
     "storage": "For this phone: {reports, plural, =0 {no report dey wait} one {# report dey wait} other {# reports dey wait}}, {size} of media",
     "storageTitle": "For this phone",
     "storageLine": "{reports, plural, =0 {no report dey wait} one {# report dey wait} other {# reports dey wait}}, {size} of media",
@@ -948,6 +949,10 @@
     },
     "themeSystem": "Phone"
   },
+  "c00": {
+    "title": "Before you send report",
+    "start": "Start my report"
+  },
   "c01": {
     "title": "Dem don receive your report",
     "codeLabel": "Your receipt code",
@@ -963,7 +968,8 @@
       "title": "Wetin go happen next",
       "line1": "One reviewer go read your report.",
       "line2": "Check how e dey go with your code for this app, for the website, or by SMS.",
-      "line3": "If reviewer ask question, you fit answer am when you check."
+      "line3": "If reviewer ask question, you fit answer am when you check.",
+      "line4": "Reviewed reports go join public totals for later hourly release, and dem dey move 5-5 or more so nobody fit pick one report."
     },
     "sms": "By SMS: send STATUS {code} go {shortCode}",
     "checkStatus": "Check wetin dey happen",
@@ -2331,16 +2337,56 @@
       "open": "See results by state"
     },
     "how": {
+      "1": "You report wetin you see, for your own language. If network no dey, e go still send when network come back.",
+      "2": "You go get receipt code. Keep am to check your report.",
+      "3": "Person wey don train go check every report. AI dey help arrange dem; na person dey decide.",
+      "4": "Reviewed total by state go show here. Never name, wetin you write, or photo.",
       "title": "How report dey waka",
       "art": {
         "outbox": "Outbox",
         "ai": "AI don suggest am",
         "reviewed": "Dem don check am"
       },
-      "1": "You report wetin you see, for your own language. If network no dey, e go still send when network come back.",
-      "2": "You go get receipt code. Keep am to check your report.",
-      "3": "Person wey don train go check every report. AI dey help arrange dem; na person dey decide.",
-      "4": "Reviewed total by state go show here. Never name, wetin you write, or photo."
+      "note": "The people and codes for these pictures no be real.",
+      "panels": {
+        "1": {
+          "title": "For the polling unit",
+          "body": "Amina see long queue, she report am for her own language. E no reach one minute."
+        },
+        "2": {
+          "title": "No network",
+          "body": "The report go wait for her phone, e go send by itself when network come back."
+        },
+        "3": {
+          "title": "Any phone fit work",
+          "body": "You no get smartphone? Dial the USSD code or send SMS. You go still get receipt code."
+        },
+        "4": {
+          "title": "We dey protect your privacy",
+          "body": "We dey comot names and phone numbers before anybody read the report."
+        },
+        "5": {
+          "title": "Na person go decide",
+          "body": "AI go suggest category. Trained reviewer go accept am, correct am or ask the observer."
+        },
+        "6": {
+          "title": "Checked totals for everybody",
+          "body": "Na only checked totals by state we dey publish. Numbers wey small pass 5, we dey hide am."
+        }
+      },
+      "screen": {
+        "unit": "Polling unit {code}",
+        "receipt": "Receipt {code}",
+        "redactLabel": "Wetin the report talk",
+        "redacted": "I see {name} dey give voters money. Call me for {phone}.",
+        "name": "name",
+        "phone": "phone number",
+        "confidence": "Confidence: high",
+        "ask": "Ask the observer",
+        "total": "{count} checked reports for {state}",
+        "status": "{code}: dem don check am",
+        "hidden": "Numbers wey small pass 5, we dey hide am."
+      }
     },
     "ways": {
       "title": "Three way wey you fit take report",
@@ -2497,17 +2543,17 @@
       "p": "ElectraGuard AI na software wey Cairn make. Observation organisations dey use am collect and review reports about election. The organisation wey receive your report na im dey responsible for am. ElectraGuard no dey for any party and e no be INEC."
     },
     "never": {
-      "h": "Wetin we no dey ever collect",
       "1": "Your name. Citizens and observers no dey give name.",
       "2": "Your location from GPS. The app no dey ever read am.",
-      "3": "Your phone number as e be. For SMS and USSD, we dey keep the number only as scattered code, and we go delete the real number once our reply don go."
+      "3": "Your phone number as e be. For SMS and USSD, we dey keep the number only as scattered code, and we go delete the real number once our reply don go.",
+      "h": "Wetin we no dey ever collect"
     },
     "keep": {
-      "h": "Wetin we dey keep",
       "1": "Wetin you report: wetin happen, where (no closer pass the polling unit wey you choose), when, and wetin you write.",
       "2": "Photos, videos and voice notes wey you add. We dey remove location from photos for your phone and again for our server. Faces wey we fit see, we go blur dem.",
       "3": "For observers: the observer code and scattered form of the PIN. Na only the organisation know who get code, and dem dey keep that list outside ElectraGuard.",
-      "4": "Small security records, like sign-in wey fail, without wetin dey inside any report."
+      "4": "Small security records, like sign-in wey fail, without wetin dey inside any report.",
+      "h": "Wetin we dey keep"
     },
     "see": {
       "h": "Who fit see your report",
@@ -2526,11 +2572,11 @@
       "p": "If you use Speak, your phone speech service fit process your voice to turn am to words. You fit use your keyboard voice typing, or type, instead."
     },
     "rights": {
-      "h": "Wetin you fit do",
       "1": "Withdraw (comot) report before review start. We go delete the words and files.",
       "2": "Check your report any time with im receipt code.",
       "3": "Clear phone wey people share: observers fit sign out and remove everything from the phone one time.",
-      "4": "Under the Nigeria Data Protection Act 2023, you fit ask the organisation wey receive your report make dem show, correct or delete information about you."
+      "4": "Under the Nigeria Data Protection Act 2023, you fit ask the organisation wey receive your report make dem show, correct or delete information about you.",
+      "h": "Wetin you fit do"
     },
     "keepFor": {
       "h": "How long we dey keep reports",

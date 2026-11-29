@@ -41,7 +41,15 @@ When it ends it prints a table of sign-ins. It also saves them to `demo-signins.
 
 The first run builds the site and can take several minutes. It then serves `http://localhost:3382`. Always open the demo as **`http://localhost:3382`** (not 127.0.0.1) so the observer app works offline.
 
-Open `http://localhost:3382`. The home page should show **38 reviewed reports** for Kano.
+**Window 4: scheduler.**
+
+```powershell
+.\scripts\demo\start-scheduler.ps1
+```
+
+It runs periodic background jobs (hourly public snapshot releases, overdue-case alerts, and surge detection) so closed reports appear in public totals automatically. Leave it open.
+
+Open `http://localhost:3382`. On a fresh database, the home page should show **38 reviewed reports** for Kano. Public totals move in steps of at least 5 reviewed reports at the next hourly release (held until 5 new closed reports are ready so no single report can be picked out).
 
 ## What the seed builds
 

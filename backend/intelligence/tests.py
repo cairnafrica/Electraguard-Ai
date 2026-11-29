@@ -67,6 +67,9 @@ class IntelligenceTests(TestCase):
         self.assertEqual(evaluate_sheet({"votes_A": None}), {})
 
     def test_risk_endpoint_auth_and_scope(self):
+        from staff.test_support import install_verified_staff_login
+
+        install_verified_staff_login(self.client)
         path = "/api/v1/ops/late-materials-risk"
         self.assertEqual(self.client.get(path).status_code, 401)
         org = Organisation.objects.create(name="Scoped")

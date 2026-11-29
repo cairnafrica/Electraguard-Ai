@@ -1301,10 +1301,20 @@ All OPS contracts: **coordinator** only; aggregates and links, never report text
     "by_category": [ { "category": "intimidation_violence", "count": 31 } ],
     "by_channel": [ { "channel": "app", "count": 170 }, { "channel": "citizen", "count": 30 }, { "channel": "sms", "count": 9 }, { "channel": "ussd", "count": 5 } ],
     "by_lga": [ { "state_code": "KN", "lga_code": "KN-04", "lga_name": "Dala", "count": 22, "urgent": 2 } ],
+    "reviewed_by_state": {
+      "total": { "count": 111, "suppressed": false },
+      "states": [
+        { "state_code": "KN", "state_name": "Kano", "count": 98, "suppressed": false },
+        { "state_code": "LA", "state_name": "Lagos", "count": null, "suppressed": true },
+        { "state_code": "OY", "state_name": "Oyo", "count": null, "suppressed": true }
+      ],
+      "no_area": { "count": 0, "suppressed": false }
+    },
     "generated_at": "2026-12-05T11:00:03+01:00"
   }
   ```
 - Category uses correction, then suggestion, then the observer's choice (existing rule, with the observer's choice added). Withdrawn reports are counted only in `totals.withdrawn`.
+- `reviewed_by_state` (the S-05 reports map) counts closed reports only, in the same organisation, dates and kind, and never simulator reports (`incident_details.simulated`). It uses the public data rule (`publicdata.aggregate`): a count under 5 is sent as `null` with `suppressed: true`, and further cells are hidden until the hidden cells number at least two and sum to 5 or more, so no hidden count can be worked out from `total`. `total` is hidden when it is 1 to 4. `states` lists only states with a reviewed report; `no_area` is the reviewed reports with no state.
 - **Errors:** `422` (`from` after `to`, range over 31 days), common errors.
 
 #### OPS-02 · Cluster warnings (and mark reviewed, thresholds)

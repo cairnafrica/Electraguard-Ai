@@ -1,5 +1,6 @@
 """Multilingual claim matching over coordinator-approved responses (with TF-IDF fallback)."""
 
+import re
 from functools import lru_cache
 
 from django.conf import settings
@@ -49,18 +50,55 @@ def match_threshold() -> float:
     return float(getattr(settings, "COMMUNITY_MATCH_THRESHOLD", 0.35))
 
 
+NEGATIONS = frozenset({"not", "never", "no", "false", "ko", "kò", "ba", "mba", "no_be"})
+
+
+def _has_negation(text: str) -> bool:
+    tokens = set(re.findall(r"[^\W_]+", text.casefold()))
+    return bool(tokens & NEGATIONS)
+
+
+def _candidate_texts(claim: Claim) -> list[str]:
+    texts = []
+    if (claim.text or "").strip():
+        texts.append(claim.text.strip())
+    resp = claim.response or {}
+    answer_by_lang = resp.get("answer_by_lang") or {}
+    if isinstance(answer_by_lang, dict):
+        for val in answer_by_lang.values():
+            if isinstance(val, str) and val.strip():
+                texts.append(val.strip())
+    return texts
+
+
 def match_candidates(query: str, claims: list[Claim], threshold: float | None = None):
     """Return (best_claim, best_score, matched_bool) over the given claims."""
     if threshold is None:
         threshold = match_threshold()
-    candidates = [c for c in claims if (c.text or "").strip()]
+    candidates = [c for c in claims if _candidate_texts(c)]
     if not query or not query.strip() or not candidates:
         return None, 0.0, False
 
-    scores = _score_texts(query, [c.text for c in candidates])
-    best_idx = max(range(len(candidates)), key=lambda i: scores[i])
+    flat_texts = []
+    owner_idx = []
+    for i, c in enumerate(candidates):
+        for txt in _candidate_texts(c):
+            flat_texts.append(txt)
+            owner_idx.append(i)
+
+    raw_scores = _score_texts(query, flat_texts)
+    claim_scores = [0.0] * len(candidates)
+    q_neg = _has_negation(query)
+    for txt, sc, idx in zip(flat_texts, raw_scores, owner_idx):
+        # Penalize polarity mismatch against the matched text itself.
+        if q_neg != _has_negation(txt):
+            sc *= 0.5
+        if sc > claim_scores[idx]:
+            claim_scores[idx] = sc
+
+    best_idx = max(range(len(candidates)), key=lambda i: claim_scores[i])
     best_claim = candidates[best_idx]
-    best_score = round(scores[best_idx], 4)
+    best_score = round(claim_scores[best_idx], 4)
     if best_score < threshold:
         return best_claim, best_score, False
     return best_claim, best_score, True

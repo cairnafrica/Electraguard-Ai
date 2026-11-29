@@ -9,7 +9,7 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
 
-from phone_channels.models import Callback, OutboundSMS, PhoneLanguage, SimulatorSend
+from phone_channels.models import Callback, OutboundSMS, PhoneLanguage, SimulatorSend, decrypt_destination
 
 
 @transaction.atomic
@@ -17,10 +17,14 @@ def send_job(job_id):
     job = OutboundSMS.objects.select_for_update(skip_locked=True).filter(pk=job_id).first()
     if job is None:
         return False
-    form = {"username": "sandbox", "to": job.destination, "message": job.text}
+    username = settings.CHANNEL_SMS_USERNAME
+    api_url = settings.CHANNEL_SMS_API_URL
+    if not settings.DEBUG and (not username or username == "sandbox" or "sandbox" in api_url):
+        raise CommandError("Sandbox SMS settings cannot be used when DJANGO_DEBUG is off.")
+    form = {"username": username, "to": decrypt_destination(job.destination), "message": job.text}
     if job.short_code:
         form["from"] = job.short_code
-    request = Request("https://api.sandbox.africastalking.com/version1/messaging",
+    request = Request(api_url,
                       data=urlencode(form).encode(), headers={
                           "apiKey": settings.CHANNEL_SMS_API_KEY, "Accept": "application/json",
                       })
@@ -40,13 +44,16 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument("--limit", type=int, default=50)
+        parser.add_argument("--cleanup-only", action="store_true")
 
     def handle(self, *args, **options):
         now = timezone.now()
         Callback.objects.filter(response="prompt", created_at__lt=now - timedelta(minutes=5)).delete()
-        OutboundSMS.objects.filter(created_at__lt=now - timedelta(days=1)).delete()
+        OutboundSMS.objects.filter(created_at__lt=now - timedelta(hours=1)).delete()
         PhoneLanguage.objects.filter(expires_at__lte=now).delete()
         SimulatorSend.objects.filter(created_at__lt=now - timedelta(days=30)).delete()
+        if options.get("cleanup_only"):
+            return
         if not settings.CHANNEL_SMS_API_KEY:
             raise CommandError("Set CHANNEL_SMS_API_KEY before delivering SMS.")
         job_ids = list(OutboundSMS.objects.order_by("pk").values_list("pk", flat=True)[:options["limit"]])

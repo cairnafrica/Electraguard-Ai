@@ -1,0 +1,137 @@
+    - heading "Saw a problem at a polling unit? Report it." [level=1]
+    - heading "Already reported? Check your report" [level=2]
+    - heading "Reviewed results" [level=2]
+    - heading "How a report travels" [level=2]
+        - heading "At the polling unit" [level=3]
+        - heading "No signal" [level=3]
+        - heading "Any phone works" [level=3]
+        - heading "Private by design" [level=3]
+        - heading "A person decides" [level=3]
+        - heading "Reviewed totals, in public" [level=3]
+    - heading "Three ways to report" [level=2]
+        - heading "On this website" [level=3]
+        - heading "By SMS to 20384" [level=3]
+        - 'heading "By USSD on any phone: *347*88#" [level=3]'
+    - heading "Heard a rumour?" [level=2]
+    - heading "Questions" [level=2]
+
+--- full ---
+- main:
+  - region "Saw a problem at a polling unit? Report it.":
+    - heading "Saw a problem at a polling unit? Report it." [level=1]
+    - paragraph: ElectraGuard records what voters and accredited observers see on election day. Trained reviewers check every report, and reviewed totals are published here.
+    - link "Report what you saw":
+      - /url: /o/new/what?as=citizen
+    - link "Check a rumour":
+      - /url: /check
+    - paragraph: No account and no name. You get a receipt code to check it later.
+    - paragraph: If someone is in danger, call 112. ElectraGuard records reports. It does not send help.
+    - paragraph:
+      - text: No smartphone? Dial *347*88# or send an SMS to 20384. Test numbers for this prototype
+      - link "Try it on the on-screen phone":
+        - /url: /phone
+  - region "Already reported? Check your report":
+    - heading "Already reported? Check your report" [level=2]
+    - paragraph: Enter the receipt code you got when you reported.
+    - text: Receipt code
+    - paragraph: Starts with EG, then two groups of four letters or numbers.
+    - textbox "Receipt code":
+      - /placeholder: EG-XXXX-XXXX
+    - button "Check"
+  - region "Reviewed results":
+    - heading "Reviewed results" [level=2]
+    - link "See results by state":
+      - /url: /results
+    - paragraph: 38 reviewed reports
+    - paragraph: Published 27 Nov 2026, 14:19 WAT. Covers reports observed before 27 Nov 2026, 13:19 WAT.
+    - paragraph: Reviewed observations only. Not official results. Independent of INEC.
+    - list "Reviewed results":
+      - listitem: Late or missing materials 9
+      - listitem: Queues or crowding 8
+      - listitem: Equipment failure 7
+  - region "How a report travels":
+    - heading "How a report travels" [level=2]
+    - list:
+      - listitem:
+        - figure
+        - heading "At the polling unit" [level=3]
+        - paragraph: Amina sees a long queue and reports it in her own language. It takes under a minute.
+      - listitem:
+        - figure
+        - heading "No signal" [level=3]
+        - paragraph: The report waits safely on her phone and sends by itself when the network returns.
+      - listitem:
+        - figure
+        - heading "Any phone works" [level=3]
+        - paragraph: No smartphone? Dial the USSD code or send an SMS. You still get a receipt code.
+      - listitem:
+        - figure
+        - heading "Private by design" [level=3]
+        - paragraph: Names and phone numbers are taken out before anyone reads the report.
+      - listitem:
+        - figure
+        - heading "A person decides" [level=3]
+        - paragraph: AI suggests a category. A trained reviewer accepts it, corrects it or asks the observer.
+      - listitem:
+        - figure
+        - heading "Reviewed totals, in public" [level=3]
+        - paragraph: Only reviewed totals by state are published. Numbers below 5 are hidden.
+    - paragraph: The people and codes in these pictures are made up.
+  - link "Report what you saw":
+    - /url: /o/new/what?as=citizen
+  - paragraph: No account and no name. You get a receipt code to check it later.
+  - region "Three ways to report":
+    - heading "Three ways to report" [level=2]
+    - list:
+      - listitem:
+        - heading "On this website" [level=3]
+        - paragraph: Answer a few short questions in your language. No account needed.
+        - link "Start a report":
+          - /url: /o/new/what?as=citizen
+      - listitem:
+        - heading "By SMS to 20384" [level=3]
+        - paragraph: Send a short text from any phone. It needs no data.
+        - text: Test number for this prototype
+        - link "Try it on the on-screen phone":
+          - /url: /phone?start=sms
+      - listitem:
+        - 'heading "By USSD on any phone: *347*88#" [level=3]'
+        - paragraph: Dial the code and choose from the menu. It needs no data.
+        - text: Test number for this prototype
+        - link "Try it on the on-screen phone":
+          - /url: /phone?start=ussd
+  - region "Heard a rumour?":
+    - text: Checked by reviewers
+    - heading "Heard a rumour?" [level=2]
+    - paragraph: Check it against answers our reviewers approved.
+    - link "Check a rumour":
+      - /url: /check
+    - paragraph: Checked by ElectraGuard reviewers. Not an INEC statement.
+  - region "Questions":
+    - heading "Questions" [level=2]
+    - list:
+      - listitem:
+        - link "Ask ElectraGuard Answers come only from approved guides, with the source shown.":
+          - /url: /ask
+      - listitem:
+        - link "How to Check Report Status Approved guide":
+          - /url: /guide/checking-status
+      - listitem:
+        - link "Staying Safe Approved guide":
+          - /url: /guide/staying-safe
+      - listitem:
+        - link "What Happens to Your Report Approved guide":
+          - /url: /guide/what-happens
+      - listitem:
+        - link "What to Report Approved guide":
+          - /url: /guide/what-to-report
+      - listitem:
+        - link "Your Rights as an Observer Approved guide":
+          - /url: /guide/rights
+      - listitem:
+        - link "Privacy notice What we keep, and what we never collect.":
+          - /url: /privacy
+  - link "Report what you saw":
+    - /url: /o/new/what?as=citizen
+  - paragraph: No account and no name. You get a receipt code to check it later.
+  - paragraph: Reviewed totals are published here.

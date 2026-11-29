@@ -919,6 +919,7 @@
       "reused": "Zaɓi PIN da ba ka taɓa amfani da shi ba, kuma ba wanda ke kan katinka ba."
     },
     "privacy": "Sanarwar sirri",
+    "intro": "Sake kallon gabatarwa",
     "storage": "A kan wannan wayar: {reports, plural, =0 {babu rahoto da ke jira} one {rahoto # yana jira} other {rahotanni # suna jira}}, {size} na hotuna da bidiyo",
     "storageTitle": "A kan wannan wayar",
     "storageLine": "{reports, plural, =0 {babu rahoto da ke jira} one {rahoto # yana jira} other {rahotanni # suna jira}}, {size} na hotuna da bidiyo",
@@ -948,6 +949,10 @@
     },
     "themeSystem": "Na'ura"
   },
+  "c00": {
+    "title": "Kafin ka aika rahoto",
+    "start": "Fara rahotona"
+  },
   "c01": {
     "title": "An karɓi rahoto",
     "codeLabel": "Lambar rasitinka",
@@ -963,7 +968,8 @@
       "title": "Abin da zai biyo baya",
       "line1": "Mai dubawa zai karanta rahotonka.",
       "line2": "Duba matsayinsa da lambarka a wannan manhaja, a shafin intanet, ko ta SMS.",
-      "line3": "Idan mai dubawa ya yi tambaya, za ka iya amsa ta lokacin da ka duba."
+      "line3": "Idan mai dubawa ya yi tambaya, za ka iya amsa ta lokacin da ka duba.",
+      "line4": "Rahotannin da aka duba suna shiga jimillar jamaa a fitarwa ta awa mai zuwa, suna karuwa da akalla 5 don kada a gane rahoto guda."
     },
     "sms": "Ta SMS: aika STATUS {code} zuwa {shortCode}",
     "checkStatus": "Duba matsayi",
@@ -2331,16 +2337,56 @@
       "open": "Duba sakamako bisa jiha"
     },
     "how": {
+      "1": "Ka kai rahoton abin da ka gani, da harshenka. Idan hanyar sadarwa ta dawo, zai tafi da kansa.",
+      "2": "Za ka sami lambar rasiti. Ka ajiye ta don duba rahotonka.",
+      "3": "Mutumin da aka horar yana duba kowane rahoto. AI tana taimakawa wajen tsara su; mutum ne ke yanke shawara.",
+      "4": "Ana wallafa jimillar da aka duba bisa jiha a nan. Ba suna, ba kalmomi, ba hotuna.",
       "title": "Yadda rahoto ke tafiya",
       "art": {
         "outbox": "Akwatin aikawa",
         "ai": "AI ta ba da shawara",
         "reviewed": "An duba"
       },
-      "1": "Ka kai rahoton abin da ka gani, da harshenka. Idan hanyar sadarwa ta dawo, zai tafi da kansa.",
-      "2": "Za ka sami lambar rasiti. Ka ajiye ta don duba rahotonka.",
-      "3": "Mutumin da aka horar yana duba kowane rahoto. AI tana taimakawa wajen tsara su; mutum ne ke yanke shawara.",
-      "4": "Ana wallafa jimillar da aka duba bisa jiha a nan. Ba suna, ba kalmomi, ba hotuna."
+      "note": "Mutanen da lambobin da ke cikin waɗannan hotuna ba na gaske ba ne.",
+      "panels": {
+        "1": {
+          "title": "A rumfar zaɓe",
+          "body": "Amina ta ga dogon layi kuma ta kai rahoto da harshenta. Bai kai minti ɗaya ba."
+        },
+        "2": {
+          "title": "Babu sabis",
+          "body": "Rahoton yana jira lafiya a wayarta, kuma zai aika da kansa idan sabis ya dawo."
+        },
+        "3": {
+          "title": "Kowace waya tana aiki",
+          "body": "Ba ka da wayar zamani? Danna lambar USSD ko aika SMS. Za ka sami lambar shaida."
+        },
+        "4": {
+          "title": "Sirri tun farko",
+          "body": "Ana cire sunaye da lambobin waya kafin kowa ya karanta rahoton."
+        },
+        "5": {
+          "title": "Mutum ne ke yanke shawara",
+          "body": "AI tana ba da shawarar rukuni. Ƙwararren mai dubawa yana karɓa, ko gyara, ko tambayar mai sa ido."
+        },
+        "6": {
+          "title": "Jimillar da aka duba, a fili",
+          "body": "Jimillar da aka duba ta jiha kawai ake wallafawa. Ana ɓoye lambobin da ke ƙasa da 5."
+        }
+      },
+      "screen": {
+        "unit": "Rumfar zaɓe {code}",
+        "receipt": "Lambar shaida {code}",
+        "redactLabel": "Rubutun rahoto",
+        "redacted": "Na ga {name} yana ba masu zaɓe kuɗi. Kira ni a {phone}.",
+        "name": "suna",
+        "phone": "lambar waya",
+        "confidence": "Tabbaci: babba",
+        "ask": "Tambayi mai sa ido",
+        "total": "Rahotanni {count} da aka duba a {state}",
+        "status": "{code}: an duba",
+        "hidden": "Ana ɓoye lambobin da ke ƙasa da 5."
+      }
     },
     "ways": {
       "title": "Hanyoyi uku na kai rahoto",
@@ -2497,17 +2543,17 @@
       "p": "ElectraGuard AI manhaja ce da Cairn ta yi. Ƙungiyoyin sa ido suna amfani da ita don tattarawa da duba rahotanni game da zaɓe. Ƙungiyar da ta karɓi rahotonka ce ke da alhakinsa. ElectraGuard ba ta goyon bayan kowa, kuma ba ta da alaƙa da INEC."
     },
     "never": {
-      "h": "Abin da ba mu taɓa tattarawa",
       "1": "Sunanka. 'Yan ƙasa da masu sa ido ba sa ba da suna.",
       "2": "Wurinka daga GPS. Manhajar ba ta taɓa karanta shi.",
-      "3": "Lambar wayarka a fili. Don SMS da USSD ana adana lambar ne kawai a matsayin lamba da aka gauraya, kuma ana goge ainihin lambar da zarar an aika amsarmu."
+      "3": "Lambar wayarka a fili. Don SMS da USSD ana adana lambar ne kawai a matsayin lamba da aka gauraya, kuma ana goge ainihin lambar da zarar an aika amsarmu.",
+      "h": "Abin da ba mu taɓa tattarawa"
     },
     "keep": {
-      "h": "Abin da muke adanawa",
       "1": "Abin da ka kai rahoto: abin da ya faru, inda (ba fiye da rumfar zaɓen da ka zaɓa ba), lokaci, da abin da ka rubuta.",
       "2": "Hotuna, bidiyo da saƙonnin murya da ka ƙara. Ana cire bayanin wuri daga hotuna a wayarka da kuma a sabarmu. Ana ɓoye fuskokin da za mu iya gani.",
       "3": "Ga masu sa ido: lambar mai sa ido da PIN da aka gauraya. Ƙungiya ce kawai ta san wanda ke riƙe da lamba, kuma tana ajiye wannan jerin a wajen ElectraGuard.",
-      "4": "Bayanan tsaro na asali, kamar ƙoƙarin shiga da bai yi nasara ba, ba tare da abin da ke cikin kowane rahoto ba."
+      "4": "Bayanan tsaro na asali, kamar ƙoƙarin shiga da bai yi nasara ba, ba tare da abin da ke cikin kowane rahoto ba.",
+      "h": "Abin da muke adanawa"
     },
     "see": {
       "h": "Wa zai iya ganin rahotonka",
@@ -2526,11 +2572,11 @@
       "p": "Idan ka yi amfani da Magana, sabis ɗin magana na wayarka zai iya sarrafa muryarka don mayar da ita kalmomi. Za ka iya amfani da rubutun murya na madannai, ko ka rubuta, maimakon haka."
     },
     "rights": {
-      "h": "Abin da za ka iya yi",
       "1": "Janye rahoto kafin a fara dubawa. Ana goge kalmominsa da fayilolinsa.",
       "2": "Duba rahotonka a kowane lokaci da lambar rasitinsa.",
       "3": "Share wayar da ake rabawa: masu sa ido za su iya fita su cire komai daga wayar a mataki ɗaya.",
-      "4": "A ƙarƙashin Dokar Kare Bayanai ta Najeriya ta 2023, za ka iya tambayar ƙungiyar da ta karɓi rahotonka ta nuna, gyara ko goge bayanai game da kai."
+      "4": "A ƙarƙashin Dokar Kare Bayanai ta Najeriya ta 2023, za ka iya tambayar ƙungiyar da ta karɓi rahotonka ta nuna, gyara ko goge bayanai game da kai.",
+      "h": "Abin da za ka iya yi"
     },
     "keepFor": {
       "h": "Har yaushe ake ajiye rahotanni",

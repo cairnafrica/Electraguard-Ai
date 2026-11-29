@@ -918,6 +918,7 @@
       "reused": "Choose a PIN you have not used before, and not the one on your card."
     },
     "privacy": "Privacy notice",
+    "intro": "See the introduction again",
     "storage": "On this phone: {reports, plural, =0 {no reports waiting} one {# report waiting} other {# reports waiting}}, {size} of media",
     "storageTitle": "On this phone",
     "storageLine": "{reports, plural, =0 {no reports waiting} one {# report waiting} other {# reports waiting}}, {size} of media",
@@ -947,6 +948,10 @@
     },
     "themeSystem": "System"
   },
+  "c00": {
+    "title": "Before you report",
+    "start": "Start my report"
+  },
   "c01": {
     "title": "Report received",
     "codeLabel": "Your receipt code",
@@ -962,7 +967,8 @@
       "title": "What happens next",
       "line1": "A reviewer will read your report.",
       "line2": "Check its status with your code on this app, on the website, or by SMS.",
-      "line3": "If a reviewer asks a question, you can answer it when you check."
+      "line3": "If a reviewer asks a question, you can answer it when you check.",
+      "line4": "Reviewed reports join public totals at a later hourly release, moving in steps of at least 5 so no single report can be picked out."
     },
     "sms": "By SMS: send STATUS {code} to {shortCode}",
     "checkStatus": "Check status",
@@ -2330,16 +2336,56 @@
       "open": "See results by state"
     },
     "how": {
+      "1": "You report what you saw, in your language. It still sends when the network comes back.",
+      "2": "You get a receipt code. Keep it to check your report.",
+      "3": "A trained person checks every report. AI helps sort them; a person decides.",
+      "4": "Reviewed totals by state are published here. Never names, words or photos.",
       "title": "How a report travels",
       "art": {
         "outbox": "Outbox",
         "ai": "Suggested by AI",
         "reviewed": "Reviewed"
       },
-      "1": "You report what you saw, in your language. It still sends when the network comes back.",
-      "2": "You get a receipt code. Keep it to check your report.",
-      "3": "A trained person checks every report. AI helps sort them; a person decides.",
-      "4": "Reviewed totals by state are published here. Never names, words or photos."
+      "note": "The people and codes in these pictures are made up.",
+      "panels": {
+        "1": {
+          "title": "At the polling unit",
+          "body": "Amina sees a long queue and reports it in her own language. It takes under a minute."
+        },
+        "2": {
+          "title": "No signal",
+          "body": "The report waits safely on her phone and sends by itself when the network returns."
+        },
+        "3": {
+          "title": "Any phone works",
+          "body": "No smartphone? Dial the USSD code or send an SMS. You still get a receipt code."
+        },
+        "4": {
+          "title": "Private by design",
+          "body": "Names and phone numbers are taken out before anyone reads the report."
+        },
+        "5": {
+          "title": "A person decides",
+          "body": "AI suggests a category. A trained reviewer accepts it, corrects it or asks the observer."
+        },
+        "6": {
+          "title": "Reviewed totals, in public",
+          "body": "Only reviewed totals by state are published. Numbers below 5 are hidden."
+        }
+      },
+      "screen": {
+        "unit": "Polling unit {code}",
+        "receipt": "Receipt {code}",
+        "redactLabel": "Report text",
+        "redacted": "I saw {name} giving money to voters. Call me on {phone}.",
+        "name": "name",
+        "phone": "phone number",
+        "confidence": "Confidence: high",
+        "ask": "Ask the observer",
+        "total": "{count} reviewed reports in {state}",
+        "status": "{code}: reviewed",
+        "hidden": "Numbers below 5 are hidden."
+      }
     },
     "ways": {
       "title": "Three ways to report",
@@ -2496,17 +2542,17 @@
       "p": "ElectraGuard AI is software made by Cairn. Observation organisations use it to collect and review reports about elections. The organisation that receives your report is responsible for it. ElectraGuard is nonpartisan and independent of INEC."
     },
     "never": {
-      "h": "What we never collect",
       "1": "Your name. Citizens and observers do not give a name.",
       "2": "Your location from GPS. The app never reads it.",
-      "3": "Your phone number in plain form. For SMS and USSD the number is kept only as a scrambled code, and the plain number is deleted once our reply is sent."
+      "3": "Your phone number in plain form. For SMS and USSD the number is kept only as a scrambled code, and the plain number is deleted once our reply is sent.",
+      "h": "What we never collect"
     },
     "keep": {
-      "h": "What we keep",
       "1": "What you report: what happened, where (no closer than the polling unit you choose), when, and what you wrote.",
       "2": "Photos, videos and voice notes you add. Location data is removed from photos on your phone and again on our server. Faces we can detect are blurred.",
       "3": "For observers: the observer code and a scrambled form of the PIN. Only the organisation knows who holds a code, and it keeps that list outside ElectraGuard.",
-      "4": "Basic security records, such as failed sign-in attempts, without the content of any report."
+      "4": "Basic security records, such as failed sign-in attempts, without the content of any report.",
+      "h": "What we keep"
     },
     "see": {
       "h": "Who can see your report",
@@ -2525,11 +2571,11 @@
       "p": "If you use Speak, your phone's speech service may process your voice to turn it into words. You can use your keyboard's voice typing, or type, instead."
     },
     "rights": {
-      "h": "What you can do",
       "1": "Withdraw a report before review starts. Its words and files are deleted.",
       "2": "Check your report at any time with its receipt code.",
       "3": "Clear a shared phone: observers can sign out and remove everything from the phone in one step.",
-      "4": "Under the Nigeria Data Protection Act 2023 you can ask the organisation that received your report to show, correct or delete information about you."
+      "4": "Under the Nigeria Data Protection Act 2023 you can ask the organisation that received your report to show, correct or delete information about you.",
+      "h": "What you can do"
     },
     "keepFor": {
       "h": "How long reports are kept",

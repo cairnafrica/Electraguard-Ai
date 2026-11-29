@@ -919,6 +919,7 @@
       "reused": "Họrọ PIN ị na-adabeghị eji, ọ bụghịkwa nke dị na kaadị gị."
     },
     "privacy": "Ọkwa nzuzo",
+    "intro": "Lee okwu mmalite ahụ ọzọ",
     "storage": "Na ekwentị a: {reports, plural, =0 {ọ dịghị akụkọ na-eche} one {akụkọ # na-eche} other {akụkọ # na-eche}}, {size} nke foto, vidiyo na olu",
     "storageTitle": "Na ekwentị a",
     "storageLine": "{reports, plural, =0 {ọ dịghị akụkọ na-eche} one {akụkọ # na-eche} other {akụkọ # na-eche}}, {size} nke foto, vidiyo na olu",
@@ -948,6 +949,10 @@
     },
     "themeSystem": "Ngwa"
   },
+  "c00": {
+    "title": "Tupu i zipụ akụkọ",
+    "start": "Malite akụkọ m"
+  },
   "c01": {
     "title": "Anatala akụkọ",
     "codeLabel": "Koodu nnata gị",
@@ -963,7 +968,8 @@
       "title": "Ihe na-esote",
       "line1": "Onye nyocha ga-agụ akụkọ gị.",
       "line2": "Jiri koodu gị lelee ọnọdụ ya na ngwa a, na webụsaịtị, ma ọ bụ site na SMS.",
-      "line3": "Ọ bụrụ na onye nyocha jụrụ ajụjụ, ị nwere ike ịza ya mgbe ị na-elele."
+      "line3": "Ọ bụrụ na onye nyocha jụrụ ajụjụ, ị nwere ike ịza ya mgbe ị na-elele.",
+      "line4": "Akụkọ a nyochara na-esonye na ngụkọta ọha na ntọhapụ elekere na-abịa, na-ebili site na opekata mpe 5 ka a ghara ịhọpụta otu akụkọ."
     },
     "sms": "Site na SMS: ziga STATUS {code} gaa na {shortCode}",
     "checkStatus": "Lelee ọnọdụ",
@@ -2331,16 +2337,56 @@
       "open": "Hụ nsonaazụ site na steeti"
     },
     "how": {
+      "1": "Ị na-akọ ihe ị hụrụ, n'asụsụ gị. Ọ ka na-aga mgbe netwọk laghachiri.",
+      "2": "Ị ga-enweta koodu nnata. Debe ya iji lelee akụkọ gị.",
+      "3": "Onye a zụrụ azụ na-enyocha akụkọ ọ bụla. AI na-enyere aka ịhazi ha; mmadụ na-ekpebi.",
+      "4": "A na-ebipụta ngụkọta enyochara site na steeti ebe a. Ọ dịghị mgbe aha, okwu ma ọ bụ foto.",
       "title": "Otu akụkọ si aga",
       "art": {
         "outbox": "Igbe ozi ọpụpụ",
         "ai": "AI tụrụ aro",
         "reviewed": "Enyochara"
       },
-      "1": "Ị na-akọ ihe ị hụrụ, n'asụsụ gị. Ọ ka na-aga mgbe netwọk laghachiri.",
-      "2": "Ị ga-enweta koodu nnata. Debe ya iji lelee akụkọ gị.",
-      "3": "Onye a zụrụ azụ na-enyocha akụkọ ọ bụla. AI na-enyere aka ịhazi ha; mmadụ na-ekpebi.",
-      "4": "A na-ebipụta ngụkọta enyochara site na steeti ebe a. Ọ dịghị mgbe aha, okwu ma ọ bụ foto."
+      "note": "Ndị mmadụ na koodu dị na foto ndị a abụghị nke ezi.",
+      "panels": {
+        "1": {
+          "title": "N'ebe ntuli aka",
+          "body": "Amina hụrụ ogologo ahịrị, o jiri asụsụ ya kọọ ya. Ọ dịghị eru otu nkeji."
+        },
+        "2": {
+          "title": "Enweghị netwọk",
+          "body": "Akụkọ ahụ na-echere n'enweghị nsogbu na ekwentị ya, ọ ga-eziga onwe ya mgbe netwọk laghachiri."
+        },
+        "3": {
+          "title": "Ekwentị ọ bụla na-arụ ọrụ",
+          "body": "Ị nweghị smartphone? Pịa koodu USSD ma ọ bụ ziga SMS. Ị ka ga-enweta koodu nnata."
+        },
+        "4": {
+          "title": "Nzuzo site na mmalite",
+          "body": "A na-ewepụ aha na nọmba ekwentị tupu onye ọ bụla agụọ akụkọ ahụ."
+        },
+        "5": {
+          "title": "Mmadụ na-ekpebi",
+          "body": "AI na-atụ aro otu ụdị. Onye nyocha a zụrụ azụ na-anabata ya, mezie ya, ma ọ bụ jụọ onye nlekọta."
+        },
+        "6": {
+          "title": "Ngụkọta enyochara, n'ihu ọha",
+          "body": "Ọ bụ naanị ngụkọta enyochara n'otu steeti ka anyị na-ebipụta. A na-ezo nọmba ndị na-erughị 5."
+        }
+      },
+      "screen": {
+        "unit": "Ebe ntuli aka {code}",
+        "receipt": "Koodu nnata {code}",
+        "redactLabel": "Ederede akụkọ",
+        "redacted": "Ahụrụ m {name} ka ọ na-enye ndị ntuli aka ego. Kpọọ m na {phone}.",
+        "name": "aha",
+        "phone": "nọmba ekwentị",
+        "confidence": "Ntụkwasị obi: dị elu",
+        "ask": "Jụọ onye nlekọta",
+        "total": "Akụkọ {count} enyochara na {state}",
+        "status": "{code}: enyochala ya",
+        "hidden": "A na-ezo nọmba ndị na-erughị 5."
+      }
     },
     "ways": {
       "title": "Ụzọ atọ e si akọ akụkọ",
@@ -2497,17 +2543,17 @@
       "p": "ElectraGuard AI bụ ngwanrọ Cairn mere. Otu nlebanya na-eji ya anakọta ma nyochaa akụkọ gbasara ntuli aka. Otu natara akụkọ gị bụ onye na-ahụ maka ya. ElectraGuard anaghị akwado onye ọ bụla, ọ dịkwaghị n'okpuru INEC."
     },
     "never": {
-      "h": "Ihe anyị anaghị anakọta mgbe ọ bụla",
       "1": "Aha gị. Ụmụ amaala na ndị nlebanya anaghị enye aha.",
       "2": "Ọnọdụ gị site na GPS. Ngwa ahụ anaghị agụ ya mgbe ọ bụla.",
-      "3": "Nọmba ekwentị gị dịka ọ dị. Maka SMS na USSD, a na-edebe nọmba ahụ naanị dịka koodu a gwakọtara, a na-ehichapụkwa nọmba n'ezie ozugbo e zigara azịza anyị."
+      "3": "Nọmba ekwentị gị dịka ọ dị. Maka SMS na USSD, a na-edebe nọmba ahụ naanị dịka koodu a gwakọtara, a na-ehichapụkwa nọmba n'ezie ozugbo e zigara azịza anyị.",
+      "h": "Ihe anyị anaghị anakọta mgbe ọ bụla"
     },
     "keep": {
-      "h": "Ihe anyị na-edebe",
       "1": "Ihe ị kọrọ: ihe mere, ebe (ọ gaghị abịaru nso karịa ebe ntuli aka ị họọrọ), mgbe, na ihe i dere.",
       "2": "Foto, vidiyo na ozi olu ị tinyere. A na-ewepụ ozi ọnọdụ na foto na ekwentị gị yana na sava anyị. A na-ekpuchi ihu ndị anyị nwere ike ịhụ.",
       "3": "Maka ndị nlebanya: koodu onye nlebanya na PIN a gwakọtara. Naanị otu ahụ maara onye nwere koodu, ọ na-edebekwa ndepụta ahụ n'èzí ElectraGuard.",
-      "4": "Ndekọ nchekwa ndị bụ isi, dịka mbọ nbanye na-agaghị nke ọma, na-enweghị ihe dị n'ime akụkọ ọ bụla."
+      "4": "Ndekọ nchekwa ndị bụ isi, dịka mbọ nbanye na-agaghị nke ọma, na-enweghị ihe dị n'ime akụkọ ọ bụla.",
+      "h": "Ihe anyị na-edebe"
     },
     "see": {
       "h": "Onye nwere ike ịhụ akụkọ gị",
@@ -2526,11 +2572,11 @@
       "p": "Ọ bụrụ na ị jiri Kwuo okwu, ọrụ olu ekwentị gị nwere ike ịhazi olu gị ka ọ ghọọ okwu. Ị nwere ike iji ịpị olu nke kibọọdụ gị, ma ọ bụ pịa, kama."
     },
     "rights": {
-      "h": "Ihe ị nwere ike ime",
       "1": "Wepụ akụkọ tupu nyocha amalite. A ga-ehichapụ okwu na faịlụ ya.",
       "2": "Lelee akụkọ gị n'oge ọ bụla site na koodu nnata ya.",
       "3": "Hichaa ekwentị a na-ekerịta: ndị nlebanya nwere ike ịpụ ma wepụ ihe niile na ekwentị n'otu nzọụkwụ.",
-      "4": "N'okpuru Iwu Nchedo Data Naịjirịa nke 2023, ị nwere ike ịrịọ otu natara akụkọ gị ka ha gosi, dozie ma ọ bụ hichapụ ozi gbasara gị."
+      "4": "N'okpuru Iwu Nchedo Data Naịjirịa nke 2023, ị nwere ike ịrịọ otu natara akụkọ gị ka ha gosi, dozie ma ọ bụ hichapụ ozi gbasara gị.",
+      "h": "Ihe ị nwere ike ime"
     },
     "keepFor": {
       "h": "Ogologo oge e na-edebe akụkọ",

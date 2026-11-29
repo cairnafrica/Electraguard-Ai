@@ -1,8 +1,11 @@
 import re
 import secrets
 from hashlib import sha256
+from ipaddress import ip_address, ip_network
 from math import ceil
 from datetime import timedelta
+
+from django.conf import settings
 
 from django.contrib.auth.hashers import PBKDF2PasswordHasher
 from django.db import transaction
@@ -15,8 +18,10 @@ ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
 ALIASES = str.maketrans("OIL", "011")
 HASHER = PBKDF2PasswordHasher()
 PIN_ITERATIONS = 1_000_000
+SETUP_PIN_ITERATIONS = 100_000
 # Same KDF and work factor for absent and present credentials.
 DUMMY_HASH = f"pbkdf2_sha256${PIN_ITERATIONS}$public-dummy-salt$invalid"
+SETUP_DUMMY_HASH = f"pbkdf2_sha256${SETUP_PIN_ITERATIONS}$public-dummy-salt$invalid"
 SETUP_PIN_LIFE = timedelta(days=14)
 TOKEN_LIFE = timedelta(minutes=10)
 CODE_WINDOW = timedelta(minutes=15)
@@ -44,8 +49,8 @@ def generate_code():
     return f"OBS-{payload}{check_symbol(payload)}"
 
 
-def pin_hash(pin):
-    return HASHER.encode(pin, HASHER.salt(), iterations=PIN_ITERATIONS)
+def pin_hash(pin, iterations=PIN_ITERATIONS):
+    return HASHER.encode(pin, HASHER.salt(), iterations=iterations)
 
 
 def verify_pin(pin, encoded):
@@ -56,8 +61,8 @@ def new_setup_pin(credential):
     pin = f"{secrets.randbelow(100_000_000):08d}"
     while credential.setup_hash and verify_pin(pin, credential.setup_hash):
         pin = f"{secrets.randbelow(100_000_000):08d}"
-    credential.setup_hash = pin_hash(pin)
-    credential.setup_prefix_hash = pin_hash(pin[:6])
+    credential.setup_hash = pin_hash(pin, iterations=SETUP_PIN_ITERATIONS)
+    credential.setup_prefix_hash = pin_hash(pin[:6], iterations=SETUP_PIN_ITERATIONS)
     credential.setup_expires_at = timezone.now() + SETUP_PIN_LIFE
     credential.pin_hash = ""
     credential.token_digest = None
@@ -92,6 +97,42 @@ def locked_throttle(namespace, value):
     key = sha256(f"code:{value}".encode()).hexdigest() if namespace == "code" else digest(namespace, value)
     row, _ = AuthThrottle.objects.select_for_update().get_or_create(key=key)
     return row
+
+
+def _is_trusted_proxy(peer):
+    if not peer:
+        return False
+    try:
+        addr = ip_address(peer)
+    except ValueError:
+        return False
+    for entry in getattr(settings, "AUTH_TRUSTED_PROXY_IPS", ()):
+        if isinstance(entry, str):
+            try:
+                if "/" in entry:
+                    if addr in ip_network(entry, strict=False):
+                        return True
+                elif addr == ip_address(entry):
+                    return True
+            except ValueError:
+                continue
+        elif hasattr(entry, "network_address") and addr in entry:
+            return True
+    return False
+
+
+def client_address(request):
+    peer = (request.META.get("REMOTE_ADDR") or "").strip()
+    address = peer or "unknown"
+    if _is_trusted_proxy(peer):
+        # The trusted ingress overwrites this header; take the first valid IP.
+        forwarded = (request.META.get("HTTP_X_FORWARDED_FOR") or "").split(",")[0].strip()
+        if forwarded:
+            try:
+                address = str(ip_address(forwarded))
+            except ValueError:
+                pass
+    return address
 
 
 @transaction.atomic

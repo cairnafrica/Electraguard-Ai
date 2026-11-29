@@ -1,7 +1,9 @@
 // Every key in messages/en.json must exist in pcm, ha, yo and ig, and the reverse, and no value
-// in any language may carry a placeholder marker.
+// in any language may carry a placeholder marker. The same holds for every set in a subfolder
+// (messages-extra/staff/*.json, messages-extra/home/*.json): text loaded only by the pages that use it, so it
+// never grows the English fallback that every page bundles.
 // Run: node scripts/check-message-keys.ts
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 const dir = join(import.meta.dirname, "..", "messages");
@@ -30,28 +32,39 @@ function strings(value: unknown, path: string, out: Array<[string, string]> = []
   return out;
 }
 
-const keys = new Map<string, Set<string>>();
+const extra = join(dir, "..", "messages-extra");
+const sets = ["", ...(existsSync(extra) ? readdirSync(extra).filter((name) => statSync(join(extra, name)).isDirectory()).sort().map((name) => join("..", "messages-extra", name)) : [])];
 const placeholders: string[] = [];
-for (const locale of locales) {
-  const data = JSON.parse(readFileSync(join(dir, `${locale}.json`), "utf8"));
-  keys.set(locale, flatten(data));
-  for (const [path, text] of strings(data, "")) {
-    if (placeholder.test(text)) placeholders.push(`  ${locale}: ${path} = ${JSON.stringify(text)}`);
-  }
-}
-
-const reference = keys.get("en")!;
 let problems = 0;
-for (const locale of locales.slice(1)) {
-  const own = keys.get(locale)!;
-  const missing = [...reference].filter((key) => !own.has(key));
-  const extra = [...own].filter((key) => !reference.has(key));
-  console.log(`${locale}: ${own.size} keys, ${missing.length} missing, ${extra.length} not in en`);
-  for (const key of missing) console.log(`  missing in ${locale}: ${key}`);
-  for (const key of extra) console.log(`  only in ${locale}: ${key}`);
-  problems += missing.length + extra.length;
+for (const set of sets) {
+  const label = set ? `${set}/` : "";
+  const keys = new Map<string, Set<string>>();
+  for (const locale of locales) {
+    const file = join(dir, set, `${locale}.json`);
+    if (!existsSync(file)) {
+      console.log(`missing file: messages/${label}${locale}.json`);
+      problems += 1;
+      keys.set(locale, new Set());
+      continue;
+    }
+    const data = JSON.parse(readFileSync(file, "utf8"));
+    keys.set(locale, flatten(data));
+    for (const [path, text] of strings(data, "")) {
+      if (placeholder.test(text)) placeholders.push(`  ${label}${locale}: ${path} = ${JSON.stringify(text)}`);
+    }
+  }
+  const reference = keys.get("en")!;
+  for (const locale of locales.slice(1)) {
+    const own = keys.get(locale)!;
+    const missing = [...reference].filter((key) => !own.has(key));
+    const extra = [...own].filter((key) => !reference.has(key));
+    console.log(`${label}${locale}: ${own.size} keys, ${missing.length} missing, ${extra.length} not in en`);
+    for (const key of missing) console.log(`  missing in ${label}${locale}: ${key}`);
+    for (const key of extra) console.log(`  only in ${label}${locale}: ${key}`);
+    problems += missing.length + extra.length;
+  }
+  console.log(`${label}en: ${reference.size} keys`);
 }
-console.log(`en: ${reference.size} keys`);
 
 if (placeholders.length) {
   console.error(`\n${placeholders.length} placeholder value(s) found (draft marker, TODO, TBD or lorem ipsum):`);

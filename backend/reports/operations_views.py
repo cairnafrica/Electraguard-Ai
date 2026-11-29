@@ -13,13 +13,15 @@ from django.utils import timezone
 from accounts.models import AccountSession, User
 from accounts.observer_auth import endpoint, error, validation, wat
 from accounts.organisations import org_scope
+from accounts.staff_sessions import staff_required
+from publicdata.aggregate import cell, series
 
 from . import capabilities
 from .dashboard import incident_count
 from .idempotency import lock_key, request_digest
 from .incident_input import KINDS, WAT, aware_datetime, field
 from .models import AssignmentBatch, Report, ReviewEvent, TriageMatch
-from .reviewer_views import ACTIVE, URGENCIES, queue_item, search_matches, search_needle
+from .reviewer_views import ACTIVE, URGENCIES, effective_urgency_level, queue_item, search_matches, search_needle
 from .v1_views import STATES
 from .workflow import record_change
 
@@ -28,10 +30,7 @@ QUEUE_CURSOR = "coordinator-assignment-queue"
 
 
 def coordinator_required(request):
-    if not request.user.is_authenticated:
-        return error(401, "not_authenticated", "Sign in to continue.")
-    if not request.user.is_active or not request.user.has_role(User.Role.COORDINATOR):
-        return error(403, "forbidden", "Your role cannot do this.")
+    return staff_required(request, User.Role.COORDINATOR)
 
 
 def reviewer_info(reviewer):
@@ -184,28 +183,53 @@ def list_assignments(request):
         if name in filters:
             reports = reports.filter(**{f"incident_details__area__{name}__in": filters[name]})
 
-    ordered = []
-    for report in reports.select_related("assigned_reviewer", "triage").defer(
-        "description", "redacted_description", "redactions",
-    ):
-        summary = assignment_summary(report, reviewers, loads)
-        level = summary["urgency"]["level"]
-        if "urgency" in filters and level not in filters["urgency"]:
-            continue
-        # Search only what a coordinator sees here: ward, LGA and state, never the exact polling unit.
-        if "q" in filters and not search_matches(summary, filters["q"]):
-            continue
-        key = (-URGENCIES.index(level), report.created_at, str(report.pk))
-        if boundary is None or key > boundary:
-            ordered.append((key, summary))
-    ordered.sort(key=lambda row: row[0])
-    page = ordered[:limit]
+    if "q" in filters or "urgency" in filters:
+        ordered = []
+        for report in reports.select_related("assigned_reviewer", "triage").defer(
+            "description", "redacted_description", "redactions",
+        ):
+            summary = assignment_summary(report, reviewers, loads)
+            level = summary["urgency"]["level"]
+            if "urgency" in filters and level not in filters["urgency"]:
+                continue
+            # Search only what a coordinator sees here: ward, LGA and state, never the exact polling unit.
+            if "q" in filters and not search_matches(summary, filters["q"]):
+                continue
+            key = (-URGENCIES.index(level), report.created_at, str(report.pk))
+            if boundary is None or key > boundary:
+                ordered.append((key, summary))
+        ordered.sort(key=lambda row: row[0])
+        page = ordered[:limit]
+        has_more = len(ordered) > limit
+        items_out = [item for _, item in page]
+    else:
+        # Fast path: rank lightweight rows with the shared urgency rule before hydrating the page.
+        light_rows = []
+        for pk, created_at, details, sugg, triage_status, triage_sugg in reports.values_list(
+            "pk", "created_at", "incident_details", "review_suggestions", "triage__status", "triage__suggestions",
+        ):
+            level = effective_urgency_level(details, sugg, triage_status, triage_sugg)
+            key = (-URGENCIES.index(level), created_at, str(pk))
+            if boundary is None or key > boundary:
+                light_rows.append((key, pk))
+        light_rows.sort(key=lambda row: row[0])
+        has_more = len(light_rows) > limit
+        page = light_rows[:limit]
+        page_pks = [pk for _, pk in page]
+        by_pk = {
+            r.pk: r
+            for r in reports.filter(pk__in=page_pks).select_related("assigned_reviewer", "triage").defer(
+                "description", "redacted_description", "redactions",
+            )
+        }
+        items_out = [assignment_summary(by_pk[pk], reviewers, loads) for _, pk in page if pk in by_pk]
+
     next_cursor = None
-    if len(ordered) > limit:
+    if has_more and page:
         rank, received, pk = page[-1][0]
         next_cursor = signing.dumps([owner, filters, rank, received.isoformat(), pk], salt=QUEUE_CURSOR)
     return JsonResponse({
-        "items": [item for _, item in page], "next_cursor": next_cursor,
+        "items": items_out, "next_cursor": next_cursor,
         "reviewers": [
             {**reviewer_info(user), **{field: loads[user.pk][field] for field in ("open_cases", "urgent_open", "active_now")},
              "areas": sorted(loads[user.pk]["areas"])}
@@ -359,7 +383,7 @@ def overview(request):
         return validation({"kind": field("invalid_choice", "Choose a valid report kind.")})
     first, last = datetime.combine(start, time.min, WAT), datetime.combine(end, time.max, WAT)
     scope = org_scope(request, Report)
-    active = scope.exclude(status=Status.WITHDRAWN).filter(occurred_at__range=(first, last))
+    active = scope.exclude(status=Status.WITHDRAWN).exclude(incident_details__contains={"simulated": True}).filter(occurred_at__range=(first, last))
     withdrawn = scope.filter(status=Status.WITHDRAWN, withdrawn_at__range=(first, last))
     if kind and kind != "incident":
         active, withdrawn = active.none(), withdrawn.none()
@@ -372,6 +396,7 @@ def overview(request):
 
     statuses, categories, channels, urgencies, outcomes, overdue_by_urgency = (Counter() for _ in range(6))
     lgas = {}
+    reviewed, reviewed_names = Counter(), {}
     references = []
     urgent_open = 0
     for report in active:
@@ -394,6 +419,12 @@ def overview(request):
                 overdue_by_urgency[level.lower()] += 1
         if report.status == Status.CLOSED:
             outcomes[report.closure_outcome or "unrecorded"] += 1
+            # Simulator reports are practice, not evidence: they never reach the reviewed map.
+            if not report.incident_details.get("simulated"):
+                state = area.get("state_code") or ""
+                reviewed[state] += 1
+                if state:
+                    reviewed_names.setdefault(state, area.get("state_name") or state)
 
     # Open result sheets whose numbers the server flagged (totals that do not add up, more votes than
     # accredited voters, and so on), in the same WAT dates. Each case screen lists the flags themselves.
@@ -427,5 +458,26 @@ def overview(request):
             {"state_code": state, "lga_code": code, **group}
             for (state, code), group in sorted(lgas.items(), key=lambda item: (item[0][0] or "", item[0][1] or ""))
         ],
+        "reviewed_by_state": reviewed_by_state(reviewed, reviewed_names),
         "generated_at": wat(timezone.now()),
     })
+
+
+def reviewed_by_state(counts, names):
+    """Reviewed (closed) reports by state for the reports map, with the public small-number rule.
+
+    Any count under 5 is sent as {"count": null, "suppressed": true}, and further cells are hidden
+    until no hidden cell can be worked out from the total, so the browser never receives one.
+    Reports with no state are one cell of the same line (key ""), sent as "no_area".
+    """
+    masked = series(dict(counts))
+    total = sum(counts.values())
+    return {
+        # No reviewed reports at all is not a small number to hide: the map says "none".
+        "total": cell(total) if total else {"count": 0, "suppressed": False},
+        "states": [
+            {"state_code": state, "state_name": names[state], **masked[state]}
+            for state in sorted(key for key in counts if key)
+        ],
+        "no_area": masked.get("", {"count": 0, "suppressed": False}),
+    }

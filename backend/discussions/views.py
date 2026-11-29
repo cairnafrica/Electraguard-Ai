@@ -10,6 +10,7 @@ from accounts.models import ObserverCode, User
 from accounts.observer_auth import endpoint, error, validation, wat
 from accounts.observer_credentials import normalize_code, rate_limit
 from accounts.organisations import org_scope
+from accounts.staff_sessions import VERIFIED, staff_required
 from reference.models import AreaDataset, KnownPollingUnit, resolve_place
 from reports.conversation import uuid_text
 from reports.idempotency import idempotent
@@ -25,10 +26,13 @@ VISIBLE = ("invited", "member")
 
 
 def permission(request, moderator=False):
+    if moderator:
+        return staff_required(request, User.Role.MODERATOR)
     if not request.user.is_authenticated:
         return error(401, "not_authenticated", "Sign in to continue.")
-    allowed = (User.Role.MODERATOR,) if moderator else (User.Role.MODERATOR, User.Role.OBSERVER)
-    if not any(request.user.has_role(role) for role in allowed):
+    if request.user.has_role(User.Role.MODERATOR):
+        return staff_required(request, User.Role.MODERATOR)
+    if not request.user.has_role(User.Role.OBSERVER):
         return error(403, "forbidden", "Your role cannot do this.")
     return None
 
@@ -78,15 +82,36 @@ def display(request, discussion, member=None, *, summary=False):
     return result
 
 
-def post_display(request, post):
+def _discussion_ranks(discussion):
+    return {
+        member_id: idx
+        for idx, member_id in enumerate(
+            discussion.memberships.order_by("pk").values_list("pk", flat=True),
+            start=1,
+        )
+    }
+
+
+def _author_label(post, ranks=None):
+    if post.hidden_reason:
+        return "Moderator"
+    if ranks is not None and post.author_id in ranks:
+        rank = ranks[post.author_id]
+    else:
+        rank = post.discussion.memberships.filter(pk__lte=post.author_id).count()
+    return f"Observer {rank}"
+
+
+def post_display(request, post, ranks=None):
     hidden = bool(post.hidden_reason)
     is_me = post.author.observer.user_id == request.user.pk
     visible_body = post.body if is_me else safe_text(post)
-    result = dict(id=str(post.public_id), author_label="Moderator" if hidden else post.author.observer.code,
+    result = dict(id=str(post.public_id), author_label=_author_label(post, ranks=ranks),
                   is_me=is_me, body=None if hidden else visible_body,
                   state="hidden" if hidden else "visible", created_at=wat(post.created_at))
     if moderator(request):
-        result.update(hidden_body=safe_text(post) if hidden else None, hidden_reason=post.hidden_reason or None,
+        result.update(author_code=post.author.observer.code,
+                      hidden_body=safe_text(post) if hidden else None, hidden_reason=post.hidden_reason or None,
                       flag_count=post.flags.count())
     return result
 
@@ -148,8 +173,9 @@ def thread(request, discussion_id):
         if member and page and page[min(limit, len(page)) - 1].pk > member.read_through:
             member.read_through = page[min(limit, len(page)) - 1].pk
             member.save(update_fields=["read_through"])
+    ranks = _discussion_ranks(discussion)
     return JsonResponse({"discussion": display(request, discussion, member),
-                         "posts": [post_display(request, post) for post in page[:limit]],
+                         "posts": [post_display(request, post, ranks=ranks) for post in page[:limit]],
                          "next_after": str(page[limit - 1].public_id) if len(page) > limit else None})
 
 
@@ -345,7 +371,16 @@ def flags(request):
     if cursor:
         queryset = queryset.filter(public_id__lt=cursor)
     page = list(queryset[:limit + 1])
-    items = [{"post": post_display(request, post), "discussion_id": str(post.discussion_id),
-              "reasons": sorted(set(post.flags.values_list("reason", flat=True))), "name_check": post.name_check,
-              "flag_count": post.flags.count()} for post in page[:limit]]
+    ranks_by_discussion = {}
+    items = []
+    for post in page[:limit]:
+        if post.discussion_id not in ranks_by_discussion:
+            ranks_by_discussion[post.discussion_id] = _discussion_ranks(post.discussion)
+        items.append({
+            "post": post_display(request, post, ranks=ranks_by_discussion[post.discussion_id]),
+            "discussion_id": str(post.discussion_id),
+            "reasons": sorted(set(post.flags.values_list("reason", flat=True))),
+            "name_check": post.name_check,
+            "flag_count": post.flags.count(),
+        })
     return JsonResponse({"items": items, "next_cursor": str(page[limit - 1].public_id) if len(page) > limit else None})

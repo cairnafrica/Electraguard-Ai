@@ -616,6 +616,7 @@ export interface Message {
   kind: MessageKind;
   author: MessageAuthor;
   author_label: string;
+  author_code?: string;
   body: string;
   attachment: MessageAttachment | null;
   question_state: QuestionState | null;
@@ -752,6 +753,7 @@ export type HideReason = FlagReason | "off_topic";
 export interface Post {
   id: Uuid;
   author_label: string;
+  author_code?: string;
   is_me: boolean;
   body: string | null;
   state: PostState;
@@ -1267,7 +1269,20 @@ export interface OverviewResponse {
   by_category: Array<{ category: Category; count: number }>;
   by_channel: Array<{ channel: Channel; count: number }>;
   by_lga: Array<{ state_code: StateCode; lga_code: LgaCode; lga_name: string; count: number; urgent: number }>;
+  /** Reviewed (closed) reports by state for the reports map. Counts under 5 never leave the server. */
+  reviewed_by_state: ReviewedByState;
   generated_at: DateTimeString;
+}
+
+/** A count the server may hide: under 5, or hidden so a hidden neighbour cannot be worked out. */
+export type ReviewedCell = { count: number; suppressed: false } | { count: null; suppressed: true };
+
+export interface ReviewedByState {
+  total: ReviewedCell;
+  /** Only states with at least one reviewed report, by code. */
+  states: Array<{ state_code: StateCode; state_name: string } & ReviewedCell>;
+  /** Reviewed reports with no state recorded. */
+  no_area: ReviewedCell;
 }
 
 export interface Cluster {
@@ -1353,7 +1368,7 @@ export interface LateMaterialsResponse {
 // ---------------------------------------------------------------------------
 
 export type ClaimStatus = "new" | "matched" | "response_draft" | "response_approved" | "dismissed";
-export type SeenOn = "whatsapp" | "facebook" | "x" | "tiktok" | "sms" | "radio" | "in_person" | "other";
+export type SeenOn = "whatsapp" | "facebook" | "x" | "tiktok" | "sms" | "radio" | "in_person" | "other" | "public";
 
 export interface ClaimCreateFields {
   text?: string;
@@ -1393,7 +1408,7 @@ export interface Claim {
     error_level_hint: string | null;
   } | null;
   response: ClaimResponseView | null;
-  created_by: string;
+  created_by: string | null;
   created_at: DateTimeString;
   /** Where the claim came from. Public asks are grouped onto one claim and counted. */
   source?: "desk" | "public" | "sms";
@@ -1533,10 +1548,12 @@ export interface PublicSnapshot {
   cutoff: DateTimeString;
   delay_minutes: number;
   total: Cell;
+  held_small_change?: boolean;
   by_state: Array<{
     state_code: StateCode;
     state_name: string;
     total: Cell;
+  held_small_change?: boolean;
     by_category: Partial<Record<SuggestedCategory, Cell>>;
   }>;
   outcomes: Array<
@@ -1565,7 +1582,7 @@ export interface SnapshotRecord {
   approved_by: string | null;
   published_at: DateTimeString | null;
   preview: PublicSnapshot;
-  excluded: { not_closed: number; withdrawn: number; after_cutoff: number; other_kinds: number };
+  excluded: { not_closed: number; withdrawn: number; after_cutoff: number; other_kinds: number; simulated?: number };
 }
 
 export interface CreateSnapshotRequest {

@@ -1,0 +1,112 @@
+/*
+ * Home page text motion (docs/design/redesign/TEXT-MOTION-NOTES.md). Every rule keeps the finished
+ * page as the default: with no script, reduced motion, Save Data or a failed download, the words,
+ * underline and highlights are in their final state. Start states are set only by the effects module,
+ * and only on things still off screen. Nothing here changes layout: opacity, transform and backgrounds only.
+ */
+
+/* ---------- 1. Hero: "Report it." is final from the first frame; a gold line is drawn under it once ---------- */
+
+/* Inline, not inline-block, so the headline wraps exactly as plain text does; the line follows a wrap.
+   HeroHeading adds this span only once the fonts have loaded, so it never takes part in a font-swap re-wrap. */
+/* The line sits below the dots under ẹ ọ ṣ and most descenders; vertical padding on inline text does not change the line height. */
+.emph {
+  padding-bottom: 0.06em;
+  background-image: linear-gradient(var(--sun-strong), var(--sun-strong));
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 100% max(3px, 0.07em);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* data-tm="still" is in the first HTML for Save-Data requests, and set by the switch for the rest. */
+  [data-tm-root]:not([data-tm="still"]) .emph {
+    animation: draw 700ms var(--ease-out) 250ms backwards;
+  }
+}
+
+@keyframes draw {
+  from {
+    background-size: 0 max(3px, 0.07em);
+  }
+}
+
+/* ---------- 2. Section titles: words fade and rise into place, one after another ---------- */
+
+/* No mask: a mask one line tall would cut descenders and the dots under ẹ ọ ṣ ị ụ while they rise. */
+.w {
+  display: inline-block;
+}
+
+.title[data-tm-title="armed"] .w {
+  opacity: 0;
+  transform: translateY(0.35em);
+}
+
+.title[data-tm-title="in"] .w {
+  transition:
+    transform 600ms var(--ease-out) calc(var(--i) * 50ms),
+    opacity 300ms linear calc(var(--i) * 50ms);
+}
+
+/* ---------- 3. How a report travels: the key phrase of the step in view is highlighted ---------- */
+
+.key {
+  padding: 0 0.12em;
+  margin: 0 -0.12em;
+  background-image: linear-gradient(var(--sun-tint), var(--sun-tint));
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 100% 100%;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* data-tm-live is set only while the story is off screen, so no highlight visibly switches off. */
+[data-tm-live] .key {
+  background-size: 0 100%;
+  transition: background-size 250ms var(--ease-out);
+}
+
+/* wide screens: the story pins and marks the playing step itself */
+[data-tm-live] [data-pin] [data-story-step][data-active] .key,
+/* phones and short windows: the step crossing the middle of the screen */
+[data-tm-live] section:not([data-pin]) [data-story-step][data-tm-key] .key {
+  background-size: 100% 100%;
+  transition-duration: 400ms;
+}
+
+/* ---------- 4. The basic-phone code types in like keypad presses ---------- */
+
+.keys {
+  white-space: nowrap;
+}
+
+/* the screen-reader copy of the code is left out of a text selection, so a copy gives the code once */
+.spoken {
+  user-select: none;
+}
+
+[data-tm-keys="armed"] .k {
+  opacity: 0;
+}
+
+[data-tm-keys="in"] .k {
+  transition: opacity 40ms linear calc(var(--i) * 60ms);
+}
+
+/* ---------- Print: always the finished page ---------- */
+
+@media print {
+  .w,
+  .k {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .key {
+    background-size: 100% 100% !important;
+  }
+}

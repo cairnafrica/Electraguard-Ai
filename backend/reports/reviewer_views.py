@@ -14,6 +14,7 @@ from accounts.models import User
 from accounts.observer_auth import endpoint, error, validation, wat
 from accounts.observer_credentials import rate_limit
 from accounts.organisations import org_scope
+from accounts.staff_sessions import staff_required
 from privacy.redactor import safe_text
 from staff.audit import record
 
@@ -46,10 +47,7 @@ def cases(request):
 
 
 def permission(request, *, object_route=False):
-    if not request.user.is_authenticated:
-        return error(401, "not_authenticated", "Sign in to continue.")
-    if not request.user.has_role(User.Role.REVIEWER):
-        return missing() if object_route else error(403, "forbidden", "Your role cannot do this.")
+    return staff_required(request, User.Role.REVIEWER, not_found_on_forbidden=object_route)
 
 
 def channel(report):
@@ -59,6 +57,27 @@ def channel(report):
 def current_triage(report):
     triage = getattr(report, "triage", None)
     return triage if triage and triage.organisation_id == report.organisation_id else None
+
+
+def effective_urgency_level(details, review_suggestions, triage_status=None, triage_suggestions=None):
+    """Return the effective urgency level using the same precedence as queue_item."""
+    sugg = review_suggestions or {}
+    u = sugg.get("urgency") or {}
+    if u.get("corrected_value") in URGENCIES:
+        return u["corrected_value"]
+    if triage_status == Triage.Status.READY and triage_suggestions and "urgency" in triage_suggestions:
+        merged = {**triage_suggestions["urgency"], **u}
+        val = merged.get("corrected_value") or merged.get("value")
+        if val in URGENCIES:
+            return val
+    if u.get("value") in URGENCIES:
+        return u["value"]
+    d = details or {}
+    if d.get("danger_now"):
+        return "urgent"
+    if d.get("category_observer") in ("intimidation_violence", "vote_buying"):
+        return "high"
+    return "normal"
 
 
 def urgency_rules(report, photo_count, video_count=0, audio_count=0):

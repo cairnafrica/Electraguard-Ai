@@ -13,7 +13,7 @@ from django.utils import timezone
 from uuid import UUID
 
 from accounts.observer_auth import endpoint, error, validation
-from accounts.observer_credentials import rate_limit
+from accounts.observer_credentials import client_address, rate_limit
 from phone_channels.intake import public_organisation
 from privacy.redactor import redact
 from reports.idempotency import lock_key, request_digest
@@ -45,7 +45,7 @@ def _salted_hash(prefix: str, value: str) -> str:
 
 
 def _client_ip(request) -> str:
-    return (request.META.get("REMOTE_ADDR") or "unknown").strip()
+    return client_address(request)
 
 
 def _suppress_under_five(count: int):
@@ -57,26 +57,31 @@ def observer_support_for(claim: Claim) -> dict:
     qs = Report.objects.filter(
         organisation_id=claim.organisation_id,
         status=Report.Status.CLOSED,
-    ).only("pk", "kind", "incident_details", "review_suggestions")
+        kind="incident",
+    ).exclude(incident_details__contains={"simulated": True})
 
     claim_area = claim.area or {}
     claim_state = claim_area.get("state_code")
     claim_lga = claim_area.get("lga_code")
     claim_cat = (claim.response or {}).get("category")
 
+    if claim_state:
+        qs = qs.filter(incident_details__area__state_code=claim_state)
+    if claim_lga:
+        qs = qs.filter(incident_details__area__lga_code=claim_lga)
+
     states = set()
     wards = set()
-    for report in qs.iterator():
-        details = report.incident_details or {}
-        if not is_incident(details, getattr(report, "kind", "incident")):
+    for details, suggestions in qs.values_list("incident_details", "review_suggestions").iterator():
+        details = details or {}
+        if not is_incident(details, "incident"):
             continue
+        if claim_cat:
+            corr = ((suggestions or {}).get("category") or {}).get("corrected_value")
+            obs_cat = details.get("category_observer") or details.get("category")
+            if (corr or obs_cat) != claim_cat:
+                continue
         area = details.get("area") or {}
-        if claim_state and area.get("state_code") != claim_state:
-            continue
-        if claim_lga and area.get("lga_code") != claim_lga:
-            continue
-        if claim_cat and report_category(report).get("value") != claim_cat:
-            continue
         if area.get("state_code"):
             states.add(area["state_code"])
         if area.get("ward_code"):
@@ -233,6 +238,10 @@ def _validate_query_text(raw):
 
 @endpoint("GET")
 def check_get(request):
+    retry = rate_limit("chk-get", _client_ip(request), 60, 3600)
+    if retry is not None:
+        return error(429, "rate_limited", "Too many rumour checks. Try again later.", retry=retry)
+
     organisation = public_organisation()
     if organisation is None:
         return error(404, "not_found", "Service unavailable.")

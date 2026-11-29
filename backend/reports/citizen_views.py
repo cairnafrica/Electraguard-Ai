@@ -4,19 +4,16 @@ import re
 import time
 from hashlib import sha256
 from hmac import compare_digest
-from ipaddress import ip_address
-from math import ceil
-from threading import Lock
 from unicodedata import category, normalize
 
 from django.conf import settings
-from django.core.cache.backends.locmem import LocMemCache
 from django.db.models import DateTimeField, OuterRef, Subquery
 from django.db.models.functions import Coalesce
 from django.http import JsonResponse
 
+from accounts.models import AuthThrottle
 from accounts.observer_auth import endpoint, error, validation, wat
-from accounts.observer_credentials import ALPHABET, check_symbol
+from accounts.observer_credentials import ALPHABET, check_symbol, client_address, rate_limit
 from accounts.organisations import org_scope
 
 from .idempotency import idempotent
@@ -28,19 +25,20 @@ from privacy.redactor import redact, safe_text
 
 Status = Report.Status
 Action = ReviewEvent.Action
-CACHE = LocMemCache("citizen-report-limits", {"OPTIONS": {"MAX_ENTRIES": 10000}})
-CACHE_LOCK = Lock()
+class _CitizenThrottleCache:
+    """Compatibility helper for tests that call CACHE.clear()."""
+
+    def clear(self):
+        AuthThrottle.objects.all().delete()
+
+
+CACHE = _CitizenThrottleCache()
 LOG = logging.getLogger(__name__)
 
 
 def limit(key, count, window):
-    with CACHE_LOCK:
-        now = time.monotonic()
-        hits = [stamp for stamp in CACHE.get(key, []) if stamp > now - window]
-        if len(hits) >= count:
-            return max(1, ceil(hits[0] + window - now))
-        hits.append(now)
-        CACHE.set(key, hits, timeout=window)
+    namespace, _, address = key.partition(":")
+    return rate_limit(f"citizen-{namespace}", address or key, count, window)
 
 
 def rate_error(retry):
@@ -49,13 +47,7 @@ def rate_error(retry):
 
 
 def client_key(request):
-    peer = request.META.get("REMOTE_ADDR") or "unknown"
-    if peer in settings.AUTH_TRUSTED_PROXY_IPS:
-        try:
-            peer = str(ip_address(request.META.get("HTTP_X_FORWARDED_FOR", "")))
-        except ValueError:
-            pass
-    return sha256(peer.encode()).hexdigest()
+    return sha256(client_address(request).encode()).hexdigest()
 
 
 def secret_hash(value):
@@ -133,7 +125,7 @@ def receipt_status(request, receipt_code):
         return invalid_code()
     events = org_scope(request, ReviewEvent, public=True).filter(report_id=OuterRef("pk")).order_by("-version")
     closed = events.filter(action=Action.CLOSE)
-    report = public_reports(request).filter(receipt_code=code).annotate(
+    report = public_reports(request).filter(receipt_code=code, observer__isnull=True).annotate(
         last_change=Coalesce(Subquery(events.values("created_at")[:1], output_field=DateTimeField()), "created_at"),
         outcome=Subquery(closed.values("change__outcome")[:1]),
     ).first()

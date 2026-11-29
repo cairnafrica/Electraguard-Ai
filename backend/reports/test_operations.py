@@ -41,7 +41,10 @@ class CoordinatorTests(TestCase):
         )
 
     def setUp(self):
+        from staff.test_support import install_verified_staff_login
+
         self.client = Client(enforce_csrf_checks=True)
+        install_verified_staff_login(self.client)
         self.client.force_login(self.coordinator)
 
     def report(self, date="2026-11-23T09:00:00+01:00", **kwargs):
@@ -205,6 +208,87 @@ class CoordinatorTests(TestCase):
         self.assertNotIn("incidents_after_links", body["totals"])
         self.assertNotIn("private-unit", response.content.decode())
         self.assertEqual(self.client.get(OPS, {**query, "to": "2026-12-24"}).status_code, 422)
+
+    def area_report(self, state, count, status=Report.Status.CLOSED, date="2026-11-23T09:00:00+01:00", **kwargs):
+        area = {"state_code": state, "state_name": f"State {state}", "lga_code": f"{state}-01", "lga_name": "LGA", "ward_code": f"{state}-01-01"} if state else {}
+        for _ in range(count):
+            report = self.report(date=date, status=status, **kwargs)
+            report.incident_details = {**report.incident_details, "area": area}
+            report.save(update_fields=["incident_details"])
+
+    def test_reviewed_by_state_counts_closed_reports_in_range_and_hides_small_numbers(self):
+        self.area_report("KN", 7)
+        self.area_report("LA", 5)
+        self.area_report("OY", 3)
+        self.area_report("SO", 2)
+        self.area_report("KN", 4, status=Report.Status.IN_REVIEW)  # not reviewed yet
+        self.area_report("KN", 6, status=Report.Status.SUBMITTED)
+        self.area_report("KN", 9, date="2026-11-24T09:00:00+01:00")  # next WAT day
+        self.area_report("KN", 9, date="2026-11-22T23:30:00+00:00")  # 00:30 WAT on the 23rd: inside
+        self.area_report("KN", 8, organisation=self.foreign)  # another organisation
+        body = self.client.get(OPS, {"from": "2026-11-23", "to": "2026-11-23"}).json()
+        reviewed = body["reviewed_by_state"]
+        states = {row["state_code"]: row for row in reviewed["states"]}
+        self.assertEqual(set(states), {"KN", "LA", "OY", "SO"})
+        self.assertEqual(states["KN"], {"state_code": "KN", "state_name": "State KN", "count": 16, "suppressed": False})
+        self.assertEqual(states["LA"]["count"], 5)
+        # Under 5 is never sent; OY and SO hide each other (3 + 2 = 5), so the total gives nothing away.
+        self.assertEqual(states["OY"], {"state_code": "OY", "state_name": "State OY", "count": None, "suppressed": True})
+        self.assertEqual(states["SO"]["count"], None)
+        self.assertEqual(reviewed["total"], {"count": 26, "suppressed": False})
+        self.assertEqual(reviewed["no_area"], {"count": 0, "suppressed": False})
+        closed = {row["status"]: row["count"] for row in body["by_status"]}["closed"]
+        self.assertEqual(reviewed["total"]["count"], closed)
+
+    def test_reviewed_by_state_leaves_out_simulated_reports(self):
+        self.area_report("KN", 6)
+        self.area_report("KN", 9)
+        Report.objects.filter(pk__in=list(Report.objects.values_list("pk", flat=True)[:9])).update(
+            incident_details={"area": {"state_code": "KN", "state_name": "State KN", "lga_code": "KN-01"}, "simulated": True, "channel": "sms"},
+        )
+        reviewed = self.client.get(OPS, {"from": "2026-11-23", "to": "2026-11-23"}).json()["reviewed_by_state"]
+        self.assertEqual(reviewed["states"], [{"state_code": "KN", "state_name": "State KN", "count": 6, "suppressed": False}])
+        self.assertEqual(reviewed["total"], {"count": 6, "suppressed": False})
+
+    def test_reviewed_by_state_hides_a_lone_small_cell_and_a_small_total(self):
+        self.area_report("KN", 12)
+        self.area_report("LA", 2)
+        self.area_report(None, 1)
+        query = {"from": "2026-11-23", "to": "2026-11-23"}
+        reviewed = self.client.get(OPS, query).json()["reviewed_by_state"]
+        states = {row["state_code"]: row for row in reviewed["states"]}
+        # LA (2) and no area (1) sum to 3, so the next smallest, KN, is hidden too.
+        self.assertTrue(states["LA"]["suppressed"])
+        self.assertTrue(reviewed["no_area"]["suppressed"])
+        self.assertEqual(states["KN"], {"state_code": "KN", "state_name": "State KN", "count": None, "suppressed": True})
+        self.assertEqual(reviewed["total"], {"count": 15, "suppressed": False})
+        Report.objects.filter(incident_details__area__state_code="KN").delete()
+        reviewed = self.client.get(OPS, query).json()["reviewed_by_state"]
+        self.assertEqual(reviewed["total"], {"count": None, "suppressed": True})
+        self.assertNotIn('"count": 2', json.dumps(reviewed))
+        empty = self.client.get(OPS, {"from": "2026-11-20", "to": "2026-11-20"}).json()["reviewed_by_state"]
+        self.assertEqual(empty, {"total": {"count": 0, "suppressed": False}, "states": [], "no_area": {"count": 0, "suppressed": False}})
+
+    def test_overview_exact_counts_stay_with_this_organisations_coordinators(self):
+        self.area_report("KN", 6)
+        query = {"from": "2026-11-23", "to": "2026-11-23"}
+        mine = self.client.get(OPS, query).json()
+        self.assertEqual(mine["by_lga"][0]["count"], 6)
+        moderator = User.objects.create_user("moderator@operations.example", role=User.Role.MODERATOR)
+        for user in (self.observer, self.reviewer, self.admin, moderator, self.foreign_reviewer):
+            self.client.force_login(user)
+            response = self.client.get(OPS, query)
+            self.assertEqual(response.status_code, 403, user.role)
+            self.assertNotIn("by_lga", response.content.decode())
+        self.client.logout()
+        self.assertEqual(self.client.get(OPS, query).status_code, 401)
+        # Another organisation's coordinator is let in, but sees none of our counts.
+        self.client.force_login(self.foreign_coordinator)
+        theirs = self.client.get(OPS, query).json()
+        self.assertEqual(theirs["totals"]["reports"], 0)
+        self.assertEqual(theirs["by_lga"], [])
+        self.assertEqual(theirs["reviewed_by_state"]["states"], [])
+        self.assertEqual(theirs["reviewed_by_state"]["total"], {"count": 0, "suppressed": False})
 
     def test_assignment_search_matches_ward_lga_and_reference_but_never_the_unit(self):
         found = lambda q: {item["id"] for item in self.client.get("/api/v1/assignments", {"q": q}).json()["items"]}

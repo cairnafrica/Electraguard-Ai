@@ -176,6 +176,18 @@ def decide(request, data, org, snapshot_id, decision):
     if decision == "approve":
         if snapshot.cutoff > latest_cutoff(org, timezone.now()):
             return invalid("cutoff", "too_recent", "The cutoff is too recent for the current delay.")
+        if Snapshot.objects.filter(
+            organisation=org,
+            status__in=(Snapshot.Status.PUBLISHED, Snapshot.Status.SUPERSEDED),
+            published_at__gt=snapshot.created_at,
+        ).exists():
+            build(snapshot)
+        if snapshot.preview.get("held_small_change"):
+            return error(
+                409,
+                "too_few_new_reports",
+                "Wait until at least 5 more reviewed reports are ready so no single report can be picked out.",
+            )
         publish(snapshot, request.user)
     else:
         snapshot.status = Snapshot.Status.DISCARDED

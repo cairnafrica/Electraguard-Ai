@@ -21,7 +21,15 @@ import { formatWatDateTime } from "../../../../ui/format";
 import { useMediaQuery } from "../../../../ui/hooks";
 import { PlusIcon, RetryIcon } from "../../../../ui/icons";
 import { CATEGORY_ROWS } from "../../../(public)/_lib/public";
+import { useStaffT } from "../_lib/staffText";
 import styles from "./RumourView.module.css";
+
+type Tr = (key: string, vars?: Record<string, string | number>) => string;
+
+/** Where a claim was seen. Claims sent through the public rumour check are labelled from the staff-only text. */
+function seenOnLabel(value: SeenOn, t: Tr, ts: Tr) {
+  return value === "public" ? ts("s06.seenOn.public") : t(`s06.seenOn.${value}`);
+}
 
 export const SEEN_ON: SeenOn[] = ["whatsapp", "facebook", "x", "tiktok", "sms", "radio", "in_person", "other"];
 export const LANGUAGES: Language[] = ["en", "pcm", "ha", "yo", "ig"];
@@ -143,6 +151,7 @@ export function RumourView({
   "data-testid": testId = "rumour-view",
 }: RumourViewProps) {
   const t = useT();
+  const ts = useStaffT();
   const { locale } = useLocale();
   const table = useMediaQuery("(min-width: 768px)", true);
   const [creating, setCreating] = useState(false);
@@ -163,7 +172,7 @@ export function RumourView({
     detailRef.current?.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
   }, [selectedClaim]);
 
-  const sourceLabel = (value: SeenOn) => t(`s06.seenOn.${value}`);
+  const sourceLabel = (value: SeenOn) => seenOnLabel(value, t, ts);
   const statusLabel = (value: ClaimStatus) => t(`s06.status.${value}`);
 
   function pick(id: string) {
@@ -599,6 +608,7 @@ function ClaimDetail({
   onClearMessages?: () => void;
 }) {
   const t = useT();
+  const ts = useStaffT();
   const { locale } = useLocale();
   const response = claim.response;
   const saved = response?.text ?? "";
@@ -659,10 +669,10 @@ function ClaimDetail({
             {claim.text ? claim.text : <span className={styles.sub}>{t("s06.detail.noText")}</span>}
           </h2>
           <p className={styles.sub}>
-            {t("s06.detail.seenOn", { source: t(`s06.seenOn.${claim.seen_on}`), language: t(`s06.lang.${claim.language}`) })}
+            {t("s06.detail.seenOn", { source: seenOnLabel(claim.seen_on, t, ts), language: t(`s06.lang.${claim.language}`) })}
             {area ? ` · ${area}` : ""}
           </p>
-          <p className={`${styles.sub} eg-tnum`}>{t("s06.detail.loggedBy", { name: claim.created_by, time: formatWatDateTime(claim.created_at, locale) })}</p>
+          <p className={`${styles.sub} eg-tnum`}>{claim.created_by ? t("s06.detail.loggedBy", { name: claim.created_by, time: formatWatDateTime(claim.created_at, locale) }) : ts("s06.detail.askedByPublic", { time: formatWatDateTime(claim.created_at, locale) })}</p>
           {claim.image ? <p className={styles.sub}>{t("s06.detail.imageAttached", { width: claim.image.width, height: claim.image.height })}</p> : null}
           {reasons.length > 0 ? (
             <div className={styles.reasons}>

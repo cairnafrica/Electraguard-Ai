@@ -1,0 +1,66 @@
+{
+  "s00": {
+    "cmd": {
+      "placeholder": "Gaa na ihu ndị ọrụ ma ọ bụ koodu ikpe…",
+      "empty": "Enweghị ihu dabara adaba.",
+      "heading": "Ntugharị ndị ọrụ",
+      "goToCase": "Mepee ikpe {ref}",
+      "shortcutHint": "Ctrl+K",
+      "helpShortcut": "Mepee nhọrọ ntugharị"
+    }
+  },
+  "s05": {
+    "cards": {
+      "exactNote": ""
+    },
+    "map": {
+      "title": "Akụkọ enyochara site na steeti",
+      "totalUnit": "{count, plural, one {akụkọ enyochara} other {akụkọ enyochara}}",
+      "totalHidden": "Akụkọ enyochara erughị 5",
+      "label": "Maapụ akụkọ enyochara site na steeti, {period}.",
+      "most": "Nke kachasị: {list}.",
+      "hiddenStates": "{count, plural, one {Steeti # erughị 5.} other {Steeti # erughị 5.}}",
+      "stateLine": "{name}: {count, plural, one {akụkọ enyochara #} other {akụkọ enyochara #}}",
+      "stateHidden": "{name}: ezoro maka nzuzo",
+      "stateNone": "{name}: enweghị akụkọ enyochara",
+      "hint": "Họrọ steeti na maapụ ma ọ bụ na tebụl iji hụ ọnụọgụ ya.",
+      "clear": "Wepụ nhọrọ",
+      "legendNone": "Enweghị",
+      "legendHidden": "Erughị 5",
+      "legendRange": "{min}–{max}",
+      "colState": "Steeti",
+      "colReports": "Akụkọ enyochara",
+      "fewerThan": "Erughị 5",
+      "tableCaption": "Akụkọ enyochara na steeti ọ bụla",
+      "empty": "Enweghị akụkọ enyochara maka ụbọchị a.",
+      "error": "Maapụ ahụ emeghee. Tebụl ahụ nwere ọnụọgụ niile.",
+      "noArea": "{count, plural, one {Akụkọ enyochara # enweghị} other {Akụkọ enyochara # enweghị}} steeti e dere.",
+      "noAreaHidden": "Akụkọ enyochara na-enweghị steeti erughị 5.",
+      "offMap": "{count, plural, one {Steeti # nọ na tebụl enweghị} other {Steeti # nọ na tebụl enweghị}} oke na maapụ.",
+      "privacy": "Ọnụọgụ erughị 5 na-egosi dịka \"erughị 5\". Naanị steeti, ọ dịghị ebe n'ime steeti.",
+      "attribution": "Oke: GRID3 site na geoBoundaries (CC BY 4.0).",
+      "hiddenLabel": "Ezoro maka nzuzo",
+      "keyboardHint": "Ndụmọdụ: pịa Tab gaa na tebụl, ma ọ bụ họrọ steeti n'okpuru.",
+      "countsNote": "Akụkọ mechiri emechi nwere steeti, site na oge ahọpụtara."
+    },
+    "print": {
+      "note": "E bipụtara ya site n'ọnụ ụlọ ọrụ: naanị maapụ akụkọ enyochara ka e bipụtara. Ọnụọgụ erughị 5 na-egosi dịka \"erughị 5\"; ọnụọgụ kpọmkwem nke ndị ọrụ na-anọ na ihuenyo."
+    }
+  },
+  "s07": {
+    "exclusions": {
+      "simulated": "{count, plural, one {# akụkọ ọzụzụ ewepụrụ} other {# akụkọ ọzụzụ ewepụrụ}}"
+    },
+    "errors": {
+      "tooFewNewReports": "Ọ dịkarịa ala akụkọ 5 ọzọ a nyochara ka achọrọ tupu ebipụta ka a ghara ịhọpụta otu akụkọ."
+    }
+  },
+  "s06": {
+    "seenOn": {
+      "public": "Site n'aka ọha"
+    },
+    "detail": {
+      "askedByPublic": "Ọha jụrụ ya, {time}"
+    }
+  }
+}

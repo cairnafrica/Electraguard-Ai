@@ -26,9 +26,12 @@ class ReviewerV1Tests(TestCase):
         )
 
     def setUp(self):
+        from staff.test_support import install_verified_staff_login
+
         CACHE.clear()
         self.addCleanup(CACHE.clear)
         self.client = Client(enforce_csrf_checks=True)
+        install_verified_staff_login(self.client)
         self.client.force_login(self.reviewer)
 
     def report(self, *, status=Report.Status.SUBMITTED, details=None, reviewer=None, citizen=False):

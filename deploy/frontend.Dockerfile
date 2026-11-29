@@ -11,6 +11,7 @@ COPY --chown=node:node frontend/app ./app
 COPY --chown=node:node frontend/lib ./lib
 COPY --chown=node:node frontend/ui ./ui
 COPY --chown=node:node frontend/messages ./messages
+COPY --chown=node:node frontend/messages-extra ./messages-extra
 COPY --chown=node:node frontend/public ./public
 RUN npm run build
 ENV NODE_ENV=production

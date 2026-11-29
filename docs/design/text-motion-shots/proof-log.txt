@@ -1,0 +1,37 @@
+aria en:
+    - heading "Saw a problem at a polling unit? Report it." [level=1]
+    - heading "Already reported? Check your report" [level=2]
+    - heading "Reviewed results" [level=2]
+    - heading "How a report travels" [level=2]
+        - heading "At the polling unit" [level=3]
+        - heading "No signal" [level=3]
+        - heading "Any phone works" [level=3]
+        - heading "Private by design" [level=3]
+        - heading "A person decides" [level=3]
+        - heading "Reviewed totals, in public" [level=3]
+    - heading "Three ways to report" [level=2]
+        - heading "On this website" [level=3]
+        - heading "By SMS to 20384" [level=3]
+        - 'heading "By USSD on any phone: *347*88#" [level=3]'
+    - heading "Heard a rumour?" [level=2]
+    - heading "Questions" [level=2]
+aria yo:
+    - heading "Ṣé o rí ìṣòro ní ibùdó ìdìbò? Fi ìròyìn ránṣẹ́." [level=1]
+    - heading "Ṣé o ti fi ìròyìn ránṣẹ́ tán? Ṣàyẹ̀wò ìròyìn rẹ" [level=2]
+    - heading "Àbájáde tí a ti yẹ̀wò" [level=2]
+    - heading "Bí ìròyìn ṣe ń rìn" [level=2]
+        - heading "Ní ibùdó ìdìbò" [level=3]
+        - heading "Kò sí nẹ́tíwọ́ọ̀kì" [level=3]
+        - heading "Fóònù èyíkéyìí ṣiṣẹ́" [level=3]
+        - heading "Àṣírí rẹ wà ní ààbò" [level=3]
+        - heading "Ènìyàn ló ń pinnu" [level=3]
+        - heading "Àpapọ̀ tí a ti yẹ̀wò, ní gbangba" [level=3]
+    - heading "Ọ̀nà mẹ́ta láti fi ìròyìn ránṣẹ́" [level=2]
+        - heading "Lórí ojú-òpó wẹ́ẹ̀bù yìí" [level=3]
+        - heading "Nípasẹ̀ SMS sí 20384" [level=3]
+        - 'heading "Nípasẹ̀ USSD lórí fóònù èyíkéyìí: *347*88#" [level=3]'
+    - heading "Ǹjẹ́ o gbọ́ ọ̀rọ̀ ẹnu?" [level=2]
+    - heading "Ìbéèrè" [level=2]
+full motion: chunk requests=19 engine-chunk-requested=5472.1af4388376400c70.js {"tm":"full","live":"on","armed":0,"placeholder":"EG-XXXX-XXXX","engineLoaded":true}
+reduced motion: chunk requests=18 engine-chunk-requested=9371-f7f016a299335337.js {"tm":"still","live":null,"armed":0,"placeholder":"EG-XXXX-XXXX","engineLoaded":false}
+save data: chunk requests=18 engine-chunk-requested=9371-f7f016a299335337.js {"tm":"still","live":null,"armed":0,"placeholder":"EG-XXXX-XXXX","engineLoaded":false}

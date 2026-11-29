@@ -370,3 +370,22 @@
 .empty {
   margin: 0;
 }
+
+/* Print: the one way this page leaves the room. Only the reviewed reports map (masked by the server)
+   and a line saying so are printed; exact staff counts (totals, LGA table, clusters, tabs) are not. */
+.printNote {
+  display: none;
+}
+
+@media print {
+  .page > :not([data-print="keep"]):not(.panel),
+  .panel > :not([data-print="keep"]) {
+    display: none !important;
+  }
+  .printNote {
+    display: block;
+    margin: 0;
+    color: var(--ink);
+    font: var(--t-small);
+  }
+}

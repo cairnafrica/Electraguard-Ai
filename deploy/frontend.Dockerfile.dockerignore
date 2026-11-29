@@ -12,5 +12,7 @@
 !frontend/ui/**
 !frontend/messages/
 !frontend/messages/**
+!frontend/messages-extra/
+!frontend/messages-extra/**
 !frontend/public/
 !frontend/public/**

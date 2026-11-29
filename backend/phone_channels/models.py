@@ -1,7 +1,34 @@
+import base64
+
+from cryptography.fernet import Fernet, InvalidToken
+from django.conf import settings
 from django.db import models
+from django.utils.crypto import salted_hmac
 
 from accounts.models import OrganisationOwned
 from reports.models import Report
+
+
+def _sms_cipher(key):
+    derived = salted_hmac("electraguard.sms-destination", "", secret=key, algorithm="sha256")
+    return Fernet(base64.urlsafe_b64encode(derived.digest()))
+
+
+def encrypt_destination(phone):
+    key = settings.CHANNEL_SMS_ENCRYPTION_KEY or settings.SECRET_KEY
+    return _sms_cipher(key).encrypt(phone.encode("utf-8")).decode("ascii")
+
+
+def decrypt_destination(value):
+    if value.startswith("+"):
+        return value
+    keys = [k for k in (settings.CHANNEL_SMS_ENCRYPTION_KEY, settings.SECRET_KEY, *settings.SECRET_KEY_FALLBACKS) if k]
+    for key in keys:
+        try:
+            return _sms_cipher(key).decrypt(value.encode("ascii")).decode("utf-8")
+        except InvalidToken:
+            continue
+    raise ValueError("Unable to decrypt outbound SMS destination.")
 
 
 class Callback(OrganisationOwned):
@@ -28,7 +55,7 @@ class PhoneLanguage(OrganisationOwned):
 
 
 class OutboundSMS(OrganisationOwned):
-    destination = models.CharField(max_length=16)
+    destination = models.CharField(max_length=256)
     short_code = models.CharField(max_length=32, blank=True)
     text = models.CharField(max_length=500)
     created_at = models.DateTimeField(auto_now_add=True)

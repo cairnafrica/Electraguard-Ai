@@ -29,6 +29,7 @@ import { looksLikeName, textHash } from "../../_lib/name-check";
 import { itemToDraft } from "../../_lib/rebuild";
 import { useChecklistDay, watDay } from "../../_lib/checklist";
 import { useReference } from "../../_lib/reference";
+import { CitizenIntroView } from "../../_views/StartViews";
 import { correctedNow, useObserverSession, usingNetworkTime } from "../../_lib/session";
 import {
   CategoryView,
@@ -106,7 +107,7 @@ function useNav(handle: DraftHandle): Nav {
             // ignore
           }
         }
-        router.push(citizen ? "/o/start?view=choose" : "/o");
+        router.push(citizen ? "/" : "/o");
       });
     },
     [handle, router, citizen],
@@ -143,6 +144,8 @@ function focusFirst(selector: string) {
   window.requestAnimationFrame(() => document.querySelector<HTMLElement>(selector)?.focus());
 }
 
+const CITIZEN_INTRO_KEY = "eg.citizenIntroSeen";
+
 export function IncidentFlow() {
   const router = useRouter();
   const { session, ready } = useObserverSession();
@@ -165,6 +168,16 @@ export function IncidentFlow() {
       return value;
     } catch {
       return false;
+    }
+  });
+
+  // C-00: citizens come straight from the website, so they get one short intro before their first report.
+  const [introSeen, setIntroSeen] = useState(() => {
+    if (typeof window === "undefined") return true;
+    try {
+      return window.localStorage.getItem(CITIZEN_INTRO_KEY) === "1";
+    } catch {
+      return true;
     }
   });
 
@@ -192,13 +205,30 @@ export function IncidentFlow() {
     onDiscard: draft
       ? () =>
           void handle.discard().then(() => {
-            router.push(citizen ? "/o/start?view=choose" : "/o");
+            router.push(citizen ? "/" : "/o");
           })
       : undefined,
     offline,
     citizen,
     banner: draftExists ? <Banner tone="attn" title={t("o15.draftExists")} onDismiss={() => setDraftExists(false)} data-testid="o15-draft-exists" /> : undefined,
   };
+
+  if (citizen && !introSeen && !draft && !sentId && nav.step === "what") {
+    return (
+      <CitizenIntroView
+        offline={offline}
+        onBack={() => router.push("/")}
+        onStart={() => {
+          try {
+            window.localStorage.setItem(CITIZEN_INTRO_KEY, "1");
+          } catch {
+            // Storage blocked: the intro may show again next time, which is harmless.
+          }
+          setIntroSeen(true);
+        }}
+      />
+    );
+  }
 
   switch (nav.step) {
     case "what":
@@ -614,7 +644,7 @@ function CheckStep({ handle, nav, shell, sentId, setSentId, offline }: StepProps
       errors={errors}
       status={shown}
       outboxCount={outboxCount}
-      onHome={() => router.push(nav.citizen ? "/o/start?view=choose" : "/o")}
+      onHome={() => router.push(nav.citizen ? "/" : "/o")}
       onEdit={(block) => {
         const target: StepId = block === "source" ? "describe" : block === "describe" ? "describe" : block;
         setServerErrors({});

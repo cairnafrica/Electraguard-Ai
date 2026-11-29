@@ -3,6 +3,12 @@ import type { Category, Outcome, ReportStatus } from "../../../lib/api/types";
 /** The USSD service code the gateway answers (USSD-01, SIM-01). Fixed by the backend. */
 export const USSD_SERVICE_CODE = "*347*88#";
 
+/**
+ * The shape of a receipt code, shown in the check field. X is a letter that stands for any letter or number;
+ * the pattern fails the check symbol, so it can never be a real code (a test pins this).
+ */
+export const RECEIPT_CODE_PATTERN = "EG-XXXX-XXXX";
+
 /** Category wire value → message key (shared with O-05 tiles) and its SMS/USSD number. */
 export const CATEGORY_ROWS: Array<{ value: Category; key: string; number: string }> = [
   { value: "late_materials", key: "o05.tile.materials", number: "1" },

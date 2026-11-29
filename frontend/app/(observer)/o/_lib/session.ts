@@ -9,6 +9,7 @@
  */
 
 import { useSyncExternalStore } from "react";
+import { LOCALE_COOKIE, LOCALE_STORAGE_KEY } from "../../../../lib/i18n/config";
 import type { MeResponse } from "../../../../lib/api/types";
 
 const KEY = "eg.observer";
@@ -160,10 +161,12 @@ export function markNoticeSeen(version: string) {
   }
 }
 
+/** A language was chosen on this device, in the app or on the website (storage, or the cookie when storage is blocked). */
 export function localeChosen(): boolean {
   try {
-    return Boolean(window.localStorage.getItem("eg.locale"));
+    if (window.localStorage.getItem(LOCALE_STORAGE_KEY)) return true;
   } catch {
-    return false;
+    // Private mode can block storage; the cookie still carries the choice.
   }
+  return document.cookie.split(";").some((part) => part.trim().startsWith(`${LOCALE_COOKIE}=`));
 }

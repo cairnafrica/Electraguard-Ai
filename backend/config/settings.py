@@ -22,6 +22,12 @@ OBSERVATION_INTAKE_ENABLED = os.getenv(
 SIMULATOR_ENABLED = os.getenv("SIMULATOR_ENABLED", "false").lower() == "true"
 CHANNEL_WEBHOOK_SECRET = os.getenv("CHANNEL_WEBHOOK_SECRET", "")
 CHANNEL_SMS_API_KEY = os.getenv("CHANNEL_SMS_API_KEY", "")
+CHANNEL_SMS_API_URL = os.getenv(
+    "CHANNEL_SMS_API_URL",
+    "https://api.sandbox.africastalking.com/version1/messaging" if DEBUG else "https://api.africastalking.com/version1/messaging",
+)
+CHANNEL_SMS_USERNAME = os.getenv("CHANNEL_SMS_USERNAME", "sandbox" if DEBUG else "")
+CHANNEL_SMS_ENCRYPTION_KEY = os.getenv("CHANNEL_SMS_ENCRYPTION_KEY", "")
 CHANNEL_SMS_SHORT_CODE = os.getenv("CHANNEL_SMS_SHORT_CODE", "")
 CHANNEL_GATEWAY_NETWORKS = tuple(
     network.strip() for network in os.getenv("CHANNEL_GATEWAY_NETWORKS", "").split(",") if network.strip()
@@ -49,6 +55,8 @@ CSRF_FAILURE_VIEW = "accounts.observer_auth.csrf_failure"
 AUTH_TRUSTED_PROXY_IPS = frozenset(
     peer.strip() for peer in os.getenv("DJANGO_AUTH_TRUSTED_PROXY_IPS", "").split(",") if peer.strip()
 )
+if not DEBUG and not AUTH_TRUSTED_PROXY_IPS:
+    raise ImproperlyConfigured("Set DJANGO_AUTH_TRUSTED_PROXY_IPS for production.")
 
 INSTALLED_APPS = [
     "staff.apps.StaffConfig",

@@ -1,6 +1,7 @@
 "use client";
 
-import { createContext, useContext, useMemo, useSyncExternalStore, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import { createContext, useContext, useEffect, useMemo, useSyncExternalStore, type ReactNode } from "react";
 import {
   defaultLocale,
   isLocale,
@@ -96,7 +97,52 @@ export function I18nProvider({
   children: ReactNode;
 }) {
   const seed = useMemo(() => makeState(locale, messages), [locale, messages]);
-  return <SeedContext.Provider value={seed}>{children}</SeedContext.Provider>;
+  return (
+    <SeedContext.Provider value={seed}>
+      <SeedSync seedLocale={locale} />
+      {children}
+    </SeedContext.Provider>
+  );
+}
+
+let lastResync = "";
+
+/** Refreshes once per (server language, chosen language) pair, after making sure the cookie carries the choice. */
+function resync(target: Locale, seedLocale: Locale, refresh: () => void) {
+  if (target === seedLocale) {
+    lastResync = "";
+    return;
+  }
+  const key = `${seedLocale}>${target}`;
+  if (lastResync === key) return;
+  lastResync = key;
+  document.cookie = `${LOCALE_COOKIE}=${target}; path=/; max-age=31536000; samesite=lax`;
+  refresh();
+}
+
+/**
+ * Server-rendered text is in the seed's language. If the device choice differs
+ * (chosen in the observer app, or the page came back from the browser's cache),
+ * fetch the page again so every line matches the chosen language.
+ */
+function SeedSync({ seedLocale }: { seedLocale: Locale }) {
+  const router = useRouter();
+  const current = useSyncExternalStore(
+    subscribe,
+    () => (state ? state.locale : readStoredLocale() ?? seedLocale),
+    () => seedLocale,
+  );
+  useEffect(() => {
+    resync(readStoredLocale() ?? current, seedLocale, router.refresh);
+  }, [current, seedLocale, router]);
+  useEffect(() => {
+    const onShow = (event: PageTransitionEvent) => {
+      if (event.persisted) resync(readStoredLocale() ?? seedLocale, seedLocale, router.refresh);
+    };
+    window.addEventListener("pageshow", onShow);
+    return () => window.removeEventListener("pageshow", onShow);
+  }, [seedLocale, router]);
+  return null;
 }
 
 function useI18nState(): State {
