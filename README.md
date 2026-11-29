@@ -259,6 +259,13 @@ npm ci
 npm run dev        # http://localhost:3000
 ```
 
+**See it with data: the synthetic demonstration polling day.** One command, on Windows, macOS or Linux, after the database is up and `.env` is filled in (keep `SIMULATOR_ENABLED=true` to show the phone simulator at `/phone`):
+```bash
+python backend/manage.py demo_setup      # safe to run again; prints where the sign-in details were written
+python backend/manage.py demo_totp <staff email>   # the two-step code when a staff account signs in
+```
+It builds one synthetic polling day in Kano: staff and observer accounts, reports in every state of review, ward check-ins, approved rumour answers and a published results snapshot. Nothing in it is real.
+
 ### Tests and checks
 
 CI (`.github/workflows/verify.yml`) runs, against PostgreSQL 17:
