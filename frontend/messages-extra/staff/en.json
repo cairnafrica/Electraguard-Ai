@@ -54,5 +54,13 @@
     "errors": {
       "tooFewNewReports": "At least 5 more reviewed reports are needed before publishing so no single report can be picked out."
     }
+  },
+  "s06": {
+    "seenOn": {
+      "public": "From the public"
+    },
+    "detail": {
+      "askedByPublic": "Asked by the public, {time}"
+    }
   }
 }

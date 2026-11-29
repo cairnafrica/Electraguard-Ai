@@ -469,7 +469,7 @@ Common report shapes used below (full types in `types.ts`):
 
 #### REP-01 · Observer creates a report (incident, checklist, result sheet)
 
-**Available for incidents.** Checklist and result-sheet writes are **pending merge** (PR #16).
+**Available** for incidents, checklists and result sheets.
 
 - **Status:** CHANGE (from `POST /api/reports`; adds kinds, structured place, danger, firsthand, language, receipt code; keeps idempotent create and intake pause).
 - **Screens:** O-11 (Check and send), O-12 (Receipt), O-15 (Checklist stage), O-16 (Result-sheet entry).
@@ -729,7 +729,7 @@ Originals are deleted after the re-encode. `original_sha256` (what the phone dec
 
 #### MED-01 · Start a resumable upload session
 
-**Available for photos.** Video and audio support is **pending merge** (PR #18).
+**Available** for photos, video and voice notes.
 
 - **Status:** CHANGE (replaces single-shot multipart `POST /api/reports/<reference>/attachments`; keeps dedupe by hash per report).
 - **Screens:** O-10 (Evidence), O-12 (Receipt: per-item upload), O-14 (add later), O-16 (sheet photo), citizen C-01.
@@ -779,7 +779,7 @@ Originals are deleted after the re-encode. `original_sha256` (what the phone dec
 
 #### MED-02 · Upload a chunk (and read progress)
 
-**Available for photos.** Video and audio support is **pending merge** (PR #18).
+**Available** for photos, video and voice notes.
 
 - **Status:** NEW. **Screens:** O-12, O-14 (progress bar tied to real bytes).
 - **Auth:** the session's owner (observer session or `X-Receipt-Secret`); CSRF on PATCH.
@@ -802,7 +802,7 @@ Originals are deleted after the re-encode. `original_sha256` (what the phone dec
 
 #### MED-03 · Complete the upload
 
-**Available for photos.** Video and audio support is **pending merge** (PR #18).
+**Available** for photos, video and voice notes.
 
 - **Status:** NEW. **Screens:** O-12, O-14 (item becomes *Saved*).
 - **Auth:** the session's owner; CSRF; `Idempotency-Key` required.
@@ -824,7 +824,7 @@ Originals are deleted after the re-encode. `original_sha256` (what the phone dec
 
 #### MED-04 · Download or stream (permission checked every time)
 
-**Available for photos.** Video and audio support is **pending merge** (PR #18).
+**Available** for photos, video and voice notes.
 
 - **Status:** CHANGE (from `GET /api/reports/<reference>/attachments/<id>`; adds video/audio, range requests, variants, logging, storage links).
 - **Screens:** O-14 (own media), S-03 (players, downloads), O-17 and S-03 (message attachments).
@@ -844,7 +844,7 @@ Originals are deleted after the re-encode. `original_sha256` (what the phone dec
 
 #### MED-05 · Remove an attachment before review
 
-**Available for photos.** Video and audio support is **pending merge** (PR #18).
+**Available** for photos, video and voice notes.
 
 - **Status:** NEW. **Screens:** O-10, O-12, O-14.
 - **Auth:** observer (owner) or citizen with `X-Receipt-Secret`; CSRF.
@@ -1197,7 +1197,7 @@ Discussion member labels are observer codes only. Posts are text only. No report
 
 #### CASE-03 · Accept or correct a suggestion (category, urgency)
 
-Category and rule-based urgency suggestions are available. The additional triage models are **pending merge** (PR #14).
+Category and urgency suggestions are available.
 
 - **Status:** CHANGE (from `POST /api/review/<reference>/triage/category`, correct only; adds accept and urgency).
 - **Screens:** S-03 (SuggestionCard). **Auth:** the assigned reviewer; CSRF; `Idempotency-Key`.
