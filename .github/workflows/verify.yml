@@ -84,6 +84,7 @@ jobs:
           DJANGO_DEBUG: "false"
           DJANGO_ALLOWED_HOSTS: electraguard.example
           FRONTEND_ORIGIN: https://electraguard.example
+          DJANGO_AUTH_TRUSTED_PROXY_IPS: 10.0.0.0/8
         run: python backend/manage.py check --deploy
 
   frontend:
