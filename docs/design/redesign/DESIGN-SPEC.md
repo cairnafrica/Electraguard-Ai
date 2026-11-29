@@ -974,7 +974,7 @@ The public shell is shared by screens 32 to 37:
 #### 42 · Operations room (S-05)
 - **Layout:**
   - MetricTiles: total, incidents after links, urgent open, questions open, result-sheet flags (with "This is not a result."), withdrawn.
-  - Reports by LGA (a table, and a choropleth map of LGAs only, with no finer markers).
+  - Reports by LGA (a table, and a choropleth map of LGAs only, with no finer markers). Map spec: [S-05-REPORTS-MAP.md](S-05-REPORTS-MAP.md) (state level now, LGA level once an official area release has boundaries).
   - Cluster warnings with review notes.
   - Coverage gaps (expected units, reported %, missing).
   - Late-materials risk (high, medium, low).
