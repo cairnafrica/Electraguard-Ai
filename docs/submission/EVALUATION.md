@@ -52,7 +52,7 @@ We compare our calibrated multi-task system against standard operational baselin
 - **Memorization Check (Held-out pack, n=80):** Category Macro-F1: `1.000` (leaky by construction).
 - **Robustness Benchmark (Headline, n=56):** Category Macro-F1: `0.824` (95% bootstrap confidence interval: `0.700` – `0.912`); Overall Accuracy: `0.821`.
 - **Against simple baselines, on the same 56 examples:** always guessing the most common category scores accuracy `0.143` (macro-F1 `0.036`); matching words against the training templates scores `0.268` (macro-F1 `0.250`); the triage model scores `0.821` (macro-F1 `0.824`).
-- **Abstention trade-off:** at the chosen threshold 0.40 the model classifies 55% of these reports itself, all correctly, and refers the rest to a person; at 0.35 it classifies 71% at 95% accuracy; at 0.25, 91% at 84%. The full table is in `docs/eval/results.md`. A coordinator can choose the trade-off; the default favours never filing a report under the wrong heading.
+- **Abstention trade-off:** at the chosen threshold 0.40 the model classifies 55% of these reports itself, all correctly, and refers the rest to a person; at 0.35 it classifies 71% at 95% accuracy; at 0.25, 91% at 84%. The full table is in `docs/eval/results.md`. The threshold is set once, on the calibration examples, and favours never filing a report under the wrong heading over classifying more reports automatically.
 
 **Per-Category Performance on Robustness Benchmark:**
 | Category | Precision | Recall | F1 | Support |
