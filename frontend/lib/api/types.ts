@@ -1368,7 +1368,7 @@ export interface LateMaterialsResponse {
 // ---------------------------------------------------------------------------
 
 export type ClaimStatus = "new" | "matched" | "response_draft" | "response_approved" | "dismissed";
-export type SeenOn = "whatsapp" | "facebook" | "x" | "tiktok" | "sms" | "radio" | "in_person" | "other";
+export type SeenOn = "whatsapp" | "facebook" | "x" | "tiktok" | "sms" | "radio" | "in_person" | "other" | "public";
 
 export interface ClaimCreateFields {
   text?: string;
@@ -1408,7 +1408,7 @@ export interface Claim {
     error_level_hint: string | null;
   } | null;
   response: ClaimResponseView | null;
-  created_by: string;
+  created_by: string | null;
   created_at: DateTimeString;
   /** Where the claim came from. Public asks are grouped onto one claim and counted. */
   source?: "desk" | "public" | "sms";

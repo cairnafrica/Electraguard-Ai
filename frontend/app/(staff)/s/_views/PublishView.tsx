@@ -429,6 +429,7 @@ function Detail({ record, onApprove, onDiscard }: { record: SnapshotRecord; onAp
   const { locale } = useLocale();
   const titleId = useId();
   const draft = record.status === "draft";
+  const held = draft && Boolean(record.preview.held_small_change);
 
   const data: PublicResultsResponse = {
     generated_at: record.published_at ?? record.cutoff,
@@ -468,14 +469,22 @@ function Detail({ record, onApprove, onDiscard }: { record: SnapshotRecord; onAp
         </div>
         {draft ? (
           <div className={styles.actions}>
-            <Button variant="primary" onClick={onApprove} data-testid="s07-approve">{t("s07.approvePublish")}</Button>
+            <Button
+              variant="primary"
+              onClick={onApprove}
+              disabled={held}
+              aria-describedby={held ? `${titleId}-held` : undefined}
+              data-testid="s07-approve"
+            >
+              {t("s07.approvePublish")}
+            </Button>
             <Button variant="quiet" onClick={onDiscard} data-testid="s07-discard">{t("s07.discard")}</Button>
           </div>
         ) : null}
       </header>
 
-      {draft && record.preview.held_small_change ? (
-        <Banner tone="attn" title={ts("s07.errors.tooFewNewReports")} />
+      {held ? (
+        <div id={`${titleId}-held`} data-testid="s07-held"><Banner tone="attn" title={ts("s07.errors.tooFewNewReports")} /></div>
       ) : null}
 
       <div className={styles.split}>

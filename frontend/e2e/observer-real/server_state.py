@@ -61,6 +61,10 @@ def setup_django():
 
 
 MARK = "e2e-community"
+UNMARKED_CLAIMS = (
+    "Voting moved to next Sunday in Dala LGA",
+    "Mysterious helicopters dropping strange boxes at polling station 42",
+)
 DOMAIN = "@e2e-community.test"
 SECRETS = Path(__import__("tempfile").gettempdir()) / "eg-e2e-totp"
 
@@ -184,6 +188,8 @@ def cleanup():
     NoticeRequest.objects.filter(actor__in=users).delete()
     notices.delete()
     Claim.objects.filter(text__startswith=MARK).delete()
+    # Spec 14 sends these through the real public check and approved-claim helper, without the mark.
+    Claim.objects.filter(organisation_id=INITIAL_ORGANISATION, text__in=UNMARKED_CLAIMS).delete()
     Report.objects.filter(location=MARK).delete()
     Snapshot.objects.filter(organisation_id=INITIAL_ORGANISATION).delete()
     out({"ok": True})

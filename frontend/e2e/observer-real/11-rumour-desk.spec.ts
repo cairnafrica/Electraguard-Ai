@@ -69,5 +69,10 @@ test("From the public filter and Most asked sort list the public asks by demand,
   // A claim with no category has no check-in evidence to show.
   await page.getByText("Voting is said to start at noon").first().click();
   await expect(page.getByTestId("s06-evidence")).toContainText("No ward check-ins on this yet.");
+  // A public ask names its source and has no staff author: no text keys or empty placeholders show.
+  await expect(detail).toContainText("Seen on From the public");
+  await expect(detail).toContainText("Asked by the public");
+  await expect(page.locator("#eg-staff-content")).not.toContainText("s06.");
+  await expect(page.locator("#eg-staff-content")).not.toContainText("{name}");
   await context.close();
 });

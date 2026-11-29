@@ -54,5 +54,13 @@
     "errors": {
       "tooFewNewReports": "At least 5 more reviewed reports dey needed before we publish so nobody fit pick one report."
     }
+  },
+  "s06": {
+    "seenOn": {
+      "public": "From public"
+    },
+    "detail": {
+      "askedByPublic": "Public ask am, {time}"
+    }
   }
 }

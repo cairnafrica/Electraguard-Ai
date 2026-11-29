@@ -54,5 +54,13 @@
     "errors": {
       "tooFewNewReports": "Ọ dịkarịa ala akụkọ 5 ọzọ a nyochara ka achọrọ tupu ebipụta ka a ghara ịhọpụta otu akụkọ."
     }
+  },
+  "s06": {
+    "seenOn": {
+      "public": "Site n'aka ọha"
+    },
+    "detail": {
+      "askedByPublic": "Ọha jụrụ ya, {time}"
+    }
   }
 }

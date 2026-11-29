@@ -54,5 +54,13 @@
     "errors": {
       "tooFewNewReports": "O kere ju awọn ijabọ 5 sii ti a ṣe ayẹwo ni a nilo ki a to ṣe atẹjade ki a ma ba le mu ijabọ kan."
     }
+  },
+  "s06": {
+    "seenOn": {
+      "public": "Láti ọ̀dọ̀ gbogbo ènìyàn"
+    },
+    "detail": {
+      "askedByPublic": "Gbogbo ènìyàn ló béèrè, {time}"
+    }
   }
 }

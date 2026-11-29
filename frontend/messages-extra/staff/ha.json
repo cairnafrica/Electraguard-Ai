@@ -54,5 +54,13 @@
     "errors": {
       "tooFewNewReports": "Ana bukatar akalla karin rahotanni 5 da aka duba kafin fitarwa don kada a gane rahoto guda."
     }
+  },
+  "s06": {
+    "seenOn": {
+      "public": "Daga jama'a"
+    },
+    "detail": {
+      "askedByPublic": "Jama'a ne suka tambaya, {time}"
+    }
   }
 }
