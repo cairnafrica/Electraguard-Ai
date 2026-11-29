@@ -3,7 +3,7 @@
 **Date:** 25 November 2026  
 **Branch:** `backend/community-features`  
 **Base:** `production-readiness` (via `backend/c18-review-clocks`)  
-**Pull Request:** #30 (https://github.com/karakaraye/Electraguard-Ai/pull/30)  
+**Pull Request:** #30 (https://github.com/cairnafrica/Electraguard-Ai/pull/30)  
 **Spec / Authority:** `docs/design/PLAN-COMMUNITY-FEATURES.md` (Section 6 contract)
 
 ---
@@ -112,7 +112,7 @@
 
 ## 2. Verification Results
 
-**GitHub CI (PG17 + Node):** [Run 45679371537](https://github.com/karakaraye/Electraguard-Ai/actions/runs/45679371537) — All jobs green:
+**GitHub CI (PG17 + Node):** [Run 45679371537](https://github.com/cairnafrica/Electraguard-Ai/actions/runs/45679371537) — All jobs green:
 - `backend` job: Passed (3m 11s)
 - `frontend` job: Passed (35s)
 

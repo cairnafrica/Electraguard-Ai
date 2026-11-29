@@ -93,7 +93,7 @@ Use synthetic data only. Intake stays paused until `OBSERVATION_INTAKE_ENABLED=t
 `.github/workflows/deploy-azure.yml` runs `deploy.sh` by hand (**Actions → Deploy to Azure → Run workflow**), using OpenID Connect. No Azure password is stored in GitHub.
 
 1. Create an app registration and service principal. Give it the permissions in "Before the first deployment".
-2. Add a federated credential for the `karakaraye/Electraguard-Ai` repository and the `azure` environment.
+2. Add a federated credential for the `cairnafrica/Electraguard-Ai` repository and the `azure` environment.
 3. In the repository settings, create the `azure` environment with **required reviewers**. Add these variables:
    - `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`
    - `AZURE_DEPLOYER_OBJECT_ID`: the service principal's object id

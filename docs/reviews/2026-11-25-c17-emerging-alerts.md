@@ -88,7 +88,7 @@ Branch `backend/c17-emerging-alerts`, on top of `backend/c16-redaction`. Backend
 
 ## Verification
 
-- **PostgreSQL 17 CI Suite (`https://github.com/karakaraye/Electraguard-Ai/actions/runs/45622597780`):**
+- **PostgreSQL 17 CI Suite (`https://github.com/cairnafrica/Electraguard-Ai/actions/runs/45622597780`):**
   - Backend: **295 tests ran, 0 failures, 1 skipped** (`OK (skipped=1)` in 80.999s).
   - Frontend: `lint`, `typecheck`, and `build` passed.
   - `ops.test_emerging` (17 tests): covers Poisson tail, BH FDR, CUSUM drift (including 07:00 WAT start and `detector="drift"` promotion), pre-09:00 WAT fallback, zero-report peer median, latest-window stats with `total_reports` across 3 joins, `select_for_update()` review-race protection, and OPS-02 API contract fields.
