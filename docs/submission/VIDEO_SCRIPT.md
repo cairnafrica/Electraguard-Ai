@@ -85,4 +85,4 @@
   - "Synthetic data only."
   - "Prototype. Not approved for live elections."
 * **Voiceover:** "ElectraGuard does not ask for names, hides personal details it finds, and keeps people in charge of every decision. It was built and tested on synthetic data only, and it is a prototype: it has not been deployed, the phone channels are simulated, and it is not approved for live elections."
-* **Closing card:** ElectraGuard AI, Election Observation and Citizen Accountability, Team Cairn, #AI4Elections Track 5. "Prototype: not approved for operational electoral deployment." `github.com/karakaraye/Electraguard-Ai`
+* **Closing card:** ElectraGuard AI, Election Observation and Citizen Accountability, Team Cairn, #AI4Elections Track 5. "Prototype: not approved for operational electoral deployment." `github.com/cairnafrica/Electraguard-Ai`

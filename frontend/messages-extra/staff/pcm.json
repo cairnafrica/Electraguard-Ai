@@ -14,10 +14,10 @@
       "exactNote": ""
     },
     "map": {
-      "title": "Reviewed reports by state",
+      "title": "Report wey we don check, by state",
       "totalUnit": "{count, plural, one {report wey dem review} other {reports wey dem review}}",
       "totalHidden": "Reviewed report never reach 5",
-      "label": "Map of reviewed reports by state, {period}.",
+      "label": "Map of report wey we don check, by state, {period}.",
       "most": "Di most: {list}.",
       "hiddenStates": "{count, plural, one {# state no reach 5.} other {# states no reach 5.}}",
       "stateLine": "{name}: {count, plural, one {# report wey dem review} other {# reports wey dem review}}",

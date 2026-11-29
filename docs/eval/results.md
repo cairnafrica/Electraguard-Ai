@@ -37,6 +37,27 @@ Confusion matrix in the category order access_barrier, equipment_failure, good_p
 
 **A3 abstention.** Threshold 0.40 chosen on 28 hand-written calibration examples. On the robustness set the rate is 0.446; retained accuracy 1.000.
 
+**Baselines on the robustness set.** The same hand-written examples, scored three ways:
+
+| method | accuracy | macro-F1 |
+|---|---|---|
+| Majority class (always "late_materials") | 0.143 | 0.036 |
+| Keyword overlap with the training templates | 0.268 | 0.250 |
+| ElectraGuard triage model | 0.821 | 0.824 |
+
+**Abstention trade-off.** Below the threshold the model says "not sure" and a person classifies the report. Coverage is the share it classifies on its own; accuracy is on that share:
+
+| threshold | coverage | accuracy on covered reports |
+|---|---|---|
+| 0.00 | 1.000 | 0.821 |
+| 0.15 | 1.000 | 0.821 |
+| 0.20 | 0.964 | 0.833 |
+| 0.25 | 0.911 | 0.843 |
+| 0.30 | 0.768 | 0.930 |
+| 0.35 | 0.714 | 0.950 |
+| 0.40 (chosen) | 0.554 | 1.000 |
+| 0.50 | 0.393 | 1.000 |
+
 Failure or abstention examples (robustness set):
 
 - "People living with disability face difficulty reaching the ballot box at this venue." (paraphrase): gold access_barrier, predicted access_barrier, confidence 0.25

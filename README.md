@@ -1,5 +1,7 @@
 # ElectraGuard AI
 
+[![Verify ElectraGuard](https://github.com/cairnafrica/Electraguard-Ai/actions/workflows/verify.yml/badge.svg?branch=production-readiness)](https://github.com/cairnafrica/Electraguard-Ai/actions/workflows/verify.yml)
+
 **Election observation and citizen accountability for Nigeria.** Observers and citizens report what they see at polling units, even with no network. Trained reviewers check every report, and the public sees only reviewed totals. AI suggests; a person decides every case.
 
 Built by **Team Cairn** for the #AI4Elections hackathon, Track 5: Election Observation and Citizen Accountability, integrating Tracks 1 to 4.
@@ -21,7 +23,7 @@ Built by **Team Cairn** for the #AI4Elections hackathon, Track 5: Election Obser
 | **Channels** | Phone web app that works offline, website, SMS and USSD (simulated in this prototype) |
 | **Privacy** | No names asked for; names and phone numbers in reports are replaced with tokens (96.3% recall on 308 test items) |
 | **Human control** | Every category and urgency is a suggestion until a reviewer decides; safety notices need a second coordinator |
-| **Tested** | 32 browser tests against the real backend, plus the full backend suite and code checks; CI runs the backend suite and code checks on every pull request |
+| **Tested** | 365 backend tests and 36 browser tests against the real backend; CI runs the backend suite, lint, typecheck and build on every pull request |
 
 ---
 
@@ -169,7 +171,7 @@ Each point below links to the code or a measured result in this repository. Numb
 ### Criterion 3: Security, Privacy and Responsible AI (20)
 - **No personal credentials for observers.** Observers hold a random code and a PIN (PBKDF2-SHA256, 1,000,000 iterations). Five wrong tries in 15 minutes lock the code for 15 minutes; ten in 24 hours lock it until a coordinator resets it ([`backend/accounts/observer_credentials.py`](backend/accounts/observer_credentials.py), [`backend/accounts/observer_auth.py`](backend/accounts/observer_auth.py)).
 - **Tamper-evident audit record.** Each organisation has a chain of events; each stores the SHA-256 hash of the one before. `GET /api/v1/audit/verify` checks it ([`backend/staff/audit.py`](backend/staff/audit.py)).
-- **Controlled original access.** Staff see redacted text. The assigned reviewer can fetch the original through an API call that needs a written reason (1 to 500 characters), allows 30 calls an hour, and is written to the audit record (`case.original_viewed`) ([`backend/reports/reviewer_views.py`](backend/reports/reviewer_views.py)). The staff screens do not yet have a button for it.
+- **Controlled original access.** Staff see redacted text. The assigned reviewer can fetch the original through an API call that needs a written reason (1 to 500 characters), allows 30 calls an hour, and is written to the audit record (`case.original_viewed`) ([`backend/reports/reviewer_views.py`](backend/reports/reviewer_views.py)). The staff screens deliberately show only the redacted text and have no button for the original: seeing it takes a separate request with a stated reason, and every request is logged.
 - **Small-number suppression.** Public totals below 5 are hidden, and a combined total is shown only if every part is shown ([`backend/publicdata/aggregate.py`](backend/publicdata/aggregate.py)).
 - **Threat and privacy documents.** [`docs/submission/THREAT_MODEL.md`](docs/submission/THREAT_MODEL.md) and [`docs/submission/SAFETY_AND_LIMITATIONS.md`](docs/submission/SAFETY_AND_LIMITATIONS.md). No formal legal review or external security audit has been done.
 
@@ -188,7 +190,7 @@ Each point below links to the code or a measured result in this repository. Numb
 - **Run the demonstration yourself:** [`docs/demo/RUN-THE-DEMO.md`](docs/demo/RUN-THE-DEMO.md) starts the backend, the website and a seeded synthetic polling day in Kano (about 69 reports, 8 rumour claims, 4 check-ins, a published snapshot) with four scripts in [`scripts/demo/`](scripts/demo/). Staff sign-in codes come from `manage.py demo_totp`, which works only with `DJANGO_DEBUG=true`. Sign-ins are written to a private file outside the project folder, never into the repository.
 - **Demo video (2:07):** [`docs/media/electraguard-demo.mp4`](docs/media/electraguard-demo.mp4?raw=true), recorded from the finished code with voiceover and captions.
 - **Video script:** [`docs/submission/VIDEO_SCRIPT.md`](docs/submission/VIDEO_SCRIPT.md). It notes where the demo stack differs from the product (for example, on a Windows demo laptop without Tesseract the result-sheet numbers are typed; the server image includes Tesseract, so deployed photo reading works).
-- **Tests:** 348 backend tests and 35 real-server browser tests (see "Tests and checks" below).
+- **Tests:** 365 backend tests and 36 real-server browser tests (see "Tests and checks" below).
 - **Guides with screenshots of the current interface:** [`docs/guides/`](docs/guides/).
 - **Documentation index:** [`docs/README.md`](docs/README.md).
 
@@ -220,7 +222,7 @@ Electraguard-Ai/
 │   ├── app/(citizen)/        # Receipt status page
 │   ├── app/(public)/         # Home, results, ask, check, guides, phone simulator, privacy
 │   ├── app/(staff)/s/        # Staff console
-│   ├── e2e/                  # observer-real (35 browser tests, real servers), demo (screen check, recorder), observer (older state scripts)
+│   ├── e2e/                  # observer-real (36 browser tests, real servers), demo (screen check, recorder), observer (older state scripts)
 │   ├── lib/                  # API client, offline outbox, drafts, i18n
 │   ├── messages/             # en, pcm, ha, yo, ig
 │   └── ui/                   # Components and design tokens
@@ -257,6 +259,13 @@ npm ci
 npm run dev        # http://localhost:3000
 ```
 
+**See it with data: the synthetic demonstration polling day.** One command, on Windows, macOS or Linux, after the database is up and `.env` is filled in (keep `SIMULATOR_ENABLED=true` to show the phone simulator at `/phone`):
+```bash
+python backend/manage.py demo_setup      # safe to run again; prints where the sign-in details were written
+python backend/manage.py demo_totp <staff email>   # the two-step code when a staff account signs in
+```
+It builds one synthetic polling day in Kano: staff and observer accounts, reports in every state of review, ward check-ins, approved rumour answers and a published results snapshot. Nothing in it is real.
+
 ### Tests and checks
 
 CI (`.github/workflows/verify.yml`) runs, against PostgreSQL 17:
@@ -264,11 +273,11 @@ CI (`.github/workflows/verify.yml`) runs, against PostgreSQL 17:
 python backend/manage.py test accounts approved_answers clocks config discussions intelligence notices ops phone_channels privacy publicdata reference reports rumours security staff
 cd frontend && npm run lint && npm run typecheck && npm run build
 ```
-**Backend tests.** The suite for the 16 apps above contains **348 tests**. This was counted by loading the suite on this commit (`DiscoverRunner.build_suite`), and it matches a count of `def test_` in the test files. Per app: accounts 36, approved_answers 14, clocks 18, config 6, discussions 9, intelligence 10, notices 20, ops 20, phone_channels 19, privacy 24, publicdata 9, reports 99, rumours 4, security 5, staff 55 (`reference` has none). Two tests skip themselves where their engine is missing: Whisper voice-note transcription (needs a local Whisper model and `espeak-ng`) and reading a printed result sheet (needs Tesseract, which CI installs). CI runs the whole suite on Linux with PostgreSQL 17 on every pull request and passed on the final code. The last full local run (27 November, on Windows) gave 326 passed and 2 skipped; the other failures there come only from tools missing on Windows (ffmpeg and `prlimit`) and do not occur on CI.
+**Backend tests.** The suite for the 16 apps above contains **365 tests**. This was counted by loading the suite on this commit (`DiscoverRunner.build_suite`), and it matches a count of `def test_` in the test files. Per app: accounts 37, approved_answers 14, clocks 18, config 6, discussions 9, intelligence 10, notices 20, ops 20, phone_channels 19, privacy 24, publicdata 9, reports 104, rumours 4, security 5, staff 66 (`reference` has none). Two tests skip themselves where their engine is missing: Whisper voice-note transcription (needs a local Whisper model and `espeak-ng`) and reading a printed result sheet (needs Tesseract, which CI installs). CI runs the whole suite on Linux with PostgreSQL 17 on every pull request and passed on the final code. The latest CI run on the merged code (29 November) passed all 365, with one skipped where the Whisper engine is not installed.
 
 **Frontend checks.** `npm run lint`, `npm run typecheck`, `npm run build`, and `npm run check` (contrast, message keys, glyphs, privacy). There are no component unit tests.
 
-**Real-server browser tests: 35 tests in 16 files** in `frontend/e2e/observer-real/`, run against Django, PostgreSQL and Next with no mocks (the tests only cut the network the way a phone would). Run them with `npx playwright test -c e2e/observer-real` (set `EG_BASE`; see the header of its `playwright.config.ts`).
+**Real-server browser tests: 36 tests in 17 files** in `frontend/e2e/observer-real/`, run against Django, PostgreSQL and Next with no mocks (the tests only cut the network the way a phone would). Run them with `npx playwright test -c e2e/observer-real` (set `EG_BASE`; see the header of its `playwright.config.ts`).
 
 | Files | Tests | What they cover |
 |---|---|---|
@@ -283,6 +292,7 @@ cd frontend && npm run lint && npm run typecheck && npm run build
 | 14 | 2 | The on-screen phone (SMS report, status, USSD menu) and the public rumour check with the ask count |
 | 15 | 2 | Guide pages and Ask quotes show lists and inline code from the approved text without changing its wording; a list stays with the sentence that introduces it |
 | 16 | 3 | The observer app leads back to the website; the website follows a language chosen in the app, even on a page the browser kept; a language chosen on the website skips the app's language screen; a citizen sees one short intro before the first report, once |
+| 17 | 1 | The operations map shows reviewed reports by state with small numbers hidden |
 
 Counts per file come from the `test(` calls in each spec. **Demonstration screen check:** `node e2e/demo/verify.mjs` (from `frontend/`, with the demonstration stack running) opens each demo screen and prints PASS or FAIL; it is a smoke check, not part of CI. CI runs the backend tests, lint, typecheck and build; it does not run the browser tests.
 
@@ -318,4 +328,4 @@ The team used AI coding assistants. Every change was reviewed, tested and checke
 
 ## Licence
 
-Code is released under the licence in [`LICENSE`](LICENSE).
+Code is released under the MIT licence in [`LICENSE`](LICENSE). Documentation (`docs/`) and data (`data/`), including the synthetic datasets and evaluation sets, are released under [Creative Commons Attribution 4.0 (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/), as the challenge rules ask. The official starter-pack files keep the licence the organisers gave them.
