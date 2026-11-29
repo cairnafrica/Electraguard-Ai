@@ -217,16 +217,21 @@ class ObserverAuthTests(TestCase):
         self.assertFalse(other.get(ME).json()["authenticated"])
         self.assertEqual(self.post(SIGN_OUT, {"everywhere": True}).status_code, 204)
 
-    def test_legacy_staff_sign_in_is_disabled(self):
+    def test_legacy_staff_sign_in_keeps_browser_session_and_supports_everywhere(self):
         staff = User.objects.create_user(
             "staff@fictional.example", "synthetic-staff-password", role=User.Role.REVIEWER,
         )
+        old_phone = Client()
+        old_phone.force_login(staff)
         token = self.phone.get("/api/auth/csrf").json()["csrfToken"]
         signed_in = self.phone.post("/api/auth/sign-in", {
             "email": staff.email, "password": "synthetic-staff-password",
         }, HTTP_X_CSRFTOKEN=token)
-        self.assertEqual(signed_in.status_code, 403)
-        self.assertFalse(self.phone.get(ME).json()["authenticated"])
+        self.assertEqual(signed_in.status_code, 200)
+        self.assertFalse(signed_in.cookies[settings.SESSION_COOKIE_NAME]["max-age"])
+        self.assertEqual(self.phone.get(ME).json()["user"]["email"], staff.email)
+        self.assertEqual(self.post(SIGN_OUT, {"everywhere": True}).status_code, 204)
+        self.assertFalse(old_phone.get(ME).json()["authenticated"])
 
     def test_idle_and_absolute_expiry(self):
         self.assertEqual(self.activate().status_code, 200)
