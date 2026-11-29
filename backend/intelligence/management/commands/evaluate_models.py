@@ -40,6 +40,51 @@ def bootstrap_interval(rng, gold, choices, labels):
     return np.quantile(scores, [.025, .975])
 
 
+STOP_WORDS = {"a", "an", "and", "at", "are", "be", "being", "did", "for", "has", "have", "in", "is", "near", "no", "not",
+              "of", "on", "the", "to", "very", "which", "with", "<place>"}
+
+
+def keyword_baseline(train_rows, texts, fallback):
+    """The simplest honest comparison: pick the category whose training words overlap the report most."""
+    vocab = defaultdict(Counter)
+    for row in train_rows:
+        words = normalise_description(row["description"]).replace(".", " ").split()
+        vocab[category_label(row)].update(w for w in words if w not in STOP_WORDS)
+    picks = []
+    for text in texts:
+        words = set(normalise_description(text).replace(".", " ").split()) - STOP_WORDS
+        scores = {label: sum(1 for w in words if w in counts) for label, counts in vocab.items()}
+        best = max(scores.values()) if scores else 0
+        picks.append(fallback if best == 0 else sorted(l for l, s in scores.items() if s == best)[0])
+    return np.array(picks)
+
+
+def baseline_and_coverage(models, robust, gold, choices, probabilities, labels):
+    """Baselines on the robustness set, and the abstention trade-off at several thresholds."""
+    gold_array = np.array(gold)
+    majority = Counter(category_label(row) for row in models.train).most_common(1)[0][0]
+    majority_choices = np.array([majority] * len(gold))
+    keyword_choices = keyword_baseline(models.train, [row["description"] for row in robust], majority)
+    rows = [
+        ("Majority class (always \"" + majority + "\")", majority_choices),
+        ("Keyword overlap with the training templates", keyword_choices),
+        ("ElectraGuard triage model", choices),
+    ]
+    yield "**Baselines on the robustness set.** The same hand-written examples, scored three ways:\n\n" + table(
+        ["method", "accuracy", "macro-F1"],
+        [(name, f"{np.mean(pred == gold_array):.3f}", f"{f1_score(gold, pred, labels=labels, average='macro', zero_division=0):.3f}")
+         for name, pred in rows])
+    confidence = probabilities.max(axis=1)
+    curve = []
+    for threshold in (0.0, 0.15, 0.20, 0.25, 0.30, 0.35, models.abstain, 0.50):
+        keep = confidence >= threshold
+        acc = f"{np.mean(choices[keep] == gold_array[keep]):.3f}" if keep.any() else "n/a"
+        curve.append((f"{threshold:.2f}" + (" (chosen)" if threshold == models.abstain else ""), f"{keep.mean():.3f}", acc))
+    yield ("**Abstention trade-off.** Below the threshold the model says \"not sure\" and a person classifies the report. "
+           "Coverage is the share it classifies on its own; accuracy is on that share:\n\n"
+           + table(["threshold", "coverage", "accuracy on covered reports"], curve))
+
+
 def category_section(models, rng):
     category = models.category
     labels = list(category.classes_)
@@ -91,6 +136,7 @@ def category_section(models, rng):
     yield (f"**A3 abstention.** Threshold {models.abstain:.2f} chosen on {len(authored_rows('calibration'))} hand-written calibration "
            f"examples. On the robustness set the rate is {1-retained.mean():.3f}; retained accuracy "
            f"{'undefined' if accepted is None else f'{accepted:.3f}'}.")
+    yield from baseline_and_coverage(models, robust, gold, choices, probabilities, labels)
     failures = [f"- \"{row['description']}\" ({row['kind']}): gold {g}, predicted {c}, confidence {p:.2f}"
                 for row, g, c, p, keep in zip(robust, gold, choices, probabilities.max(axis=1), retained) if g != c or not keep]
     yield "Failure or abstention examples (robustness set):\n\n" + ("\n".join(failures[:12]) or "none")

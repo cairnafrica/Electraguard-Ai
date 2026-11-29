@@ -5,7 +5,7 @@
 **Date:** 2026-11-26  
 **Status:** Prototype
 
-> **In plain words:** ElectraGuard AI was tested on hand-written cases that are harder than the repetitive starter-pack templates. The category classifier scored 0.824 macro-F1 on 56 hand-written examples with paraphrases, typos, Pidgin and Hausa-Pidgin mixing (Pidgin slice 0.848 on 14 examples; code-switched slice 1.000 on only 7). The privacy engine found 96.3% of personal details and 99.8% of what it replaced was correct, on 308 hand-written items in five languages. The statistical surge detector cut false alarms from 120.33 to 0.39 per hour, but it also detected fewer planted surges (65%, against 100% for the old fixed threshold). All data is synthetic, so none of these numbers predicts accuracy on real reports.
+> **In plain words:** ElectraGuard AI was tested on hand-written cases that are harder than the repetitive starter-pack templates. The category classifier scored 0.824 macro-F1 on 56 hand-written examples, against 0.250 for a keyword baseline, with paraphrases, typos, Pidgin and Hausa-Pidgin mixing (Pidgin slice 0.848 on 14 examples; code-switched slice 1.000 on only 7). The privacy engine found 96.3% of personal details and 99.8% of what it replaced was correct, on 308 hand-written items in five languages. The statistical surge detector cut false alarms from 120.33 to 0.39 per hour, but it also detected fewer planted surges (65%, against 100% for the old fixed threshold). All data is synthetic, so none of these numbers predicts accuracy on real reports.
 
 ---
 
@@ -51,6 +51,8 @@ We compare our calibrated multi-task system against standard operational baselin
 ### 4.1 Category Triage (A1)
 - **Memorization Check (Held-out pack, n=80):** Category Macro-F1: `1.000` (leaky by construction).
 - **Robustness Benchmark (Headline, n=56):** Category Macro-F1: `0.824` (95% bootstrap confidence interval: `0.700` – `0.912`); Overall Accuracy: `0.821`.
+- **Against simple baselines, on the same 56 examples:** always guessing the most common category scores accuracy `0.143` (macro-F1 `0.036`); matching words against the training templates scores `0.268` (macro-F1 `0.250`); the triage model scores `0.821` (macro-F1 `0.824`).
+- **Abstention trade-off:** at the chosen threshold 0.40 the model classifies 55% of these reports itself, all correctly, and refers the rest to a person; at 0.35 it classifies 71% at 95% accuracy; at 0.25, 91% at 84%. The full table is in `docs/eval/results.md`. A coordinator can choose the trade-off; the default favours never filing a report under the wrong heading.
 
 **Per-Category Performance on Robustness Benchmark:**
 | Category | Precision | Recall | F1 | Support |
