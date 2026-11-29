@@ -282,7 +282,7 @@
       "title": "Make your own PIN",
       "body": "Pick 6 numbers wey you go remember. No use your birthday or 123456. No share am with anybody.",
       "newLabel": "New PIN",
-      "confirmLabel": "Type the new PIN again",
+      "confirmLabel": "Type the new PIN again make we confirm",
       "rules": {
         "six": "6 numbers",
         "notSimple": "No easy to guess, like 123456 or year wey you born",
@@ -353,7 +353,7 @@
     "fix": "Fix am",
     "purpose": "Report wetin you see for your polling unit. Every report dey help build better Naija.",
     "tasks": "Wetin you fit do",
-    "allReports": "See all my reports",
+    "allReports": "See all the report wey I don send",
     "outboxTitle": "E dey wait to send",
     "outboxOrder": "Reports go send one by one, as you make dem.",
     "outboxLabel": "{count, plural, one {# report dey wait to send} other {# reports dey wait to send}}",
@@ -401,7 +401,7 @@
     "hint": "Danger mean say somebody fit get hurt now.",
     "yes": "Yes, somebody dey for danger",
     "no": "No",
-    "error": "Choose Yes or No.",
+    "error": "Pick Yes or No.",
     "emergency": {
       "title": "First, make you dey safe",
       "step1": "Comot from the danger. Go safe place.",
@@ -415,7 +415,7 @@
   },
   "o07": {
     "title": "Where e happen?",
-    "searchLabel": "Polling unit code or name",
+    "searchLabel": "Polling unit code or the name",
     "searchHint": "Example: KN-04-07-012",
     "orChoose": "Or choose am one by one",
     "state": "State",
@@ -626,7 +626,7 @@
       "formalQuestion": "Question",
       "label": "Write message",
       "send": "Send your message",
-      "attach": "Add photo or voice",
+      "attach": "Put photo or voice",
       "queued": "E dey this phone",
       "notAssigned": "Dem never give am to any reviewer yet. You fit still write. The reviewer go see am.",
       "loading": "We dey get messages",
@@ -663,7 +663,7 @@
     "receivedLabel": "Dem receive am",
     "withdrawnLabel": "You don withdraw am",
     "view": "Open {kind, select, photo {photo} video {video} other {voice note}} {n}",
-    "add": "Add photo, video or voice",
+    "add": "Put photo, video or voice",
     "addOffline": "You need network to add file to report wey don send.",
     "tooLong": "Make e no pass 2000 letters.",
     "writesRefused": "This report no dey take message again. We keep your text below so you fit copy am.",
@@ -753,7 +753,7 @@
     "answer": {
       "notSeen": "I no see am"
     },
-    "answerInvalid": "Choose one of the answers.",
+    "answerInvalid": "Pick one of the answer dem.",
     "unitRequired": "Choose the polling unit wey you dey. Ward alone no reach here.",
     "unansweredHint": "You fit send now and fill the rest later, or go back and answer dem.",
     "desc": {
@@ -782,7 +782,7 @@
       "reading": "We dey read the numbers from the photo",
       "readFailed": "We no fit read the numbers. Abeg type dem from the sheet.",
       "offline": "Network no dey, so we no fit read the photo now. Abeg type the numbers from the sheet.",
-      "skip": "Type the numbers instead",
+      "skip": "Type the number dem yourself",
       "alt": "Photo of the result sheet wey dem paste",
       "view": "Look the photo",
       "tooBig": "This photo too big. Snap am again small far.",
@@ -804,7 +804,7 @@
       "checkThis": "Check this number",
       "required": "Type the number wey dey the sheet. Type 0 if the sheet show 0.",
       "groupVoters": "Voters and ballot papers",
-      "groupParties": "Votes for each party"
+      "groupParties": "Vote wey each party get"
     },
     "confirm": "I don check every number with the sheet wey dem paste",
     "confirmError": "Tick the box after you don check every number.",
@@ -902,7 +902,7 @@
     "version": "version {version}",
     "openSourceNamed": "Open {title}",
     "noGuides": "No guide dey saved for this phone yet. Dem go save when you open dem with network.",
-    "answered": "From the approved guides"
+    "answered": "From the guide dem wey we don approve"
   },
   "o20": {
     "title": "Settings",
@@ -911,7 +911,7 @@
       "change": "Change PIN",
       "currentLabel": "The PIN wey you dey use now",
       "newLabel": "New PIN",
-      "confirmLabel": "Type the new PIN again",
+      "confirmLabel": "Type the new PIN again make we confirm",
       "save": "Save new PIN",
       "saved": "We don save your new PIN.",
       "wrongCurrent": "Your current PIN no correct.",
@@ -1081,7 +1081,7 @@
   "s01": {
     "enrolScan": "Use your authenticator app to scan this code.",
     "enrolTypeKey": "Or type this key put for the app.",
-    "qrLabel": "QR code for your authenticator app",
+    "qrLabel": "QR code for the app wey dey give you code",
     "qrUnavailable": "The QR code no show. Type the key wey dey below instead.",
     "codePaste": "You fit paste the whole code.",
     "footer": "Na for reviewers and coordinators of observation organisation. Observers dey sign in for the app with their observer code.",
@@ -1109,8 +1109,8 @@
     "enrolSecretCopy": "Copy key",
     "enrolSecretCopied": "E don copy",
     "enrolUriLabel": "Authenticator link",
-    "enrolCodeLabel": "Enter the 6-digit code to confirm",
-    "enrolConfirm": "Confirm and sign in",
+    "enrolCodeLabel": "Put the 6-number code make we confirm",
+    "enrolConfirm": "Confirm am and enter",
     "inviteTitle": "Accept staff invitation",
     "inviteSubtitle": "Choose strong password for your account.",
     "newPasswordLabel": "New password",
@@ -1247,8 +1247,8 @@
     },
     "originalText": "Original description",
     "language": "Language: {lang}",
-    "translation": "Machine translation. Check the original.",
-    "translationNotice": "Machine translation. Check the original.",
+    "translation": "Na machine translate am. Check the original.",
+    "translationNotice": "Na machine translate am. Check the original.",
     "redaction": {
       "title": "Hide people names",
       "hint": "Select text for the description to hide names before you publish or share.",
@@ -1340,7 +1340,7 @@
       "keptSeparate": "Dem keep am separate"
     },
     "resultSheet": {
-      "title": "Result sheet consistency check",
+      "title": "Check say the result sheet number dem gree",
       "disclaimer": "Na consistency check for review. E no be result.",
       "entryMethod": "How dem enter am: {method}",
       "flags": "Problems wey we see",
@@ -1521,7 +1521,7 @@
     "lgaBreakdown": {
       "title": "Reports by LGA",
       "count": "{count} reports ({urgent} urgent)",
-      "viewMap": "Map view (LGA level)",
+      "viewMap": "See am for map (LGA level)",
       "viewTable": "Table view"
     },
     "filterDate": "Day",
@@ -1653,7 +1653,7 @@
       "yo": "Yorùbá",
       "ig": "Igbo"
     },
-    "imageHint": "JPEG, PNG or WebP, 5 MB or less.",
+    "imageHint": "JPEG, PNG or WebP, e no pass 5 MB.",
     "imageChoose": "Pick image",
     "imageRemove": "Comot image",
     "needTextOrImage": "Write di claim or add image.",
@@ -1728,7 +1728,7 @@
     "title": "Publish snapshots",
     "subtitle": "Public totals, with small numbers hidden to protect privacy",
     "createTitle": "Preview new release",
-    "cutoffLabel": "Cutoff time (West Africa Time)",
+    "cutoffLabel": "Time wey e go close (West Africa Time)",
     "cutoffHint": "Reports wey close after dis time no go enter. Pick time wey pass at least {minutes} minutes, or leave am empty make we use di latest time wey dem allow.",
     "createButton": "Make preview",
     "scheduleTitle": "Release every hour",
@@ -1995,7 +1995,7 @@
     "confirmPrint": {
       "title": "Print cards for {label}?",
       "body": "Print go make new setup PIN for the {count, plural, one {# code wey never claim} other {# codes wey never claim}} for this batch. The old PINs for those codes go stop work. Active and revoked codes no go change.",
-      "confirm": "Reset PINs and print"
+      "confirm": "Reset the PIN dem and print"
     },
     "cancel": "Cancel",
     "retry": "Try am again",
@@ -2142,13 +2142,13 @@
       "confirm": "Shorten am and delete"
     },
     "scheduleCard": {
-      "title": "Election day and public delay",
+      "title": "Election day and how long public go wait",
       "electionDay": "Election day",
       "electionDayHint": "No must. Leave am empty until the date set.",
       "delay": "Public delay (minutes)",
       "delayHint": "Public figures go only use reports wey reach this old. From 60 to 1,440 minutes.",
       "delayError": "Put whole number from 60 to 1,440.",
-      "save": "Save date and delay"
+      "save": "Save the date and the waiting time"
     },
     "partiesCard": {
       "title": "Party labels",
@@ -2334,7 +2334,7 @@
       "emptyHint": "Total go show here after reviewers finish reports, at least 60 minutes after.",
       "how": "How dem dey publish results",
       "unavailable": "Results no fit load now.",
-      "open": "See results by state"
+      "open": "See result by state"
     },
     "how": {
       "1": "You report wetin you see, for your own language. If network no dey, e go still send when network come back.",
@@ -2489,9 +2489,9 @@
     "hint": "Example: How I go take check my report?",
     "ask": "Ask",
     "asking": "E dey find answer",
-    "tooShort": "Write at least 3 letters.",
+    "tooShort": "Write at least 3 letter.",
     "tooLong": "No pass 500 letters.",
-    "answered": "From the approved guides",
+    "answered": "From the guide dem wey we don approve",
     "source": "Where e come from: {title}, {section}",
     "version": "Version wey dem approve: {version}",
     "openSource": "Read am for the guide",
