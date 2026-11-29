@@ -100,6 +100,9 @@ class RecordingTests(TestCase):
         )
 
     def setUp(self):
+        from staff.test_support import install_verified_staff_login
+
+        install_verified_staff_login(self.client)
         directory = TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         setting = override_settings(PRIVATE_MEDIA_ROOT=Path(directory.name))
