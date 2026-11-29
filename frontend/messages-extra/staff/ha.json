@@ -5,7 +5,8 @@
       "empty": "Babu shafin da ya dace.",
       "heading": "Zirga-zirgar ma'aikata",
       "goToCase": "Bude kara {ref}",
-      "shortcutHint": "Ctrl+K"
+      "shortcutHint": "Ctrl+K",
+      "helpShortcut": "Bude menu na zirga-zirga"
     }
   },
   "s05": {
@@ -49,6 +50,9 @@
   "s07": {
     "exclusions": {
       "simulated": "{count, plural, one {# rahoton gwaji da aka cire} other {# rahotannin gwaji da aka cire}}"
+    },
+    "errors": {
+      "tooFewNewReports": "Ana bukatar akalla karin rahotanni 5 da aka duba kafin fitarwa don kada a gane rahoto guda."
     }
   }
 }

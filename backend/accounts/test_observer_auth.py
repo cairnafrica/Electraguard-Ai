@@ -128,6 +128,17 @@ class ObserverAuthTests(TestCase):
         replacement = output.getvalue().split()[1]
         self.assertEqual(self.sign_in(pin=replacement).json()["status"], "pin_setup_required")
 
+    def test_reset_allows_immediate_sign_in_from_same_ip_after_5_failure_lock(self):
+        for _ in range(4):
+            self.assertEqual(self.sign_in(pin="99128642").status_code, 401)
+        self.assertEqual(self.sign_in(pin="99128642").status_code, 423)
+        output = StringIO()
+        call_command("reset_observer_pin", self.code, stdout=output)
+        replacement = output.getvalue().split()[1]
+        res = self.sign_in(pin=replacement)
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.json()["status"], "pin_setup_required")
+
     def test_ip_rate_limit_and_csrf(self):
         self.assertEqual(self.phone.post(SIGN_IN, {}, content_type="application/json").json()["error"]["code"], "csrf_failed")
         for _ in range(30):

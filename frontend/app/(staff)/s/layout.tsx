@@ -19,6 +19,7 @@ import {
   UsersIcon,
 } from "../../../ui/icons";
 import { StaffHeaderProvider, useStaffHeaderState } from "./_lib/header";
+import { useStaffT } from "./_lib/staffText";
 import { StaffCommandPalette } from "./_ui";
 
 /** Section titles by route: the heading and the group it sits in. */
@@ -49,6 +50,7 @@ function StaffFrame({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const t = useT();
+  const ts = useStaffT();
   const { title: pageTitle, setSearch } = useStaffHeaderState();
 
   const [me, setMe] = useState<MeResponse | null>(null);
@@ -193,6 +195,7 @@ function StaffFrame({ children }: { children: ReactNode }) {
       intake={user ? { paused: user.organisation.intake_paused, href: "/s/admin/settings" } : undefined}
       user={user ? { name: user.display_name ?? user.email ?? t("staff.roles.reviewer"), role: primaryRole ? t(`staff.roles.${primaryRole}`) : "" } : undefined}
       onSignOut={handleSignOut}
+      extraShortcuts={[[ts("s00.cmd.shortcutHint"), ts("s00.cmd.helpShortcut")]]}
       onSearch={(query) => {
         setSearch(query);
         // Reviewers search their own cases in the queue; coordinators search every case on Assign.

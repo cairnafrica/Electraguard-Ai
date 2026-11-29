@@ -28,13 +28,24 @@ SCHEDULE = [
 
 
 @transaction.atomic
-def _should_run(cmd, interval, now_ts):
+def _is_due(cmd, interval, now_ts):
     row = locked_throttle("scheduler-run", cmd)
     last = row.attempts[0] if row.attempts else None
-    if last is not None and now_ts - last < interval:
-        return False
-    row.attempts = [now_ts]
+    return last is None or now_ts - last >= interval
+
+
+@transaction.atomic
+def _stamp(cmd, ts):
+    row = locked_throttle("scheduler-run", cmd)
+    row.attempts = [ts]
     row.save(update_fields=["attempts", "updated_at"])
+
+
+def _should_run(cmd, interval, now_ts):
+    """Kept for callers/tests: check due and stamp immediately."""
+    if not _is_due(cmd, interval, now_ts):
+        return False
+    _stamp(cmd, now_ts)
     return True
 
 
@@ -42,7 +53,7 @@ def run_due_jobs(now_ts=None):
     if now_ts is None:
         now_ts = timezone.now().timestamp()
     for interval, cmd in SCHEDULE:
-        if not _should_run(cmd, interval, now_ts):
+        if not _is_due(cmd, interval, now_ts):
             continue
         try:
             if cmd == "send_channel_sms":
@@ -54,6 +65,9 @@ def run_due_jobs(now_ts=None):
                 call_command(cmd)
         except Exception:
             LOG.exception("Scheduled job %s failed", cmd)
+            _stamp(cmd, now_ts - interval + 300)
+        else:
+            _stamp(cmd, now_ts)
 
 
 class Command(BaseCommand):

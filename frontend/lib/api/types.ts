@@ -1548,10 +1548,12 @@ export interface PublicSnapshot {
   cutoff: DateTimeString;
   delay_minutes: number;
   total: Cell;
+  held_small_change?: boolean;
   by_state: Array<{
     state_code: StateCode;
     state_name: string;
     total: Cell;
+  held_small_change?: boolean;
     by_category: Partial<Record<SuggestedCategory, Cell>>;
   }>;
   outcomes: Array<

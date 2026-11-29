@@ -474,6 +474,10 @@ function Detail({ record, onApprove, onDiscard }: { record: SnapshotRecord; onAp
         ) : null}
       </header>
 
+      {draft && record.preview.held_small_change ? (
+        <Banner tone="attn" title={ts("s07.errors.tooFewNewReports")} />
+      ) : null}
+
       <div className={styles.split}>
         <section className={styles.excluded} aria-labelledby={`${titleId}-left`} data-testid="s07-exclusions">
           <h3 id={`${titleId}-left`} className={styles.miniTitle}>{t("s07.exclusions.title")}</h3>

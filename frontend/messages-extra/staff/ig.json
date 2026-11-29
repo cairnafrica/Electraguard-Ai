@@ -5,7 +5,8 @@
       "empty": "Enweghị ihu dabara adaba.",
       "heading": "Ntugharị ndị ọrụ",
       "goToCase": "Mepee ikpe {ref}",
-      "shortcutHint": "Ctrl+K"
+      "shortcutHint": "Ctrl+K",
+      "helpShortcut": "Mepee nhọrọ ntugharị"
     }
   },
   "s05": {
@@ -49,6 +50,9 @@
   "s07": {
     "exclusions": {
       "simulated": "{count, plural, one {# akụkọ ọzụzụ ewepụrụ} other {# akụkọ ọzụzụ ewepụrụ}}"
+    },
+    "errors": {
+      "tooFewNewReports": "Ọ dịkarịa ala akụkọ 5 ọzọ a nyochara ka achọrọ tupu ebipụta ka a ghara ịhọpụta otu akụkọ."
     }
   }
 }

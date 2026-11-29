@@ -5,7 +5,8 @@
       "empty": "Ko si oju-iwe to baamu.",
       "heading": "Lilọ kiri oṣiṣẹ",
       "goToCase": "Ṣii ọran {ref}",
-      "shortcutHint": "Ctrl+K"
+      "shortcutHint": "Ctrl+K",
+      "helpShortcut": "Ṣii akojọ lilọ kiri"
     }
   },
   "s05": {
@@ -49,6 +50,9 @@
   "s07": {
     "exclusions": {
       "simulated": "{count, plural, one {# ijabọ idanwo ti a yọkuro} other {# awọn ijabọ idanwo ti a yọkuro}}"
+    },
+    "errors": {
+      "tooFewNewReports": "O kere ju awọn ijabọ 5 sii ti a ṣe ayẹwo ni a nilo ki a to ṣe atẹjade ki a ma ba le mu ijabọ kan."
     }
   }
 }

@@ -36,6 +36,10 @@ def publish_due(organisation_id, now):
         )
         return
     snapshot = create_snapshot(organisation, approver, latest_cutoff(organisation, now))
+    if snapshot.preview.get("held_small_change"):
+        snapshot.delete()
+        schedule.save(update_fields=["last_attempt_at"])
+        return
     publish(snapshot, approver, automatic=True)
     schedule.save(update_fields=["last_attempt_at"])
 
