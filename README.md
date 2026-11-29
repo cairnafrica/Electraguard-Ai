@@ -328,4 +328,4 @@ The team used AI coding assistants. Every change was reviewed, tested and checke
 
 ## Licence
 
-Code is released under the licence in [`LICENSE`](LICENSE).
+Code is released under the MIT licence in [`LICENSE`](LICENSE). Documentation (`docs/`) and data (`data/`), including the synthetic datasets and evaluation sets, are released under [Creative Commons Attribution 4.0 (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/), as the challenge rules ask. The official starter-pack files keep the licence the organisers gave them.
