@@ -29,6 +29,7 @@ Reviewing cases, assigning, operations, check-ins, the rumour desk, publishing r
 * [`submission/EVALUATION.md`](submission/EVALUATION.md): measured results and their limits
 * [`submission/MODEL_CARD.md`](submission/MODEL_CARD.md), [`submission/DATASHEET.md`](submission/DATASHEET.md)
 * [`submission/THREAT_MODEL.md`](submission/THREAT_MODEL.md), [`submission/SAFETY_AND_LIMITATIONS.md`](submission/SAFETY_AND_LIMITATIONS.md)
+* [`submission/SECURITY_ASSESSMENT.md`](submission/SECURITY_ASSESSMENT.md), [`submission/DPIA.md`](submission/DPIA.md), [`submission/RESILIENCE.md`](submission/RESILIENCE.md)
 * [`submission/VIDEO_SCRIPT.md`](submission/VIDEO_SCRIPT.md)
 
 ### Engineers and operators
@@ -58,8 +59,11 @@ Screenshots in the guides are from the current "Ink and Paper" interface, captur
 |---|---|---|
 | [`PROBLEM.md`](submission/PROBLEM.md) | Judges, public | The problems in election observation that the project addresses. |
 | [`ARCHITECTURE.md`](submission/ARCHITECTURE.md) | Engineers | Components, data flow, models, human-oversight points, deployment (Next.js 16, Django 5.2, PostgreSQL 17). |
-| [`SAFETY_AND_LIMITATIONS.md`](submission/SAFETY_AND_LIMITATIONS.md) | Judges, privacy reviewers | Risk register, privacy design, known limits, conditions before any field use. |
+| [`SAFETY_AND_LIMITATIONS.md`](submission/SAFETY_AND_LIMITATIONS.md) | Judges, privacy reviewers | Risk register, privacy design, known limits, conditions before any field use, mapping to INEC's AI principles. |
 | [`THREAT_MODEL.md`](submission/THREAT_MODEL.md) | Security reviewers | STRIDE and LINDDUN tables with code paths, tests and residual risk. |
+| [`SECURITY_ASSESSMENT.md`](submission/SECURITY_ASSESSMENT.md) | Security reviewers | OWASP ASVS 4.0.3 Level 2 self-assessment: 43 of 51 controls met, 5 partly, 3 not met. |
+| [`DPIA.md`](submission/DPIA.md) | Privacy and legal reviewers | Data protection impact assessment in the NDPA 2023 shape: data inventory, lawful basis options, risks, gaps before going live. |
+| [`RESILIENCE.md`](submission/RESILIENCE.md) | Operators, security reviewers | Failure drills (offline, lost replies, worker down, backup and restore, rollback) with links to CI runs. |
 | [`MODEL_CARD.md`](submission/MODEL_CARD.md) | ML reviewers | The assistive models and rules, their measured results and limits. |
 | [`DATASHEET.md`](submission/DATASHEET.md) | Researchers | The six synthetic or hand-written datasets. |
 | [`EVALUATION.md`](submission/EVALUATION.md) | Judges | Seed-42 results: category macro-F1 0.824 on the robustness set, redaction recall 96.3%, surge detector 13 of 20 planted surges with 0.39 false alarms an hour. |
