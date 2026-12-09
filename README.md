@@ -337,7 +337,10 @@ python scripts/eval/claim_matching.py      # rumour matching
 - [`docs/demo/RUN-THE-DEMO.md`](docs/demo/RUN-THE-DEMO.md): run the demonstration on one Windows laptop
 - [`docs/demo/DEMO-DAY.md`](docs/demo/DEMO-DAY.md): the five-minute live run, what to do if a step fails, and answers to likely judge questions
 - [`docs/reviews/2026-11-26-final-verification.md`](docs/reviews/2026-11-26-final-verification.md): final accessibility and layout verification
-- Guides: [`observer`](docs/guides/observer-guide.md), [`citizen`](docs/guides/citizen-guide.md), [`staff`](docs/guides/staff-guide.md), [`glossary`](docs/guides/glossary.md)
+- Guides: [`observer`](docs/guides/observer-guide.md), [`citizen`](docs/guides/citizen-guide.md), [`staff`](docs/guides/staff-guide.md), [`glossary`](docs/guides/glossary.md), [`polling-day walkthrough`](docs/guides/polling-day-walkthrough.md)
+- [`docs/submission/EVALUATION_PAPER.md`](docs/submission/EVALUATION_PAPER.md): the evaluation as a short paper
+- [`docs/submission/POLICY_BRIEF.md`](docs/submission/POLICY_BRIEF.md): what AI should and should not do in election observation
+- [`docs/submission/SUSTAINABILITY.md`](docs/submission/SUSTAINABILITY.md): who runs it, costs, licences, maintenance, handover, funding options
 - [`docs/submission/ARCHITECTURE.md`](docs/submission/ARCHITECTURE.md), [`API_REFERENCE.md`](docs/submission/API_REFERENCE.md), [`THREAT_MODEL.md`](docs/submission/THREAT_MODEL.md), [`SAFETY_AND_LIMITATIONS.md`](docs/submission/SAFETY_AND_LIMITATIONS.md), [`MODEL_CARD.md`](docs/submission/MODEL_CARD.md), [`DATASHEET.md`](docs/submission/DATASHEET.md), [`EVALUATION.md`](docs/submission/EVALUATION.md), [`VIDEO_SCRIPT.md`](docs/submission/VIDEO_SCRIPT.md)
 
 ---
