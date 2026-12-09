@@ -39,6 +39,17 @@ class Claim(OrganisationOwned):
         indexes = [models.Index(fields=["organisation", "-created_at"])]
 
 
+class ReviewedPhoto(OrganisationOwned):
+    """Perceptual hash of the photo on a claim whose response a coordinator approved."""
+
+    claim = models.OneToOneField(Claim, on_delete=models.CASCADE, related_name="reviewed_photo")
+    photo_hash = models.CharField(max_length=16)
+    approved_at = models.DateTimeField()
+
+    class Meta:
+        indexes = [models.Index(fields=["organisation"])]
+
+
 class ClaimAskHour(OrganisationOwned):
     claim = models.ForeignKey(Claim, on_delete=models.CASCADE, related_name="ask_hours")
     hour = models.DateTimeField()

@@ -140,6 +140,9 @@ Missing an urgent case carries high democratic and human safety costs. The model
 - **What they do:** the server keeps a clock per active case with a target (urgent 15 minutes, high 60, normal 240, low 480, reply to a reporter 120; configurable per organisation). A clock is on time, due soon (25% or less left) or overdue. A sweep (`sweep_review_clocks` in `backend/clocks/sweep.py`) raises one alert per overdue clock.
 - **Evidence:** unit tests in `backend/clocks/tests.py`. There is no benchmark, so no accuracy figure is reported. The staff screens in this build do not show a countdown.
 
+### 4.11 Recycled-Photo Check (pHash, 64 bits)
+Measured on 40 synthetic photos (`backend/rumours/test_recycled_photos.py`), as Hamming distance from the original out of 64 bits: JPEG quality 30 re-encode up to 2; half-size copy up to 2; light crop (5% of the width and height removed) up to 10 in the worst seed tried; mirrored copy 28 to 30 (not matched); different photos 22 at the closest. The threshold of 12 sits between the worst crop and the closest different photo. Synthetic images are smoother than real photographs, so the margin on real photos is untested.
+
 ---
 
 ## 5. Human-in-the-Loop Impact

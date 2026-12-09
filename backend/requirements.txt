@@ -32,3 +32,6 @@ typing-extensions==4.16.0
 cryptography==50.0.2
 scikit-learn==1.9.1
 pytesseract==0.3.13
+ImageHash==4.3.2
+PyWavelets==1.10.0
+scipy==1.18.1
