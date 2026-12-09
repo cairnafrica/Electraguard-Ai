@@ -150,7 +150,7 @@ def urgency_section(models):
     yield (f"Urgent means severity 3 or 4 in the pack. Missing an urgent case is the costly error, so the cut-off is "
            f"the highest severity probability whose recall on the validation split ({len(models.validation)} incidents) reaches "
            f"{URGENCY_RECALL_TARGET:.0%}; it is {models.urgency_threshold:.3f} and was never tuned on the held-out incidents. "
-           "Rules lift urgency regardless of the model: danger now (+5), threats or violence (+3), a high severity score (+3), "
+           "Rules lift urgency regardless of the model: danger now (+5), threats or violence (+3), a high severity score (+3), a danger word in the text (+3), "
            "firsthand, evidence attached and a local spike (+1 each); score 3 or more is urgent, 2 is high.")
 
     def predict(rows):

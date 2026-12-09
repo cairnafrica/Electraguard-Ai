@@ -1,7 +1,6 @@
 """Public rumour check endpoints (CHK-01, CHK-02) and shared SMS CHECK helpers."""
 
 import hashlib
-import re
 from unicodedata import category as unicode_category, normalize
 
 from django.conf import settings
@@ -16,6 +15,7 @@ from accounts.observer_auth import endpoint, error, validation
 from accounts.observer_credentials import client_address, rate_limit
 from phone_channels.intake import public_organisation
 from privacy.redactor import redact
+from reports.danger import has_danger_signal
 from reports.idempotency import lock_key, request_digest
 from reports.models import Report
 from staff.fields import category as report_category, is_incident, text_field
@@ -23,20 +23,6 @@ from staff.fields import category as report_category, is_incident, text_field
 from .matching import match_approved, match_existing
 from .models import Claim, ClaimAskHour, PublicCheckRequest
 from .views import LANGUAGES, assessment
-
-SAFETY_TERMS = {
-    "violence", "attack", "attacking", "attacked", "killed", "kill", "killing",
-    "shooting", "shot", "gunfire", "gunmen", "thugs", "bandits", "bomb",
-    "machete", "arson", "burning", "bleeding", "injured", "danger", "emergency",
-}
-SAFETY_PATTERN = re.compile(
-    r"\b(" + "|".join(sorted(SAFETY_TERMS)) + r")\b",
-    re.IGNORECASE,
-)
-
-
-def has_danger_signal(text: str) -> bool:
-    return bool(text and SAFETY_PATTERN.search(text))
 
 
 def _salted_hash(prefix: str, value: str) -> str:

@@ -6,6 +6,7 @@ from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
 
+from reports.danger import has_danger_signal
 from reports.models import Report, Triage, TriageMatch
 from privacy.redactor import safe_text
 
@@ -32,13 +33,14 @@ def burst(count, history, windows=BASELINE_WINDOWS):
     return count >= max(4, 3 * baseline), baseline
 
 
-def urgency(details, category, evidence, cluster, severity, threshold=.5):
+def urgency(details, category, evidence, cluster, severity, threshold=.5, danger_words=False):
     """Score rules plus the text model's severity probability. Missing an urgent case costs most, so
     each strong signal (danger, violence, a high severity score) is enough on its own."""
     factors = [
         (details.get("danger_now") is True, 5, "Immediate danger reported"),
         (category == "intimidation_violence", 3, "Threats or violence reported"),
         (severity >= threshold, 3, "Text resembles higher-severity reports"),
+        (danger_words, 3, "Text mentions weapons, violence or injury"),
         (details.get("firsthand") is True, 1, "Seen firsthand"),
         (evidence, 1, "Evidence attached"),
         (cluster, 1, "Local spike in similar reports"),
@@ -140,7 +142,7 @@ def write_suggestions(report, job):
         "urgency": {"decision": None, "corrected_value": None, **urgency(details, value or details.get("category_observer"),
                            report.attachments.filter(organisation_id=report.organisation_id).exists()
                            or report.media_items.filter(organisation_id=report.organisation_id).exists(),
-                           cluster, risk, models.urgency_threshold)},
+                           cluster, risk, models.urgency_threshold, has_danger_signal(description))},
     }
     job.status = Triage.Status.READY
     job.method_version = VERSIONS["category"]

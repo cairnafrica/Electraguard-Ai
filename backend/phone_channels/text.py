@@ -1,4 +1,4 @@
-from unicodedata import normalize
+from unicodedata import category, normalize
 
 LANGUAGES = ("en", "pcm", "ha", "yo", "ig")
 CATEGORIES = (
@@ -66,6 +66,15 @@ CHECK_QUEUED_REPLY = {
     "yo": "A ko ti sise. A ti gba ibeere re sinu atokun fun atunyewo.",
     "ig": "Achọpụtabeghị ya. Anyị ederede ajụjụ gị maka nyocha.",
 }
+
+
+def has_control_characters(value):
+    """Control and format characters (bells, escapes, zero-width and bidirectional overrides)."""
+    return any(category(char) in {"Cc", "Cf"} for char in value)
+
+
+def without_control_characters(value):
+    return " ".join("".join(" " if has_control_characters(char) else char for char in value).split())
 
 
 def ascii_text(value):
