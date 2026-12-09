@@ -298,7 +298,7 @@ cd frontend && npm run lint && npm run typecheck && npm run build
 ```
 **Backend tests.** The suite for the 16 apps above contains **407 tests** (9 December, a run of the whole suite and a count of `def test_` in the test files agree). Per app: accounts 37, approved_answers 14, clocks 18, config 6, discussions 9, intelligence 11, notices 20, ops 20, phone_channels 21, privacy 26, publicdata 9, reports 107, rumours 37, security 6, staff 66 (`reference` has none). Some tests skip themselves on purpose:
 - Whisper voice-note transcription needs a local Whisper model and `espeak-ng`; reading a printed result sheet needs Tesseract, which CI installs.
-- The rumour tests on the real models run only when `RUMOUR_MODEL_DIR` (LaBSE) or `RUMOUR_TRANSLATION_DIR` (NLLB translation) points at the downloaded model.
+- The rumour tests on the real models run only when `RUMOUR_MODEL_DIR` (LaBSE) `RUMOUR_TRANSLATION_DIR` (NLLB translation) or `RUMOUR_SPEECH_DIR` (MMS-TTS voices) points at the downloaded model.
 - Five red-team cases are known redaction misses, kept in the suite as skips with the reason written in the test (for example digits spelled out as words), so they stay visible ([`docs/eval/red-team.md`](docs/eval/red-team.md)).
 
 CI runs the whole suite on Linux with PostgreSQL 17 on every pull request. On 9 December it passed on the merged code, and the suite also passed four runs in a row on this machine.

@@ -2753,6 +2753,11 @@
       "title": "Heard a rumour?",
       "body": "Check it against answers our reviewers approved.",
       "link": "Check a rumour"
+    },
+    "listen": {
+      "button": "Listen",
+      "label": "Listen to the answer",
+      "failed": "The audio could not play. Read the answer above."
     }
   },
   "notice": {

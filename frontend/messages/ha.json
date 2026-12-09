@@ -2754,6 +2754,11 @@
       "title": "Ka ji jita-jita?",
       "body": "Ka duba ta da amsoshin da masu bitar mu suka amince da su.",
       "link": "Duba jita-jita"
+    },
+    "listen": {
+      "button": "Saurara",
+      "label": "Saurari amsar",
+      "failed": "Ba a iya kunna sautin ba. Karanta amsar a sama."
     }
   },
   "notice": {

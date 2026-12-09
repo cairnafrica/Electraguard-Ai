@@ -58,6 +58,18 @@
   overflow-wrap: anywhere;
 }
 
+.listen {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-3);
+  margin-block-start: var(--s-3);
+}
+
+.player {
+  width: 100%;
+  max-width: 100%;
+}
+
 .note {
   margin: 0;
   padding: var(--s-3);
