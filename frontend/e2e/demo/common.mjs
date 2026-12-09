@@ -9,8 +9,8 @@ import { chromium } from "@playwright/test";
 export const BASE = process.env.EG_BASE ?? "http://localhost:3382";
 const REPO = resolve(import.meta.dirname, "../../..");
 export const SIGNINS = process.env.EG_SIGNINS ?? resolve(REPO, "..", "demo-signins.json");
-const venv = join(REPO, "backend/.venv/Scripts/python.exe");
-export const PYTHON = process.env.EG_PYTHON ?? (existsSync(venv) ? venv : "python");
+const venv = ["backend/.venv/Scripts/python.exe", "backend/.venv/bin/python"].map((p) => join(REPO, p)).find(existsSync);
+export const PYTHON = process.env.EG_PYTHON ?? venv ?? "python";
 
 export const signins = () => JSON.parse(readFileSync(SIGNINS, "utf8"));
 

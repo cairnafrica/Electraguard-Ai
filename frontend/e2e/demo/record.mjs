@@ -3,7 +3,7 @@
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import { BASE, PYTHON, signins, staffSignIn } from "./common.mjs";
-import { beat, clip, mark, stateFor, tap, typeSlowly } from "./recorder.mjs";
+import { OUT, beat, clip, mark, stateFor, tap, typeSlowly } from "./recorder.mjs";
 
 const REPO = join(import.meta.dirname, "../../..");
 const query = (code) => execFileSync(PYTHON, ["manage.py", "shell", "-c", code], { cwd: join(REPO, "backend"), encoding: "utf8" }).trim().split("\n").pop();
@@ -114,12 +114,29 @@ const clips = {
   },
   async "01b-check-rumour"() {
     await clip("01b-check-rumour", {}, async (page) => {
+      const ask = async (question, reply) => {
+        await page.getByTestId("check-text").fill("");
+        await typeSlowly(page, page.getByTestId("check-text"), question, 55);
+        await tap(page, page.getByTestId("check-submit"), { after: 3500 });
+        await page.getByTestId(reply).waitFor({ timeout: 60000 });
+        await page.getByTestId("check-result").scrollIntoViewIfNeeded();
+      };
       await page.goto(BASE + "/check");
-      await beat(page, 2000);
-      await typeSlowly(page, page.getByTestId("check-text"), "Voting has been moved to Saturday in Kano", 60);
-      await tap(page, page.getByTestId("check-submit"), { after: 4500 });
-      await page.getByTestId("check-result").scrollIntoViewIfNeeded();
+      await beat(page, 1800);
+      // The same question in Hausa finds the approved Kano answer.
+      mark("hausa");
+      await ask("An daga zabe zuwa ranar Asabar a Kano?", "check-checked");
       await beat(page, 3000);
+      // The card says what was asked, the approved answer, when and by whom; the answer can be played aloud.
+      mark("card");
+      await tap(page, page.getByTestId("check-listen").getByRole("button"), { after: 1500 });
+      await beat(page, 4500);
+      mark("listen");
+      // A different place is not the same claim: it is not matched.
+      await page.getByTestId("check-text").scrollIntoViewIfNeeded();
+      await ask("Voting has been moved to Saturday in Lagos", "check-not-checked");
+      await beat(page, 3000);
+      mark("lagos");
     });
   },
   async "01d-guides-ask"() {
@@ -275,6 +292,21 @@ const clips = {
       await beat(page, 2500);
       await tap(page, page.getByTestId("s06-source").getByText("From the public"), { after: 3500 }).catch(() => {});
       mark("rumours");
+    });
+  },
+  async "04d-recycled-photo"() {
+    const state = await stateFor("ngozi4", (p) => staffSignIn(p, "coordinator.ngozi"));
+    await clip("04d-recycled-photo", { storageState: state }, async (page) => {
+      await page.goto(BASE + "/s/rumours");
+      await beat(page, 2500);
+      mark("upload");
+      await tap(page, page.getByTestId("s06-new"), { after: 1500 });
+      await page.getByTestId("s06-new-sheet").locator("#s06-image").setInputFiles(join(OUT, "forwarded-photo.jpg"));
+      await beat(page, 2500);
+      await tap(page, page.getByTestId("s06-save-claim"), { after: 3500 });
+      mark("seen_before");
+      await page.getByTestId("s06-seen-before").scrollIntoViewIfNeeded({ timeout: 30000 });
+      await beat(page, 6000);
     });
   },
   async "04c-verify-chain"() {
