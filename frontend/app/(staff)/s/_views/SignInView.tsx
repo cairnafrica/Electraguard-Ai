@@ -101,7 +101,7 @@ export function SignInView({
   };
 
   return (
-    <div className={styles.container} data-testid={testId}>
+    <main className={styles.container} data-testid={testId}>
       <div className={styles.card} data-step={step}>
         <div className={styles.inner}>
           <div className={styles.brand}>
@@ -253,7 +253,7 @@ export function SignInView({
         </div>
       </div>
       <p className={styles.foot}>{t("s01.footer")}</p>
-    </div>
+    </main>
   );
 }
 
