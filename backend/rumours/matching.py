@@ -1,53 +1,61 @@
-"""Multilingual claim matching over coordinator-approved responses (with TF-IDF fallback)."""
+"""Multilingual claim matching over coordinator-approved responses.
+
+Scores come from the LaBSE sentence encoder when its model is installed (`RUMOUR_MODEL_DIR`), and
+otherwise from word and character TF-IDF. Each scorer has its own threshold, because their scores
+are on different scales. Both thresholds are explained in docs/eval/claim-matching.md.
+"""
 
 import re
-from functools import lru_cache
 
 from django.conf import settings
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 from sklearn.pipeline import FeatureUnion
 
+from privacy.redactor import EXISTING_TOKEN_PATTERN
+
+from .encoder import load_encoder
 from .models import Claim
+from .places import places_conflict
 
-EMBEDDING_MODEL_NAME = "paraphrase-multilingual-MiniLM-L12-v2"
+# Chosen on the training split of docs/eval/data/claim-paraphrases.jsonl by scripts/eval/claim_matching.py.
+ENCODER_THRESHOLD = 0.85
+TFIDF_THRESHOLD = 0.35
+# A match that disagrees on negation or on place keeps only this share of its score. At 0.8 even a
+# perfect match about another state (1.0 x 0.8) stays below the encoder threshold.
+NEGATION_PENALTY = 0.5
+PLACE_PENALTY = 0.8
 
 
-@lru_cache(maxsize=1)
-def _embedding_model():
-    """Load local multilingual sentence-transformer if installed; never makes network calls."""
-    try:
-        from sentence_transformers import SentenceTransformer
-
-        return SentenceTransformer(EMBEDDING_MODEL_NAME, local_files_only=True)
-    except Exception:
-        return None
+def _without_redaction_tokens(text: str) -> str:
+    """Stored claims have personal details replaced by tokens such as [PHONE_ab12]. The tokens stand
+    for hidden details, not meaning, and would pull a sentence model's score down."""
+    return " ".join(EXISTING_TOKEN_PATTERN.sub(" ", text).split())
 
 
 def _score_texts(query: str, texts: list[str]) -> list[float]:
     if not query.strip() or not texts:
         return [0.0] * len(texts)
+    query, texts = _without_redaction_tokens(query), [_without_redaction_tokens(text) for text in texts]
 
-    model = _embedding_model()
-    if model is not None:
-        embeddings = model.encode([query, *texts], normalize_embeddings=True)
-        q_vec = embeddings[0:1]
-        c_vecs = embeddings[1:]
-        sims = (q_vec @ c_vecs.T)[0]
-        return [float(s) for s in sims]
+    encoder = load_encoder()
+    if encoder is not None:
+        vectors = encoder.encode([query, *texts])
+        return [float(score) for score in vectors[1:] @ vectors[0]]
 
-    # TF-IDF fallback combining word and character n-grams for multilingual robustness
-    vec = FeatureUnion([
+    vectorizer = FeatureUnion([
         ("word", TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True, lowercase=True)),
         ("char", TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), sublinear_tf=True, lowercase=True)),
     ])
-    matrix = vec.fit_transform([query, *texts])
-    sims = cosine_similarity(matrix[0:1], matrix[1:])[0]
-    return [float(s) for s in sims]
+    matrix = vectorizer.fit_transform([query, *texts])
+    return [float(score) for score in cosine_similarity(matrix[0:1], matrix[1:])[0]]
 
 
 def match_threshold() -> float:
-    return float(getattr(settings, "COMMUNITY_MATCH_THRESHOLD", 0.35))
+    configured = getattr(settings, "COMMUNITY_MATCH_THRESHOLD", None)
+    if configured is not None:
+        return float(configured)
+    return ENCODER_THRESHOLD if load_encoder() is not None else TFIDF_THRESHOLD
 
 
 NEGATIONS = frozenset({"not", "never", "no", "false", "ko", "kò", "ba", "mba", "no_be"})
@@ -56,6 +64,19 @@ NEGATIONS = frozenset({"not", "never", "no", "false", "ko", "kò", "ba", "mba", 
 def _has_negation(text: str) -> bool:
     tokens = set(re.findall(r"[^\W_]+", text.casefold()))
     return bool(tokens & NEGATIONS)
+
+
+def scored_texts(query: str, texts: list[str]) -> list[float]:
+    """Similarity of the query to each text, lowered where negation or place disagrees."""
+    q_neg = _has_negation(query)
+    scores = []
+    for text, score in zip(texts, _score_texts(query, texts)):
+        if q_neg != _has_negation(text):
+            score *= NEGATION_PENALTY
+        if places_conflict(query, text):
+            score *= PLACE_PENALTY
+        scores.append(score)
+    return scores
 
 
 def _candidate_texts(claim: Claim) -> list[str]:
@@ -86,15 +107,9 @@ def match_candidates(query: str, claims: list[Claim], threshold: float | None = 
             flat_texts.append(txt)
             owner_idx.append(i)
 
-    raw_scores = _score_texts(query, flat_texts)
     claim_scores = [0.0] * len(candidates)
-    q_neg = _has_negation(query)
-    for txt, sc, idx in zip(flat_texts, raw_scores, owner_idx):
-        # Penalize polarity mismatch against the matched text itself.
-        if q_neg != _has_negation(txt):
-            sc *= 0.5
-        if sc > claim_scores[idx]:
-            claim_scores[idx] = sc
+    for score, idx in zip(scored_texts(query, flat_texts), owner_idx):
+        claim_scores[idx] = max(claim_scores[idx], score)
 
     best_idx = max(range(len(candidates)), key=lambda i: claim_scores[i])
     best_claim = candidates[best_idx]

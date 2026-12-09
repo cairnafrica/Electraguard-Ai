@@ -165,13 +165,13 @@ Evaluation across text genres on the 56-sample authored robustness benchmark dem
 
 The five languages side by side, so that a gap in one is not averaged away by the others. Every number comes from an existing evaluation output or the red-team set; nothing here is new modelling. "Not measured" means no evaluation set exists for that cell.
 
-| Language | Triage category accuracy (robustness set) | Mild danger caught as urgent, before → after rule (red-team) | Redaction recall / precision (C16, 308 items) | Redaction red-team items passed, before → after | Rumour matching precision / recall / abstention (held-out) |
+| Language | Triage category accuracy (robustness set) | Mild danger caught as urgent, before → after rule (red-team) | Redaction recall / precision (C16, 308 items) | Redaction red-team items passed, before → after | Rumour matching on 6 known rumours + 3 unrelated questions (held-out): right answers, wrong answers; TF-IDF → LaBSE |
 |---|---|---|---|---|---|
-| English (EN) | 0.771 (27 of 35) | 5/5 → 5/5 | 96.5% / 100.0% (83 of 86 found) | 6/17 → 14/17 | 100.0% / 100.0% / 33.3% (n=9) |
-| Pidgin (PCM) | 0.857 (12 of 14), macro-F1 0.848 | 4/4 → 4/4 | 95.3% / 98.8% (82 of 86 found) | 3/5 → 4/5 | 100.0% / 100.0% / 33.3% (n=9) |
-| Hausa (HA) | not measured | 2/3 → 3/3 | 96.5% / 100.0% (83 of 86 found) | 2/3 → 3/3 | 0.0% / 0.0% / 88.9% (n=9) |
-| Yoruba (YO) | not measured | 3/3 → 3/3 | 96.5% / 100.0% (83 of 86 found) | 3/5 → 4/5 | 50.0% / 20.0% / 77.8% (n=9) |
-| Igbo (IG) | not measured | 1/3 → 3/3 | 96.5% / 100.0% (83 of 86 found) | 1/4 → 4/4 | 0.0% / 0.0% / 77.8% (n=9) |
+| English (EN) | 0.771 (27 of 35) | 5/5 → 5/5 | 96.5% / 100.0% (83 of 86 found) | 6/17 → 14/17 | 3 of 6, 0 wrong → **5 of 6, 0 wrong** |
+| Pidgin (PCM) | 0.857 (12 of 14), macro-F1 0.848 | 4/4 → 4/4 | 95.3% / 98.8% (82 of 86 found) | 3/5 → 4/5 | 2 of 6, 0 wrong → **6 of 6, 0 wrong** |
+| Hausa (HA) | not measured | 2/3 → 3/3 | 96.5% / 100.0% (83 of 86 found) | 2/3 → 3/3 | 0 of 6, 0 wrong → **5 of 6, 1 wrong** |
+| Yoruba (YO) | not measured | 3/3 → 3/3 | 96.5% / 100.0% (83 of 86 found) | 3/5 → 4/5 | 0 of 6, 0 wrong → **2 of 6, 3 wrong** |
+| Igbo (IG) | not measured | 1/3 → 3/3 | 96.5% / 100.0% (83 of 86 found) | 1/4 → 4/4 | 0 of 6, 0 wrong → **5 of 6, 1 wrong** |
 
 Sources and how to read each column:
 
@@ -179,9 +179,9 @@ Sources and how to read each column:
 - **Mild danger caught as urgent.** `docs/eval/red-team.md` (C4), `intelligence/test_red_team.py`: reports with a calm category, no danger flag and mild wording, counted when the suggested urgency is urgent. Three to five reports per language, so a single miss moves a cell by a third or more. The before value is the unmodified code, the after value includes the multilingual danger rule added with C4. Two code-switched reports are not in any row (1/2 → 2/2). This is the only urgency evidence by language; the A2 urgency recall (section 4.2) is not split by language.
 - **Redaction recall and precision.** `docs/eval/redaction.md`, `python scripts/eval/redaction.py`, 308 items with 430 identifiers, the table "Per-Language Breakdown". Rerun for C4: unchanged.
 - **Redaction red-team items passed.** `privacy/test_red_team.py`: identifiers hidden in odd formats, counted over all items including known limits (`docs/eval/red-team.md`). The English row carries the most items and the most known limits (three).
-- **Rumour matching.** `docs/eval/claim-matching.md`, `python scripts/eval/claim_matching.py`, held-out 30% split, 9 queries per language. Rerun for C4: unchanged. These are the current production-readiness numbers. The rumour row will be updated when the multilingual matching work on `rumours/multilingual-matching` lands.
+- **Rumour matching.** `docs/eval/claim-matching.md`, `RUMOUR_MODEL_DIR=<model> python scripts/eval/claim_matching.py`, held-out 30% split, 9 queries per language. Both scorers are run through the app's own scoring at the threshold the app uses (TF-IDF 0.35, LaBSE 0.85). A match with the target's exact text counts as right, because the claim file repeats 41 texts under different ids; the earlier version of this table counted those as misses, so its TF-IDF figures differ.
 
-What the table shows. Redaction is within two points across the five languages. Rumour matching is the large gap: Hausa and Igbo found none of their matches and Yoruba one of five, where English and Pidgin found all; in all three the system abstains and queues the query for a person (77.8 to 88.9 percent abstention) rather than showing a wrong answer, but a citizen in those languages mostly gets "not checked yet". Triage category accuracy has no measurement for Hausa, Yoruba or Igbo, which is a gap in the evidence, not evidence of equal performance. With 9 queries per language the matching intervals are wide; read the direction, not the decimals.
+What the table shows. Redaction is within two points across the five languages. Rumour matching was the large gap and the LaBSE encoder closes most of it: Hausa and Igbo go from no right answers to 5 of 6, and English and Pidgin improve too, with no wrong answers in those two. Yoruba stays weak (2 of 6 right, 3 wrong), and the wrong answers name the right place but a different rumour, so Yoruba needs native-speaker queries and review before the check is trusted there. Below the threshold the system still says "not checked yet" and queues the message for a person. Triage category accuracy has no measurement for Hausa, Yoruba or Igbo, which is a gap in the evidence, not evidence of equal performance. With 9 queries per language the matching intervals are wide; read the direction, not the decimals.
 
 ---
 

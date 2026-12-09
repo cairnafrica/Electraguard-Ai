@@ -151,4 +151,6 @@ TRANSCRIBER = ""
 if os.getenv("PUBLIC_INTAKE_ORGANISATION_ID"):
     PUBLIC_INTAKE_ORGANISATION_ID = UUID(os.environ["PUBLIC_INTAKE_ORGANISATION_ID"])
 
-COMMUNITY_MATCH_THRESHOLD = float(os.getenv("COMMUNITY_MATCH_THRESHOLD", "0.35"))
+# Rumour matching. Leave the threshold unset to use the one calibrated for the active scorer.
+COMMUNITY_MATCH_THRESHOLD = float(os.environ["COMMUNITY_MATCH_THRESHOLD"]) if os.getenv("COMMUNITY_MATCH_THRESHOLD") else None
+RUMOUR_MODEL_DIR = os.getenv("RUMOUR_MODEL_DIR", "")
