@@ -82,6 +82,52 @@ On 24 November 2026 a first run used the Django development server (single proce
 
 The failures were 15-second client timeouts on PIN setup requests. Those numbers say nothing about the Gunicorn deployment and are kept only for the record.
 
+## National capacity model
+
+Nigeria has about 176,846 polling units and over 93 million registered voters. Large citizen observer groups deploy thousands of observers: Yiaga Africa's 2023 Watching The Vote used 3,030 observers at 1,515 sampled polling units. The table turns the Gunicorn measurement above into the servers needed for 1,000, 10,000 and 50,000 observers.
+
+**Measured inputs (from the runs above).**
+- One worker with a CPU to itself (4 threads) served about 25 requests a second with p95 under 400 ms (75.5 requests a second on three workers). The plan uses **20 requests a second per worker** to leave headroom.
+- One worker handles about **6.6 returning sign-ins a second** and 5.3 first sign-ins a second.
+
+**Assumptions (not measured).**
+- Each observer makes about 30 API calls on polling day: sign-in, six checklist stages, three photo reports (about six calls each with photo chunks) and a few messages.
+- The busiest minute carries 10 times the average rate over a 12-hour day. Observer peak = 30 × N × 10 ÷ 43,200 = **N ÷ 144 requests a second**.
+- Citizen reports and rumour checks can match the observer peak during a viral rumour, so the plan **doubles** the peak. Rumour checks have not been load-tested separately.
+- First sign-in (choosing a PIN) happens at training, before polling day. On the day, every observer signs in within 30 minutes of opening, with the busiest minute at three times the average: **N ÷ 600 sign-ins a second**. Opening sign-ins come before the reporting peak, so the servers are sized for the larger of the two, not their sum.
+- About 50 KB of database rows per observer (reports, checklist answers, triage, audit events, indexes) and 1.5 MB of photos.
+
+| | 1,000 observers | 10,000 observers | 50,000 observers |
+|---|---:|---:|---:|
+| Peak requests a second (observers + citizen surge) | 14 | 139 | 694 |
+| Workers for the reporting peak (÷ 20) | 1, run **2** for redundancy | **7** | **35** |
+| Opening sign-ins a second | 1.7 | 17 | 83 |
+| Workers for opening sign-ins (÷ 6.6) | 1 | 3 | 13 |
+| Database connections (workers × 4 threads) | 8 | 28 | 140, needs connection pooling |
+| Database size after polling day | about 50 MB | about 0.5 GB | about 2.5 GB |
+| Photo storage | 1.5 GB | 15 GB | 75 GB |
+| Database server | 1 burstable vCPU | 2 vCPU general purpose | 8 vCPU general purpose with PgBouncer |
+
+**What could break first.**
+1. **The audit lock.** Each organisation's audit chain is written under one lock, so report creation within one organisation runs one at a time. At 50,000 observers in one organisation that is about 115 new records a second through one lock, (about a third of the observer peak), which has not been measured. A national network can run one organisation per state or zone, each with its own chain and lock; the system already separates organisations. **Measure the lock before claiming more than 10,000 observers in a single organisation.**
+2. **Shared mobile addresses.** Sign-in limits are per client address (180 sign-ins in 10 minutes). Many observers behind one carrier address could be asked to wait. Raise the limit for known carrier ranges or do sign-ins at training.
+3. **Photo uploads on weak networks.** Uploads resume and retry safely, but the outbox will hold reports for longer on a congested network. The server does not need to be bigger for that.
+
+## Cost per election day by size
+
+Compute is sized from the table above. Every replica has 1 vCPU and 2 GiB of memory. Besides the backend workers, the web client and gateway get one replica for every four workers (at least two), and there is one media worker (two at 50,000).
+
+| | 1,000 | 10,000 | 50,000 |
+|---|---:|---:|---:|
+| Total vCPUs | 5 | 10 | 46 |
+| **Azure Container Apps**, 24 hours of compute | $13 | $26 | $119 |
+| **Hetzner dedicated-vCPU servers** (CCX23, 4 vCPU), 24 hours | 2 servers, $7 | 4 servers, $14 | 14 servers, $47 |
+
+- **Azure formula:** vCPUs × 86,400 seconds × ($0.000024 per vCPU-second + 2 × $0.000003 per GiB-second) = about $2.59 per vCPU a day. These are the published pay-as-you-go consumption rates at the time of writing; the 2026 page did not show rates when checked, so confirm in the [Azure pricing calculator](https://azure.microsoft.com/pricing/details/container-apps/). The monthly free grant (180,000 vCPU-seconds and 360,000 GiB-seconds, [Microsoft billing guide](https://learn.microsoft.com/en-us/azure/container-apps/billing)) covers about two vCPU-days and is not subtracted.
+- **Hetzner formula:** servers × $102.99 a month ÷ 730 hours × 24. The CCX23 price is the US price after the June 2026 increase, as reported by [WZ-IT](https://wz-it.com/en/blog/hetzner-price-increase-june-2026-cpx-ccx-alternatives/); confirm on hetzner.com. One server of each set runs PostgreSQL. A self-hosted setup needs someone to run backups and updates, which a managed service does for you.
+- Database, storage and traffic are extra. At 1,000 observers they are the $4.32 of retained storage and database in the Azure table below. At 50,000 observers, an 8 vCPU managed database and 75 GB of photos for 30 days add to the Azure figure; price them in the calculator for the chosen region.
+- Either way, a national observer network's compute bill for election day is in the tens to low hundreds of dollars, because servers only need to run at this size for polling day and the days around it.
+
 ## Azure budget per election day and per 1,000 observers
 
 Assume 1,000 observers, one sign-in per observer and three incident reports with one 0.5 MB photo each. That gives 3,000 reports and roughly 1.5 GB of incoming media. Budget 3 GB of retained photo and staging data for 30 days, and 5 GB of outbound traffic including reviews. One sign-in and three photo reports take roughly 19 API calls per observer when each photo needs two chunks, or 19,000 calls across the day. A 10× peak over a 12-hour reporting window is about 4.4 requests/second. Actual sign-ins may bunch more sharply at opening.
