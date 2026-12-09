@@ -80,13 +80,14 @@ still be found. After the allow-list the full history scans clean.
 
 ### Semgrep
 
-The first run reported 25 findings of severity WARNING or ERROR in shipped code. All are
+The first local run reported 25 findings, and the first CI run with the registry packs 2 more, of severity WARNING or ERROR in shipped code. All are
 justified; each carries an inline `nosemgrep` comment with the reason, so the exception stays next
 to the code it covers. Test files, `docs/design/` (design assets that are not deployed) and
 `frontend/e2e/` (browser test scripts) are listed in `.semgrepignore`.
 
 | Rule | Files | Severity | Status |
 |---|---|---|---|
+| `request-host-used` (2), found by the registry packs in the first CI run | `deploy/gateway.conf.template`, `deploy/azure/gateway.conf.template` | Warning | Justified: the flagged line is the host allow-list itself. It compares `$host` with the configured `ELECTRAGUARD_HOST` and returns 421 for anything else, which is the validation the rule asks for. |
 | `dangerous-subprocess-use-audit` (7) | `backend/reports/media_av/probe.py`, `transcode.py`, `transcribe.py` | Error | Justified: ffmpeg and ffprobe are started with an argument list and no shell. The only variable parts are paths the server builds. |
 | `no-csrf-exempt` (2) | `backend/phone_channels/views.py` | Warning | Justified: the SMS and USSD webhooks are called by the telephone gateway, which cannot send a CSRF token. Each call must carry the secret in the URL path. |
 | `unvalidated-password` (2) | `backend/accounts/models.py`, `backend/reports/management/commands/seed_demo_day.py` | Warning | Justified: the manager and the seeding command only store a password. Callers run `validate_password` first (`staff_auth.py`, `provision_account.py`). |
