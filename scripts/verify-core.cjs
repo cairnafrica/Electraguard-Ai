@@ -23,6 +23,7 @@ const unchanged = "Synthetic entrance observation for automated QA.";
 let step = "start Chromium";
 
 async function open(page, path) {
+  // nosemgrep: javascript.playwright.security.audit.playwright-goto-injection -- the origin is set by the verifier environment
   return page.goto(new URL(path, origin).href);
 }
 

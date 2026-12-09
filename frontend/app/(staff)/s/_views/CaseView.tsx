@@ -513,6 +513,7 @@ function EvidenceItem({ media, onViewUnblurred }: { media: CaseMedia; onViewUnbl
 
 /** The server sends plain sentences; drop anything that looks like an internal code (snake_case or no spaces). */
 function isPlainReason(reason: string): boolean {
+  // nosemgrep: javascript.lang.security.audit.detect-redos -- no ambiguous repetition, each group needs an underscore
   return /\s/.test(reason.trim()) && !/^[a-z0-9]+(_[a-z0-9]+)+$/.test(reason.trim());
 }
 

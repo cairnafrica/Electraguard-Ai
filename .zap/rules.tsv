@@ -1,0 +1,31 @@
+# ZAP baseline rules for the ElectraGuard gateway. Columns: rule id, action, rule name (tab separated).
+# The baseline scan is passive: it spiders the public pages and reads responses; it sends no attacks and signs in as no one.
+# Any alert not listed here is reported as WARN: it appears in the uploaded report and does not fail the job.
+#
+# Ignored, with the reason for each
+# 10015: informational. The only response flagged is /manifest.webmanifest, a public file with no user data.
+10015	IGNORE	(Re-examine Cache-control Directives)
+# 10109: informational. It only records that the app is a single-page style app.
+10109	IGNORE	(Modern Web Application)
+# 10111: informational. It only records that /sign-in has a sign-in form.
+10111	IGNORE	(Authentication Request Identified)
+# 10202: ZAP looks for a hidden token field. The sign-in page is not a plain HTML form post: the interface reads a
+# token from /api/auth/csrf and sends it in the X-CSRFToken header on every unsafe request (frontend/lib/api/client.ts),
+# and Django rejects the request without it. Cookies are SameSite=Lax, HttpOnly and Secure.
+10202	IGNORE	(Absence of Anti-CSRF Tokens)
+#
+# Reported, not ignored: 10055 (CSP unsafe-inline for scripts and styles). Next.js writes inline bootstrap scripts
+# and styles, so a strict policy needs per-request nonces, which stops the static pages from being prerendered.
+# It stays visible as WARN in every report until nonces are adopted. See docs/submission/SECURITY_SCANS.md.
+#
+# Regressions that must fail the job: the response headers and cookie flags the gateway and Django set today.
+10010	FAIL	(Cookie No HttpOnly Flag)
+10011	FAIL	(Cookie Without Secure Flag)
+10020	FAIL	(Missing Anti-clickjacking Header)
+10021	FAIL	(X-Content-Type-Options Header Missing)
+10035	FAIL	(Strict-Transport-Security Header Not Set)
+10036	FAIL	(Server Leaks Version Information via "Server" HTTP Response Header Field)
+10038	FAIL	(Content Security Policy (CSP) Header Not Set)
+10054	FAIL	(Cookie without SameSite Attribute)
+10063	FAIL	(Permissions Policy Header Not Set)
+90022	FAIL	(Application Error Disclosure)

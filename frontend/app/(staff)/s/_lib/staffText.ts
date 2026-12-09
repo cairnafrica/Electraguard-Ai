@@ -36,6 +36,7 @@ function lookup(messages: Messages, key: string): string | undefined {
   let node: string | Messages | undefined = messages;
   for (const part of key.split(".")) {
     if (!node || typeof node === "string") return undefined;
+    // nosemgrep: javascript.lang.security.audit.prototype-pollution.prototype-pollution-loop -- read-only lookup, nothing is assigned
     node = node[part];
   }
   return typeof node === "string" ? node : undefined;

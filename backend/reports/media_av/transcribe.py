@@ -36,6 +36,7 @@ def pcm16k(path):
         "ffmpeg", "-nostdin", "-v", "error", "-protocol_whitelist", "file", "-f", "ogg", "-i", str(path),
         "-f", "s16le", "-ac", "1", "-ar", "16000", "-",
     ], cpu_seconds=120)
+    # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-audit -- argument list, no shell, server-built paths only
     result = subprocess.run(command, capture_output=True, timeout=PROBE_TIMEOUT * 4, check=True, stdin=subprocess.DEVNULL)
     return np.frombuffer(result.stdout, np.int16).astype(np.float32) / 32768
 

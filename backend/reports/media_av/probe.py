@@ -85,6 +85,7 @@ class MediaInfo:
 
 def run_capped(command, timeout, limit):
     """Run a command with a wall-clock timeout; output longer than `limit` is cut off."""
+    # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-audit -- argument list, no shell, server-built paths only
     result = subprocess.run(command, stdin=subprocess.DEVNULL, capture_output=True, timeout=timeout, check=False)
     return result.returncode, result.stdout[:limit + 1]
 

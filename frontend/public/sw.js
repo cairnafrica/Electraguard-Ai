@@ -49,7 +49,9 @@ const OFFLINE_TEXT = [
 ];
 
 function offlinePage() {
+  // nosemgrep: javascript.lang.security.html-in-template-string -- fixed strings only, no user input
   const items = OFFLINE_TEXT.map(([lang, text]) => `<li lang="${lang}">${text}</li>`).join("");
+  // nosemgrep: javascript.lang.security.html-in-template-string -- fixed strings only, no user input
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ElectraGuard AI</title>
 <style>:root{color-scheme:light dark}body{margin:0;font:400 1.125rem/1.5 system-ui,sans-serif;background:#fff;color:#0b0b0c}
 main{max-width:34rem;margin:0 auto;padding:32px 16px}h1{font:700 1.625rem/1.2 system-ui,sans-serif;margin:0 0 24px}ul{padding:0;list-style:none;display:grid;gap:16px}
