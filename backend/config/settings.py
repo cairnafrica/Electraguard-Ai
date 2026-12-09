@@ -154,3 +154,5 @@ if os.getenv("PUBLIC_INTAKE_ORGANISATION_ID"):
 # Rumour matching. Leave the threshold unset to use the one calibrated for the active scorer.
 COMMUNITY_MATCH_THRESHOLD = float(os.environ["COMMUNITY_MATCH_THRESHOLD"]) if os.getenv("COMMUNITY_MATCH_THRESHOLD") else None
 RUMOUR_MODEL_DIR = os.getenv("RUMOUR_MODEL_DIR", "")
+# Optional: translate Hausa, Yoruba and Igbo queries to English before matching. Unset means off.
+RUMOUR_TRANSLATION_DIR = os.getenv("RUMOUR_TRANSLATION_DIR", "")

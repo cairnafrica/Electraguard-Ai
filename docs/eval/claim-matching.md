@@ -83,10 +83,39 @@ Threshold with the best F0.5 on the training split: **0.85**. The app uses **0.8
 
 </details>
 
+## LaBSE with translation of Hausa, Yoruba and Igbo queries to English (NLLB-200, int8)
+
+Threshold with the best F0.5 on the training split: **0.89**. The app uses **0.85**, and the table below is at that value.
+The app keeps its existing value so that this report does not change live behaviour unannounced.
+
+| Language | Queries | Correct matches | Wrong answers | Missed | Precision | Recall |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| EN | 9 | 5 | 0 | 1 | 100.0% | 83.3% |
+| PCM | 9 | 6 | 0 | 0 | 100.0% | 100.0% |
+| HA | 9 | 5 | 1 | 0 | 83.3% | 83.3% |
+| YO | 9 | 3 | 3 | 0 | 50.0% | 50.0% |
+| IG | 9 | 6 | 0 | 0 | 100.0% | 100.0% |
+| **All** | 45 | 25 | 4 | 1 | 86.2% | 83.3% |
+
+<details><summary>Wrong answers and misses on the test split</summary>
+
+- missed [EN] `Is it true that the new voting app was cancelled?`: best `CLM-0002` at 0.830, expected CLM-0004
+- wrong answer [HA] `Kayan zabe sun makara da awanni biyu a Ogun LGA-1`: best `CLM-0065` at 0.924, expected CLM-0001
+- wrong answer [YO] `A gbo pe ibo Kaduna LGA-1 ti di ose to n bo`: best `CLM-0080` at 0.910, expected CLM-0024
+- wrong answer [YO] `Nje a ti fagile kika esi ibo ni Oyo LGA-3 ki a ma wa?`: best `CLM-0276` at 0.906, expected CLM-0015
+- wrong answer [YO] `Nje won ti sun ibo si ose to n bo ni Delta LGA-1?`: best `CLM-0086` at 0.899, expected CLM-0006
+
+</details>
+
+## Translation fallback decision
+
+Rule, fixed before the test split was scored: enable the fallback only if, on the test split, it adds right answers in Hausa, Yoruba or Igbo without adding wrong answers overall. Result: **+2** right answers in those three languages and **-1** wrong answers overall, so the fallback **meets** the rule.
+
 ## Limits
 
 - About 9 test queries per language: one query changes a language's recall by about 10 points.
 - The Hausa, Yoruba and Igbo queries were written by the team and have not had a native-speaker review.
 - Yoruba is the weakest language: its wrong answers name the right place and the wrong rumour. The queries are written without tone marks, which the model saw less of in training.
+- The translation fallback changes the answer for very few queries, so its gain is two queries on one test split; it is evidence of direction, not a measured rate. Yoruba is unchanged at three wrong answers.
 - The claims are templates that differ mostly by place; real rumours vary more.
 - Below the threshold the system never guesses: the citizen is told the message has not been checked, and coordinators see it in the queue.

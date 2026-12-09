@@ -127,7 +127,7 @@ def check_rumour(query: str, lang: str, organisation) -> dict:
     if has_danger_signal(query):
         return {"result": "safety"}
 
-    claim, _score = match_approved(query, organisation.pk)
+    claim, _score = match_approved(query, organisation.pk, lang=lang)
     if claim is None:
         return {"result": "not_checked"}
 
@@ -175,7 +175,7 @@ def submit_rumour_check(raw_text: str, lang: str, organisation, source: str = "p
     redacted = redact(raw_text, organisation.pk)
     stored_text = redacted.text
 
-    existing, _score = match_existing(stored_text, organisation.pk)
+    existing, _score = match_existing(stored_text, organisation.pk, lang=lang)
     now = timezone.now()
     if existing is not None:
         increment_ask_count(existing, now=now)
