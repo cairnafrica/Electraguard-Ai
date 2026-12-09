@@ -2,7 +2,7 @@
 
 **Hackathon Challenge:** #AI4Elections Track 5 — Election Observation and Citizen Accountability  
 **Team:** Cairn  
-**Target duration:** 3 minutes (180 seconds)  
+**Target duration:** 3 minutes (180 seconds). The recorded video runs 2:51 (171 seconds).  
 **Look of the product:** "Ink and Paper": black ink on warm paper, one sun-yellow accent, hand-drawn illustrations, light mode only. Record the real running app with the synthetic sample data.
 
 > **In plain words:** A timed 180-second walkthrough in six scenes: a citizen reports and checks a rumour, an observer reports with and without network, a reviewer works a case, a coordinator watches operations and approves a safety notice with a second coordinator, the result-sheet check and public results, and a closing statement on privacy and limits. Every number shown on screen must come from the screen being recorded or from `docs/eval/`; do not add figures that are not in the repository.
@@ -11,14 +11,19 @@
 
 ## Timing
 
-| Scene | Time | Seconds | Focus and routes |
-|---|---|---|---|
-| 1 | 0:00 – 0:25 | 25 | Citizen: `/`, `/o/new/what?as=citizen`, `/status`, `/check`, `/phone` |
-| 2 | 0:25 – 0:55 | 30 | Observer: `/o/start`, `/o/new/...`, outbox, `/o/messages` |
-| 3 | 0:55 – 1:25 | 30 | Reviewer: `/s/queue`, `/s/cases/<reference>` |
-| 4 | 1:25 – 1:55 | 30 | Coordinator: `/s/ops` (overview and check-ins), safety notice approval |
-| 5 | 1:55 – 2:30 | 35 | Result-sheet check (`/o/checklist/results/sheet`) and public `/results` |
-| 6 | 2:30 – 3:00 | 30 | Privacy, languages, limits |
+The recorded video (`docs/media/electraguard-demo.mp4`, 9 December) plays slow typing and waiting faster, so the clips below are shorter than the real time they took.
+
+| Scene | Time | Focus and routes |
+|---|---|---|
+| 1 | 0:00 – 0:49 | Citizen: `/`, `/o/new/what?as=citizen`, `/status` (report and withdraw), `/check` (a Hausa question finds the approved Kano answer, the verification card, the Listen button; a question about Lagos is "not checked yet") |
+| 1b | 0:49 – 0:56 | `/phone` simulator |
+| 2 | 0:56 – 1:20 | Observer: `/o/start`, `/o/new/...`, outbox, `/o/messages` |
+| 3 | 1:20 – 1:36 | Reviewer: `/s/queue`, `/s/cases/<reference>` |
+| 4 | 1:36 – 2:12 | Coordinator: `/s/ops`, safety notice approval, rumour desk, and the recycled-photo check at `/s/rumours` |
+| 5 | 2:12 – 2:35 | Result-sheet check (`/o/checklist/results/sheet`), reviewer flag and public `/results` |
+| 6 | 2:35 – 2:51 | Privacy, languages, limits |
+
+The Guides and Ask clip (`01d-guides-ask`) is still recorded by `frontend/e2e/demo/record.mjs` but is left out of the cut to keep the video under three minutes.
 
 ---
 
@@ -31,7 +36,7 @@
   2. Tap **Report what you saw**, choose a category tile (for example "Late or missing materials"), answer "Is anyone in danger right now?", choose a place, write two sentences, add no name or phone number, and send.
   3. Show the receipt code, which looks like `EG-4H7Q-92KD`.
   4. Open `/status`, enter the code, and show the status.
-  5. Open `/check`, paste a claim and show an approved answer ("Checked by ElectraGuard reviewers. Not an INEC statement.").
+  5. Open `/check`, type the Hausa question "An daga zabe zuwa ranar Asabar a Kano?" and show the approved Kano answer in a verification card (what you asked, the approved answer, reviewed on, reviewed by). Press **Listen** to play the answer. Then ask "Voting has been moved to Saturday in Lagos" and show "We have not checked this yet" (a different place is not the same claim).
   6. Show the SMS and USSD simulator at `/phone`, with the banner that says it is simulated.
 * **On-screen text:** "No account. No name. Five languages." and "SMS 20384 and USSD *347*88# are test values on a simulator."
 * **Voiceover:** "Voters see what happens at polling units, but their reports often vanish into chat groups. With ElectraGuard a citizen can report without an account or a name, get a receipt code, follow the report, and check a rumour against answers that reviewers have approved. The phone channels you see here run on a simulator in this prototype."
@@ -64,6 +69,7 @@
   1. Show the Overview tab: day totals, cluster warnings and reports by LGA.
   2. Open the Check-ins tab and write a check-in of type "safety". Show that it is pending approval.
   3. Sign in as a second coordinator and approve it.
+  4. On the rumour desk (`/s/rumours`) log a claim with a resized copy of a photo that was reviewed before. The panel says "This photo was reviewed before", with the date and the approved answer.
 * **On-screen text:** "A safety notice needs a second coordinator."
 * **Voiceover:** "Coordinators watch for unusual surges and ask observers short questions by ward. A safety notice is only sent after a different coordinator approves it. In our test, the surge detector raised far fewer false alarms than a fixed threshold, but caught fewer of the planted surges."
 
