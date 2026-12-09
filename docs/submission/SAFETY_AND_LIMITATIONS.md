@@ -78,7 +78,21 @@ Before any operational or field deployment in a live Nigerian electoral contest,
 
 ---
 
-## 6. Official Statement
+## 6. Alignment with INEC's AI Principles
+
+In October 2026 the INEC Chairman named five principles for INEC's own use of AI ahead of the 2027 elections, and INEC adopted AI guidelines with the ECOWAS Network of Electoral Commissions (ECONEC). We could not find the full published text of INEC's AI governance framework, so the principle names below come from press reports of the Chairman's statements ([AllAfrica, 14 October 2026](https://allafrica.com/stories/202610140426.html); [Sahara Reporters, 13 October 2026](https://saharareporters.com/2026/10/13/inec-ecowas-electoral-chiefs-adopt-ai-guidelines-ahead-nigerias-2027-elections); [Innovation Village, December 2026](https://innovation-village.com/inec-approves-ai-governance-framework-ahead-of-2027-polls-acquires-57000-new-bvas/)). The principles are written for INEC's own systems. ElectraGuard is an independent observer tool, and this table shows how it meets the same principles. **INEC has not reviewed or endorsed ElectraGuard.**
+
+| INEC principle | How ElectraGuard meets it | Proof |
+|---|---|---|
+| **Human oversight** | The AI only suggests a category, urgency, duplicate or approved answer. A person accepts or corrects every suggestion. Low-confidence items abstain. Safety notices and public rumour replies need a second coordinator. ElectraGuard never declares or changes results; its result-sheet checks only flag sheets for a person to look at | `backend/reports/test_triage.py`, `backend/rumours/test_claims.py`, `backend/notices/views.py` |
+| **Transparency and accountability** | Suggestions are labelled "Suggested, not decided" with their reasons and confidence. Every decision and every opening of an original report is written to a hash-chained audit record that can be verified. A model card, datasheet and evaluation with per-language results are published | `backend/staff/test_audit.py`, [`MODEL_CARD.md`](MODEL_CARD.md), [`DATASHEET.md`](DATASHEET.md), [`EVALUATION.md`](EVALUATION.md) |
+| **Data protection and privacy** | No names, emails or phone numbers asked; phone numbers kept only as keyed hashes; automatic redaction; retention limits and withdrawal | Section 3 above, [`DPIA.md`](DPIA.md), [`docs/eval/redaction.md`](../eval/redaction.md) |
+| **Cybersecurity and risk management** | TOTP for all staff, lockouts, organisation separation, encrypted backups with tested restore, a risk register and a red-team set run in the test suite | [`SECURITY_ASSESSMENT.md`](SECURITY_ASSESSMENT.md), [`THREAT_MODEL.md`](THREAT_MODEL.md), [`RESILIENCE.md`](RESILIENCE.md), [`docs/eval/red-team.md`](../eval/red-team.md) |
+| **Operational value and public trust** | Built for polling-day work: offline reporting, SMS and USSD in five languages, review clocks, surge alerts. The public sees only reviewed, delayed totals and approved answers, never raw reports | [README Track 5 fit table](../../README.md#track-5-fit), [`docs/eval/emerging-alerts.md`](../eval/emerging-alerts.md) |
+
+---
+
+## 7. Official Statement
 
 > **"This prototype is not approved for operational electoral deployment."**
 

@@ -18,4 +18,4 @@ Update the API contract for changes to requests, responses, errors, or privacy b
 
 ## AI assistance
 
-The team used AI coding assistants, and every change was reviewed, tested, and checked in the running app.
+The team used AI tools for research and coding assistance. The team designed the system and reviewed, tested and verified every change.

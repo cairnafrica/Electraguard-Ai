@@ -25,7 +25,7 @@ When the project owner hands over coordination, the product lead supervises prod
 - Preserve authenticated observer ownership, private evidence, assigned access, original accounts and human assessment. Keep grouping gated and triage advisory. Resolve policy questions with the accountable owner.
 - Use isolated test input and keep secrets and records out of diffs, logs and handoff artifacts. Keep intake paused until the production and operating gates pass. Publishing, external deployment and real record collection require the relevant authorisation.
 - Update this handoff after each completed slice. Record commands, results, unresolved failures and the next owner. Use the release plan to decide whether evidence closes a launch gate.
-- Commit each verified slice promptly in the shared checkout so collaborators can inspect the commits. Keep unrelated changes outside the commit. Work in parallel on separate files when another collaborator starts. Remote publication requires separate approval.
+- Before starting, check open pull requests and remote branches for the same work. Commit each verified slice on its own branch and push it with a draft pull request before you stop, so others can see it and nobody redoes it. Keep unrelated changes outside the commit. Work in parallel on separate files when another collaborator starts. Merging needs green checks; deployment and publishing outside GitHub still need approval.
 
 ## Verification ledger
 

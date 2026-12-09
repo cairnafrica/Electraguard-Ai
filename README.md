@@ -155,6 +155,27 @@ No account is needed.
 
 Each point below links to the code or a measured result in this repository. Numbers come from `docs/eval/` and `docs/submission/EVALUATION.md`; where something was not measured, it says so.
 
+### Track 5 fit
+
+How ElectraGuard answers each part of the [Track 5 brief](https://github.com/Rise-Networks-AI-Labs/-AI4Elections-Hackathon/blob/main/docs/01_technical_briefs/track5_election_observation_accountability.md).
+
+| Track 5 asks for | Where it is | Proof |
+|---|---|---|
+| **5A** Observer checklist: offline first, multilingual, structured and timestamped | Seven-step checklist in [`frontend/app/(observer)/o/`](frontend/app/%28observer%29/o/); offline outbox in [`frontend/lib/outbox/`](frontend/lib/outbox/); five languages in [`frontend/messages/`](frontend/messages/) | Browser tests [`01-happy-path`](frontend/e2e/observer-real/01-happy-path.spec.ts), [`02-offline`](frontend/e2e/observer-real/02-offline.spec.ts), [`05-drafts`](frontend/e2e/observer-real/05-drafts.spec.ts) |
+| **5B** Incident triage | Suggested category and urgency, abstains below 0.40 ([`backend/intelligence/triage.py`](backend/intelligence/triage.py)); a reviewer accepts or corrects | Macro-F1 0.824 on the 56-item robustness set ([`docs/eval/results.md`](docs/eval/results.md)); [`backend/reports/test_triage.py`](backend/reports/test_triage.py), [`12-staff-review`](frontend/e2e/observer-real/12-staff-review.spec.ts) |
+| **5C** Evidence hygiene without exposing identities | Receipt code per report; SHA-256 checked on upload ([`backend/reports/media_views.py`](backend/reports/media_views.py)); photo metadata dropped by redrawing the pixels, optional face blur ([`backend/reports/photo_processing.py`](backend/reports/photo_processing.py)); hash-chained audit record ([`backend/staff/audit.py`](backend/staff/audit.py)) | [`backend/reports/test_media.py`](backend/reports/test_media.py), [`backend/staff/test_audit.py`](backend/staff/test_audit.py), [`04-killed-upload`](frontend/e2e/observer-real/04-killed-upload.spec.ts) |
+| **5D** Plain-language public information | Guides at [`/guide`](frontend/app/%28public%29/guide/) and the rumour check at [`/check`](frontend/app/%28public%29/check/), answering only from reviewer-approved text | [`15-guide-formatting`](frontend/e2e/observer-real/15-guide-formatting.spec.ts), [`backend/rumours/test_public_check.py`](backend/rumours/test_public_check.py) |
+| **5E** Citizens see their report was received and handled | Receipt code and status page ([`frontend/app/(citizen)/status/`](frontend/app/%28citizen%29/status/), [`backend/reports/citizen_views.py`](backend/reports/citizen_views.py)); the citizen and the reviewer can exchange messages through the receipt | [`backend/reports/test_citizen.py`](backend/reports/test_citizen.py) |
+| **Success:** report completeness and time-to-file | Required fields checked on the phone and the server | [`07-validation`](frontend/e2e/observer-real/07-validation.spec.ts). **Time-to-file with real users has not been measured yet.** |
+| **Success:** triage accuracy | See 5B | [`docs/eval/results.md`](docs/eval/results.md) |
+| **Success:** reporter safety (anonymity, minimisation, deletion) | No names for observers or citizens; phone numbers stored only as keyed hashes; automatic redaction; a citizen can withdraw a report, which deletes it; retention purge ([`backend/privacy/`](backend/privacy/)) | Redaction recall 96.3%, precision 99.8% ([`docs/eval/redaction.md`](docs/eval/redaction.md)); withdrawal test in [`backend/reports/test_citizen.py`](backend/reports/test_citizen.py) |
+| **Success:** auditability | Per-organisation SHA-256 chain, checked by `GET /api/v1/audit/verify` | [`backend/staff/test_audit.py`](backend/staff/test_audit.py), [`backend/staff/test_integrity_fixes.py`](backend/staff/test_integrity_fixes.py) |
+| **Success:** works offline | Outbox in IndexedDB, service worker, safe retries with an `Idempotency-Key` | [`02-offline`](frontend/e2e/observer-real/02-offline.spec.ts), [`03-lost-response`](frontend/e2e/observer-real/03-lost-response.spec.ts), [`09-service-worker`](frontend/e2e/observer-real/09-service-worker.spec.ts) |
+| **Red line:** no unverified accusations naming people | Staff see redacted text; the public sees only totals; a rumour reply needs a second coordinator's approval | [`backend/privacy/tests.py`](backend/privacy/tests.py), [`backend/rumours/test_claims.py`](backend/rumours/test_claims.py) |
+| **Red line:** no reporter identity by default | Citizen reports are anonymous; observers hold a random code and a PIN | `test_anonymous_create_scope_paused_replay_and_secret_storage` in [`backend/reports/test_citizen.py`](backend/reports/test_citizen.py) |
+| **Red line:** no location precision that endangers observers | No GPS is collected; a report names a polling unit. Public totals are by state, type and hour, hide counts below 5 and wait at least 60 minutes | [`backend/publicdata/test_suppression.py`](backend/publicdata/test_suppression.py), [`backend/publicdata/test_snapshots.py`](backend/publicdata/test_snapshots.py) |
+| **Red line:** no partisan use | No party names, logos or colours; no persuasion or targeting features | Design rule in [`docs/submission/SAFETY_AND_LIMITATIONS.md`](docs/submission/SAFETY_AND_LIMITATIONS.md); no automated test |
+
 ### Criterion 1: Technology and Innovation (25)
 - **Human-in-the-loop triage.** A text model (character n-gram TF-IDF with logistic regression) suggests a category and urgency; rules add weight for danger and violence. Below confidence 0.40 it abstains. On a 56-example hand-written robustness set, category macro-F1 is 0.824 (95% interval 0.700 to 0.912). On the starter pack the score is 1.000, which only measures memorisation because the pack has 7 distinct sentences once place names are removed ([`backend/intelligence/triage.py`](backend/intelligence/triage.py), [`backend/intelligence/learning.py`](backend/intelligence/learning.py), [`docs/eval/results.md`](docs/eval/results.md)).
 - **Automatic privacy redaction.** Phone numbers, voter card numbers (VIN), NIN, BVN, emails, account numbers, addresses and a curated name list are replaced with keyed tokens. On 308 hand-written items in 5 languages: recall 96.3% (414 of 430), precision 99.8% (414 of 415) ([`backend/privacy/redactor.py`](backend/privacy/redactor.py), [`docs/eval/redaction.md`](docs/eval/redaction.md)).
@@ -173,7 +194,7 @@ Each point below links to the code or a measured result in this repository. Numb
 - **Tamper-evident audit record.** Each organisation has a chain of events; each stores the SHA-256 hash of the one before. `GET /api/v1/audit/verify` checks it ([`backend/staff/audit.py`](backend/staff/audit.py)).
 - **Controlled original access.** Staff see redacted text. The assigned reviewer can fetch the original through an API call that needs a written reason (1 to 500 characters), allows 30 calls an hour, and is written to the audit record (`case.original_viewed`) ([`backend/reports/reviewer_views.py`](backend/reports/reviewer_views.py)). The staff screens deliberately show only the redacted text and have no button for the original: seeing it takes a separate request with a stated reason, and every request is logged.
 - **Small-number suppression.** Public totals below 5 are hidden, and a combined total is shown only if every part is shown ([`backend/publicdata/aggregate.py`](backend/publicdata/aggregate.py)).
-- **Threat and privacy documents.** [`docs/submission/THREAT_MODEL.md`](docs/submission/THREAT_MODEL.md) and [`docs/submission/SAFETY_AND_LIMITATIONS.md`](docs/submission/SAFETY_AND_LIMITATIONS.md). No formal legal review or external security audit has been done.
+- **Security, privacy and resilience documents.** [OWASP ASVS Level 2 self-assessment](docs/submission/SECURITY_ASSESSMENT.md) (43 of 51 controls met, 5 partly, 3 not met), [data protection impact assessment](docs/submission/DPIA.md) in the NDPA 2023 shape, [resilience drills](docs/submission/RESILIENCE.md) with CI runs, [threat model](docs/submission/THREAT_MODEL.md), and [safety statement](docs/submission/SAFETY_AND_LIMITATIONS.md) with a mapping to INEC's five AI principles (no endorsement claimed). No formal legal review or external security audit has been done.
 
 ### Criterion 4: Inclusion and Multilingual (15)
 - **Five languages.** English, Nigerian Pidgin, Hausa, Yoruba and Igbo have a complete set of interface strings ([`frontend/messages/`](frontend/messages/)). No native-speaker review has been done.
@@ -324,7 +345,7 @@ python scripts/eval/claim_matching.py      # rumour matching
 
 ## AI assistance
 
-The team used AI coding assistants. Every change was reviewed, tested and checked in the running app. See [`CONTRIBUTING.md`](CONTRIBUTING.md).
+The team used AI tools for research and coding assistance. The team designed the system and reviewed, tested and verified every change. See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Licence
 
