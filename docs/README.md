@@ -17,6 +17,7 @@ Signing in with a code and PIN, the seven-step report, working offline, the chec
 * [`guides/observer-guide.md`](guides/observer-guide.md)
 * [`guides/glossary.md`](guides/glossary.md)
 * [`field-operations.md`](field-operations.md): the operations runbook for a restricted deployment
+* [`field-kits/`](field-kits/): usability test, TalkBack checklist and language review sheets for field testers
 
 ### Situation-room staff and organisations
 Reviewing cases, assigning, operations, check-ins, the rumour desk, publishing results, observer codes, settings and security.
@@ -73,6 +74,7 @@ Screenshots in the guides are from the current "Ink and Paper" interface, captur
 | Document | Summary |
 |---|---|
 | [`field-operations.md`](field-operations.md) | Runbook for a restricted deployment: sign-off, accounts and devices, intake and support, evidence and retention, field acceptance. |
+| [`field-kits/`](field-kits/) | Kits for testers: [time-to-file usability test](field-kits/usability-test.md), [TalkBack checklist](field-kits/talkback-checklist.md), [language review sheets](field-kits/language-review/). |
 | [`azure-deployment.md`](azure-deployment.md) | Azure Container Apps deployment scripts and templates (not yet deployed). |
 | [`engineering-handoff.md`](engineering-handoff.md) | State of the work, verification steps and decisions for the next engineer. |
 | [`design/api-contracts.md`](design/api-contracts.md) | The API contracts (REP, CASE, OPS, CHK, ADM, SEC and others). |
