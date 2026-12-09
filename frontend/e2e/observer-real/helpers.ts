@@ -149,6 +149,9 @@ export async function choosePlace(page: Page) {
   }
   await page.getByTestId("polling-unit-picker-done").click();
   await expect(page.getByTestId("o07-summary")).not.toBeEmpty();
+  // A closing sheet steps back out of its history entry one tick later (ui/Sheet/Sheet.tsx).
+  // Wait for that step, or a reload straight after would be cancelled by it.
+  await page.waitForFunction(() => !window.history.state?.egSheet);
 }
 
 /** Read the outbox mirror straight from IndexedDB. */

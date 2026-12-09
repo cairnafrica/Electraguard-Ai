@@ -77,7 +77,17 @@ def issue():
     buffer = __import__("io").StringIO()
     call_command("issue_observer_codes", count=1, label="e2e observer-real", stdout=buffer)
     code, pin = buffer.getvalue().split()[:2]
+    allow_another_pin_setup()
     out({"code": code, "pin": pin})
+
+
+def allow_another_pin_setup():
+    """The whole suite sets up more PINs from this one machine than the per-address limit allows
+    (30 in 10 minutes), so each fresh code starts that count again. The limit itself is unchanged."""
+    from accounts.models import AuthThrottle
+    from accounts.observer_credentials import digest
+
+    AuthThrottle.objects.filter(key__in=[digest("setup-ip", address) for address in ("127.0.0.1", "::1")]).delete()
 
 
 def revoke(code):
