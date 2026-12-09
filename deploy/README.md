@@ -48,3 +48,5 @@ For an update, capture a verified backup, keep intake paused, and migrate using 
 ## Rumour matching model
 
 The rumour check matches messages in English, Pidgin, Hausa, Yoruba and Igbo with the LaBSE sentence encoder. The model (about 485 MB) is not in the images. Fetch it once on the host with `scripts/fetch-rumour-model.sh /srv/electraguard/rumour-model`, which checks every file's SHA-256. Mount the folder read-only into the backend container and set `RUMOUR_MODEL_DIR` to its path inside the container. Without it the backend uses TF-IDF matching, which finds far fewer Hausa, Yoruba and Igbo matches (`docs/eval/claim-matching.md`).
+
+Optionally, Hausa, Yoruba and Igbo messages can also be translated to English before matching. Fetch the NLLB-200 model (about 645 MB) with `scripts/fetch-translation-model.sh /srv/electraguard/translation-model`, mount it the same way and set `RUMOUR_TRANSLATION_DIR`. Leave it unset to switch this off. NLLB-200 is licensed CC BY-NC 4.0, so enable it only for non-commercial use. Results are in `docs/eval/claim-matching.md`.

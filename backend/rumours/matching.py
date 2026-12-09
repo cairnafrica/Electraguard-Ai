@@ -17,6 +17,7 @@ from privacy.redactor import EXISTING_TOKEN_PATTERN
 from .encoder import load_encoder
 from .models import Claim
 from .places import places_conflict
+from .translator import english_version
 
 # Chosen on the training split of docs/eval/data/claim-paraphrases.jsonl by scripts/eval/claim_matching.py.
 ENCODER_THRESHOLD = 0.85
@@ -66,8 +67,7 @@ def _has_negation(text: str) -> bool:
     return bool(tokens & NEGATIONS)
 
 
-def scored_texts(query: str, texts: list[str]) -> list[float]:
-    """Similarity of the query to each text, lowered where negation or place disagrees."""
+def _penalised_scores(query: str, texts: list[str]) -> list[float]:
     q_neg = _has_negation(query)
     scores = []
     for text, score in zip(texts, _score_texts(query, texts)):
@@ -77,6 +77,19 @@ def scored_texts(query: str, texts: list[str]) -> list[float]:
             score *= PLACE_PENALTY
         scores.append(score)
     return scores
+
+
+def scored_texts(query: str, texts: list[str], lang: str | None = None) -> list[float]:
+    """Similarity of the query to each text, lowered where negation or place disagrees.
+
+    For a Hausa, Yoruba or Igbo query, and when translation is installed, the English translation is
+    scored as well and each text keeps the better of the two scores.
+    """
+    scores = _penalised_scores(query, texts)
+    english = english_version(query, lang)
+    if english is None:
+        return scores
+    return [max(original, translated) for original, translated in zip(scores, _penalised_scores(english, texts))]
 
 
 def _candidate_texts(claim: Claim) -> list[str]:
@@ -92,7 +105,7 @@ def _candidate_texts(claim: Claim) -> list[str]:
     return texts
 
 
-def match_candidates(query: str, claims: list[Claim], threshold: float | None = None):
+def match_candidates(query: str, claims: list[Claim], threshold: float | None = None, lang: str | None = None):
     """Return (best_claim, best_score, matched_bool) over the given claims."""
     if threshold is None:
         threshold = match_threshold()
@@ -108,7 +121,7 @@ def match_candidates(query: str, claims: list[Claim], threshold: float | None = 
             owner_idx.append(i)
 
     claim_scores = [0.0] * len(candidates)
-    for score, idx in zip(scored_texts(query, flat_texts), owner_idx):
+    for score, idx in zip(scored_texts(query, flat_texts, lang), owner_idx):
         claim_scores[idx] = max(claim_scores[idx], score)
 
     best_idx = max(range(len(candidates)), key=lambda i: claim_scores[i])
@@ -119,21 +132,21 @@ def match_candidates(query: str, claims: list[Claim], threshold: float | None = 
     return best_claim, best_score, True
 
 
-def match_approved(query: str, organisation_id, threshold: float | None = None):
+def match_approved(query: str, organisation_id, threshold: float | None = None, lang: str | None = None):
     """Match against coordinator-approved claims ONLY. Never returns an unapproved verdict."""
     approved = list(
         Claim.objects.filter(organisation_id=organisation_id, status="response_approved").order_by("-created_at")
     )
-    claim, score, matched = match_candidates(query, approved, threshold=threshold)
+    claim, score, matched = match_candidates(query, approved, threshold=threshold, lang=lang)
     if not matched:
         return None, score
     return claim, score
 
 
-def match_existing(query: str, organisation_id, threshold: float | None = None):
+def match_existing(query: str, organisation_id, threshold: float | None = None, lang: str | None = None):
     """Match against any existing claim in the organisation (for CHK-02 deduplication)."""
     existing = list(Claim.objects.filter(organisation_id=organisation_id).order_by("-created_at"))
-    claim, score, matched = match_candidates(query, existing, threshold=threshold)
+    claim, score, matched = match_candidates(query, existing, threshold=threshold, lang=lang)
     if not matched:
         return None, score
     return claim, score
