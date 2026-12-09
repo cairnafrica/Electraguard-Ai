@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Claim, ClaimMatchesResponse, ClaimStatus, Language, SeenOn } from "../../../../lib/api/types";
+import { localeTags } from "../../../../lib/i18n";
 import { useLocale, useT } from "../../../../lib/i18n/client";
 import {
   Banner,
@@ -20,7 +21,7 @@ import {
 import { formatWatDateTime } from "../../../../ui/format";
 import { useMediaQuery } from "../../../../ui/hooks";
 import { PlusIcon, RetryIcon } from "../../../../ui/icons";
-import { CATEGORY_ROWS } from "../../../(public)/_lib/public";
+import { CATEGORY_ROWS, formatWatDate } from "../../../(public)/_lib/public";
 import { useStaffT } from "../_lib/staffText";
 import styles from "./RumourView.module.css";
 
@@ -750,6 +751,14 @@ function ClaimDetail({
         {claim.image_check ? (
           <section className={styles.panel} aria-labelledby={`s06-guide-${claim.id}`} data-testid="s06-guide">
             <h3 id={`s06-guide-${claim.id}`} className={styles.panelTitle}>{t("s06.imageGuide.title")}</h3>
+            {claim.image_check.previously_reviewed ? (
+              <div className={styles.seenBefore} role="note" data-testid="s06-seen-before">
+                <h4 className={styles.panelTitle}>{t("s06.imageGuide.seenBefore")}</h4>
+                <p className={styles.sub}>{t("s06.imageGuide.seenBeforeBody", { date: formatWatDate(claim.image_check.previously_reviewed.reviewed_on, localeTags[locale]) })}</p>
+                <blockquote className={styles.seenAnswer}>{claim.image_check.previously_reviewed.answer}</blockquote>
+                <p className={styles.sub}>{t("s06.imageGuide.seenBeforeLimit")}</p>
+              </div>
+            ) : null}
             <p className={styles.sub}>{t("s06.imageGuide.notice")}</p>
             <ul className={styles.steps}>
               {claim.image_check.prompts.filter((prompt) => PROMPT_KEYS[prompt]).map((prompt) => (

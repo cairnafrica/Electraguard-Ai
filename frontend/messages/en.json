@@ -1569,7 +1569,10 @@
       "compression": "Compression hint: {hint}",
       "checkSource": "Check who posted it first, and when.",
       "metaYes": "The file had hidden details. We removed them.",
-      "metaNo": "The file had no hidden details."
+      "metaNo": "The file had no hidden details.",
+      "seenBefore": "This photo was reviewed before",
+      "seenBeforeBody": "This photo was reviewed on {date}. The approved answer then was:",
+      "seenBeforeLimit": "Matched by comparing the picture. A copy that was cropped or edited a lot may not match."
     },
     "matches": {
       "title": "Field reports that match",
@@ -2717,10 +2720,14 @@
     "tooLong": "Use 500 characters or fewer.",
     "invalid": "Check the message. It must be 5 to 500 characters.",
     "checked": {
-      "title": "Approved answer"
+      "title": "Approved answer",
+      "asked": "What you asked",
+      "answer": "Answer",
+      "reviewedOn": "Reviewed on",
+      "reviewedBy": "Reviewed by",
+      "reviewersName": "ElectraGuard reviewers"
     },
     "englishOnly": "Shown in English. A translation is not ready yet.",
-    "approvedOn": "Approved on {date}",
     "reviewers": "Checked by ElectraGuard reviewers. Not an INEC statement.",
     "support": "Observers reported this in {states} states and {wards} wards.",
     "fewer": "fewer than 5",

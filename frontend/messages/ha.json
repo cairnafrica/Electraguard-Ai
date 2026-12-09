@@ -1570,7 +1570,10 @@
       "compression": "Shawarar matsewa: {hint}",
       "checkSource": "Duba wanda ya fara wallafa shi, da lokacin.",
       "metaYes": "Fayil ɗin yana da bayanan ɓoye. Mun cire su.",
-      "metaNo": "Fayil ɗin ba shi da bayanan ɓoye."
+      "metaNo": "Fayil ɗin ba shi da bayanan ɓoye.",
+      "seenBefore": "An riga an duba wannan hoton",
+      "seenBeforeBody": "An duba wannan hoton a ranar {date}. Amsar da aka amince da ita a lokacin ita ce:",
+      "seenBeforeLimit": "An gano ta hanyar kwatanta hoton. Kwafin da aka yanke ko aka gyara sosai ba zai iya zama daidai ba."
     },
     "matches": {
       "title": "Rahotannin fage da suka dace",
@@ -2718,10 +2721,14 @@
     "tooLong": "Yi amfani da haruffa 500 ko ƙasa.",
     "invalid": "Duba saƙon. Dole ne ya zama haruffa 5 zuwa 500.",
     "checked": {
-      "title": "Amsar da aka amince da ita"
+      "title": "Amsar da aka amince da ita",
+      "asked": "Abin da ka tambaya",
+      "answer": "Amsa",
+      "reviewedOn": "An duba a ranar",
+      "reviewedBy": "Wanda ya duba",
+      "reviewersName": "Masu bitar ElectraGuard"
     },
     "englishOnly": "An nuna ta da Turanci. Fassara ba ta shirya ba tukuna.",
-    "approvedOn": "An amince a ranar {date}",
     "reviewers": "Masu bitar ElectraGuard ne suka duba. Ba bayanin INEC ba ne.",
     "support": "Masu sa ido sun ba da rahoton wannan a jihohi {states} da mazaɓu {wards}.",
     "fewer": "ƙasa da 5",

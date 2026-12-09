@@ -208,11 +208,11 @@ function checkPreview(state: string, locale: string): { text: string; problem: s
     case "typing":
       return { text: "Someone said the collation centre", problem: null, view: { kind: "idle" } };
     case "checked":
-      return { text: CHECK_TEXT, problem: null, view: { kind: "checked", response: { ...CHECK_RESPONSE, language: locale } } };
+      return { text: CHECK_TEXT, problem: null, view: { kind: "checked", asked: CHECK_TEXT, response: { ...CHECK_RESPONSE, language: locale } } };
     case "checked_support":
-      return { text: CHECK_TEXT, problem: null, view: { kind: "checked", response: { ...CHECK_RESPONSE, language: locale, observer_support: { states: 7, wards: "fewer than 5" } } } };
+      return { text: CHECK_TEXT, problem: null, view: { kind: "checked", asked: CHECK_TEXT, response: { ...CHECK_RESPONSE, language: locale, observer_support: { states: 7, wards: "fewer than 5" } } } };
     case "checked_english_only":
-      return { text: CHECK_TEXT, problem: null, view: { kind: "checked", response: { ...CHECK_RESPONSE, language: "en" } } };
+      return { text: CHECK_TEXT, problem: null, view: { kind: "checked", asked: CHECK_TEXT, response: { ...CHECK_RESPONSE, language: "en" } } };
     case "not_checked":
       return { text: CHECK_TEXT, problem: null, view: { kind: "not_checked", ask: "idle" } };
     case "queued":

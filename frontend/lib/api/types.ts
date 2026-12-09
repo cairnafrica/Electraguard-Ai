@@ -1406,6 +1406,8 @@ export interface Claim {
     metadata: { had_metadata: boolean; camera_make?: string; created_at?: DateTimeString; software?: string };
     prompts: string[];
     error_level_hint: string | null;
+    /** Closest photo a coordinator already approved an answer for, or null. */
+    previously_reviewed: { claim_id: string; reviewed_on: string; answer: string; distance: number } | null;
   } | null;
   response: ClaimResponseView | null;
   created_by: string | null;
