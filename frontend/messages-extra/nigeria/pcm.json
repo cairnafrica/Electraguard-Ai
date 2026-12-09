@@ -15,64 +15,55 @@
         "short": "Kano",
         "place": "Kano and Maiduguri",
         "peoples": "Hausa · Fulani · Kanuri",
-        "story": "Harmattan haze dey cover the flat-roof tubali wall dem. The line start early for under acacia tree, before sun begin hot.",
-        "note": "Indigo and white, the colour of Kano dye pit, carry the picture. No palace dress, no writing wey dem just use for design."
+        "story": "Harmattan haze dey cover the flat-roof tubali wall dem. The line start early for under acacia tree, before sun begin hot."
       },
       "jos": {
         "short": "Jos",
         "place": "Jos Plateau",
         "peoples": "Berom",
-        "story": "High ground, big stone and cactus fence. E cold well-well for eight o’clock, so person fit wear sweater.",
-        "note": "Wetin dem write about Berom dress no plenty: na the cold morning, no be costume, go show you where you dey."
+        "story": "High ground, big stone and cactus fence. E cold well-well for eight o’clock, so person fit wear sweater."
       },
       "benue": {
         "short": "Benue",
         "place": "Makurdi, Otukpo, Idah and Bida",
         "peoples": "Tiv · Idoma · Igala · Nupe",
-        "story": "Yam heap and red laterite road go down reach where River Niger and River Benue meet. Farmer dem go vote before dem go farm.",
-        "note": "Tiv a’nger stripe show as everyday cloth for shoulder. Idoma red and black show only as head-tie."
+        "story": "Yam heap and red laterite road go down reach where River Niger and River Benue meet. Farmer dem go vote before dem go farm."
       },
       "ibadan": {
         "short": "Ibadan",
         "place": "Ibadan and Lagos",
         "peoples": "Yoruba",
-        "story": "School compound under zinc roof. Christian, Muslim and people wey dey follow traditional religion, all of dem dey the same line.",
-        "note": "Small folded gele and fila cap, no be party dress. We no use religion show who be Yoruba."
+        "story": "School compound under zinc roof. Christian, Muslim and people wey dey follow traditional religion, all of dem dey the same line."
       },
       "owerri": {
         "short": "Owerri",
         "place": "Owerri and Enugu",
         "peoples": "Igbo",
-        "story": "Palm tree, mango tree and zinc roof. The line full commot from one church hall, for one of the places wey people full pass for Africa.",
-        "note": "Person just wear the stripe cap simple. Red cap with feather na for titled men, so we no draw am."
+        "story": "Palm tree, mango tree and zinc roof. The line full commot from one church hall, for one of the places wey people full pass for Africa."
       },
       "benin": {
         "short": "Benin",
         "place": "Benin City and Warri",
         "peoples": "Edo · Urhobo",
-        "story": "Red earth, old wall and rain cloud dey gather for top of the forest. One school polling unit for Benin City.",
-        "note": "No coral beads or palace regalia: na the Oba and him chiefs get am."
+        "story": "Red earth, old wall and rain cloud dey gather for top of the forest. One school polling unit for Benin City."
       },
       "calabar": {
         "short": "Calabar",
         "place": "Calabar and Uyo",
         "peoples": "Efik · Ibibio",
-        "story": "Old colonial brick building near Cross River, red-earth road and raffia fence as you dey go Uyo.",
-        "note": "The dress just carry shape from Efik ọnyọnyọ gown. We no draw Ekpe and Ekpo masquerade."
+        "story": "Old colonial brick building near Cross River, red-earth road and raffia fence as you dey go Uyo."
       },
       "rivers-islands": {
         "short": "Buguma · Bonny",
         "place": "Buguma, Bonny and Andoni",
         "peoples": "Kalabari · Ibani · Obolo (Andoni)",
-        "story": "Na boat dem take go polling point. Waterside for Buguma, church hall for Bonny Island, school near creek for Andoni where dem pack canoe for land.",
-        "note": "Wetin dem write about this everyday dress no plenty. People from Buguma, Bonny and Andoni go check am before the final picture."
+        "story": "Na boat dem take go polling point. Waterside for Buguma, church hall for Bonny Island, school near creek for Andoni where dem pack canoe for land."
       },
       "rivers-city": {
         "short": "Port Harcourt",
         "place": "Port Harcourt and the creeks",
         "peoples": "Ijaw · Ikwerre · Ogoni",
-        "story": "From canoe landing reach busy city road reach village square under tree. The last voters before dem start to count.",
-        "note": "We no call Ikwerre people Igbo. We no draw Ogoni or Ijaw movement sign."
+        "story": "From canoe landing reach busy city road reach village square under tree. The last voters before dem start to count."
       }
     },
     "people": {
@@ -154,133 +145,67 @@
       "group": "Language"
     },
     "table": {
-      "title": "Who dey this picture",
-      "lead": "Everyday dress, from wetin the sources really talk. Where dem no talk plenty, na the place carry the story, and people from that community go check the picture.",
-      "caption": "The twenty peoples for this page, where we meet dem and wetin dem wear",
-      "cols": {
-        "people": "People",
-        "where": "Where",
-        "wear": "Wetin dem wear here",
-        "sources": "Sources"
-      },
-      "src": {
-        "strong": "Strong",
-        "good": "Good",
-        "moderate": "Small-small",
-        "thin": "No plenty · dem go check am"
-      },
       "groups": {
         "hausa": {
-          "name": "Hausa",
-          "where": "Kano",
-          "wear": "Light gown wey get embroidery and hula cap; zani wrapper, kallabi head-tie, gyale shawl"
+          "name": "Hausa"
         },
         "fulani": {
-          "name": "Fulani",
-          "where": "Kano, Gombe",
-          "wear": "Print wrapper, blouse and gyale; plain gown and white cap"
+          "name": "Fulani"
         },
         "kanuri": {
-          "name": "Kanuri",
-          "where": "Maiduguri",
-          "wear": "Long gown and hijab; indigo gown and cap"
+          "name": "Kanuri"
         },
         "berom": {
-          "name": "Berom",
-          "where": "Jos",
-          "wear": "Sweater and cap for cold morning; wrapper and headscarf"
+          "name": "Berom"
         },
         "tiv": {
-          "name": "Tiv",
-          "where": "Makurdi",
-          "wear": "Shirt with stripe a’nger cloth for shoulder; print wrapper"
+          "name": "Tiv"
         },
         "idoma": {
-          "name": "Idoma",
-          "where": "Otukpo",
-          "wear": "Jeans and T-shirt; wrapper with stripe head-tie"
+          "name": "Idoma"
         },
         "igala": {
-          "name": "Igala",
-          "where": "Idah",
-          "wear": "White kaftan and cap"
+          "name": "Igala"
         },
         "nupe": {
-          "name": "Nupe",
-          "where": "Bida",
-          "wear": "Plain robe and cap; wrapper, blouse and head-tie"
+          "name": "Nupe"
         },
         "yoruba": {
-          "name": "Yoruba",
-          "where": "Ibadan, Lagos",
-          "wear": "Iro and buba with folded gele; buba, sokoto and fila cap"
+          "name": "Yoruba"
         },
         "igbo": {
-          "name": "Igbo",
-          "where": "Owerri, Enugu",
-          "wear": "George wrapper, lace blouse and ichafu; dark shirt and stripe cap wey e wear simple"
+          "name": "Igbo"
         },
         "edo": {
-          "name": "Edo",
-          "where": "Benin City",
-          "wear": "White shirt and stripe wrapper for waist; velvet wrapper"
+          "name": "Edo"
         },
         "urhobo": {
-          "name": "Urhobo",
-          "where": "Warri",
-          "wear": "Print wrapper and blouse; plain shirt"
+          "name": "Urhobo"
         },
         "efik": {
-          "name": "Efik",
-          "where": "Calabar",
-          "wear": "Simple dress wey copy ọnyọnyọ gown; white shirt"
+          "name": "Efik"
         },
         "ibibio": {
-          "name": "Ibibio",
-          "where": "Uyo",
-          "wear": "Modern dress; button shirt"
+          "name": "Ibibio"
         },
         "kalabari": {
-          "name": "Kalabari",
-          "where": "Buguma, Abonnema",
-          "wear": "Double wrapper of check madras cloth with plain head-tie; shirt and trouser wey tailor sew"
+          "name": "Kalabari"
         },
         "ibani": {
-          "name": "Ibani",
-          "where": "Bonny",
-          "wear": "George wrapper, blouse and headscarf; shirt and trouser"
+          "name": "Ibani"
         },
         "obolo": {
-          "name": "Obolo (Andoni)",
-          "where": "Andoni",
-          "wear": "Wrapper and blouse; shirt with fishing-net bag"
+          "name": "Obolo (Andoni)"
         },
         "ijaw": {
-          "name": "Ijaw",
-          "where": "Creek communities",
-          "wear": "Short-sleeve shirt; print wrapper"
+          "name": "Ijaw"
         },
         "ikwerre": {
-          "name": "Ikwerre",
-          "where": "Port Harcourt",
-          "wear": "Office shirt; trader wrapper and blouse"
+          "name": "Ikwerre"
         },
         "ogoni": {
-          "name": "Ogoni",
-          "where": "Gokana, Khana",
-          "wear": "Print shirt; wrapper and blouse"
+          "name": "Ogoni"
         }
-      }
-    },
-    "notDrawn": {
-      "title": "We no draw dem, on purpose",
-      "lead": "Some things belong to their community, no be to voting app.",
-      "items": {
-        "1": "Masquerade and sacred dress, and secret-society writing",
-        "2": "Chieftaincy and royal regalia: coral crown, red cap, palace dress",
-        "3": "Initiation and burial cloth, including iria and opa",
-        "4": "Party colour, cap and logo, and any movement flag",
-        "5": "Tribal marks as normal, weapon, and oil-spill or poverty as the whole story"
       }
     },
     "footer": {

@@ -36,7 +36,8 @@ export type Stop = { id: string; time: string; setting: Setting; people: string[
 /**
  * The day, north to south. Each person is a Blender figure rendered by
  * docs/design/art/blender/nigeria_cast.py and served from /art/nigeria/<key>.webp;
- * the part of the key before the dash is the people (table.groups.<people>).
+ * the part of the key before the dash is the people (table.groups.<people>.name). The research behind each
+ * figure, and what is left undrawn on purpose, is in docs/design/art/blender/nigeria_cast.py and the PR.
  */
 export const STOPS: Stop[] = [
   { id: "kano", time: "07:30", setting: "sahel", people: ["hausa-m", "hausa-f", "fulani-f", "fulani-m", "kanuri-f", "kanuri-m"] },
@@ -49,13 +50,6 @@ export const STOPS: Stop[] = [
   { id: "rivers-islands", time: "13:00", setting: "creek", people: ["kalabari-f", "kalabari-m", "ibani-f", "ibani-m", "obolo-f", "obolo-m"] },
   { id: "rivers-city", time: "14:00", setting: "creek", people: ["ijaw-m", "ijaw-f", "ikwerre-m", "ikwerre-f", "ogoni-m", "ogoni-f"] },
 ];
-
-/** How much the sources say about each people's everyday dress (see the table on the page). */
-export const SOURCES: Record<string, "strong" | "good" | "moderate" | "thin"> = {
-  hausa: "good", fulani: "moderate", kanuri: "thin", berom: "thin", tiv: "moderate", idoma: "moderate", igala: "moderate",
-  nupe: "thin", yoruba: "strong", igbo: "strong", edo: "good", urhobo: "thin", efik: "good", ibibio: "thin",
-  kalabari: "thin", ibani: "thin", obolo: "thin", ijaw: "thin", ikwerre: "thin", ogoni: "thin",
-};
 
 export const figureSrc = (key: string) => `/art/nigeria/${key}.webp`;
 export const peopleOf = (key: string) => key.split("-")[0];

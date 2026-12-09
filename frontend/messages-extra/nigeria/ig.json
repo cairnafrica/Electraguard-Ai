@@ -15,64 +15,55 @@
         "short": "Kano",
         "place": "Kano na Maiduguri",
         "peoples": "Hausa · Fulani · Kanuri",
-        "story": "Alụlụ ọkọchị n’elu mgbidi tubali nwere ụlọ elu dị larịị. Ahịrị na-amalite n’isi ụtụtụ n’okpuru osisi acacia, tupu anwụ esie ike.",
-        "note": "Indigo na ọcha, agba olulu ịcha akwa nke Kano, bu foto ahụ. Enweghị uwe obí eze, enweghị ederede eji naanị maka ịchọ mma."
+        "story": "Alụlụ ọkọchị n’elu mgbidi tubali nwere ụlọ elu dị larịị. Ahịrị na-amalite n’isi ụtụtụ n’okpuru osisi acacia, tupu anwụ esie ike."
       },
       "jos": {
         "short": "Jos",
         "place": "Ugwu Jos",
         "peoples": "Berom",
-        "story": "Ala dị elu, nkume buru ibu na ogige cactus. Oyi dị ike n’elekere asatọ nke na mmadụ na-eyi sweta.",
-        "note": "Ihe e dere gbasara uwe Berom adịghị ọtụtụ: oyi ụtụtụ, ọ bụghị uwe ememe, na-egosi ebe ị nọ."
+        "story": "Ala dị elu, nkume buru ibu na ogige cactus. Oyi dị ike n’elekere asatọ nke na mmadụ na-eyi sweta."
       },
       "benue": {
         "short": "Benue",
         "place": "Makurdi, Otukpo, Idah na Bida",
         "peoples": "Tiv · Idoma · Igala · Nupe",
-        "story": "Ebe ji na okporo ụzọ ụrọ uhie ruo ebe Osimiri Naịja na Benue zutere. Ndị ọrụ ugbo na-atụ vootu tupu ha agaa ugbo.",
-        "note": "Ahịrị a’nger nke Tiv na-apụta dị ka akwa ubu kwa ụbọchị. Uhie na ojii Idoma na-apụta naanị n’ichafu."
+        "story": "Ebe ji na okporo ụzọ ụrọ uhie ruo ebe Osimiri Naịja na Benue zutere. Ndị ọrụ ugbo na-atụ vootu tupu ha agaa ugbo."
       },
       "ibadan": {
         "short": "Ibadan",
         "place": "Ibadan na Lagos",
         "peoples": "Yoruba",
-        "story": "Ogige ụlọ akwụkwọ n’okpuru ụlọ elu zinc. Ndị Kraịst, ndị Alakụba na ndị na-efe ofufe ọdịnala na-eche n’otu ahịrị.",
-        "note": "Obere gele a pịara apị na okpu fila, ọ bụghị uwe otu ndọrọ ndọrọ ọchịchị. Anyị ejighị okpukpe egosi onye bụ Yoruba."
+        "story": "Ogige ụlọ akwụkwọ n’okpuru ụlọ elu zinc. Ndị Kraịst, ndị Alakụba na ndị na-efe ofufe ọdịnala na-eche n’otu ahịrị."
       },
       "owerri": {
         "short": "Owerri",
         "place": "Owerri na Enugu",
         "peoples": "Igbo",
-        "story": "Nkwụ, osisi mango na ụlọ elu zinc. Ahịrị jupụtara n’ezi site n’ụlọ ụka, n’otu n’ime ebe mmadụ kacha jupụta n’Afrịka.",
-        "note": "A na-eyi okpu nwere ahịrị n’ụzọ dị mfe. Okpu uhie nwere abụba bụ nke ndị nwere echichi, anyị esereghị ya."
+        "story": "Nkwụ, osisi mango na ụlọ elu zinc. Ahịrị jupụtara n’ezi site n’ụlọ ụka, n’otu n’ime ebe mmadụ kacha jupụta n’Afrịka."
       },
       "benin": {
         "short": "Benin",
         "place": "Benin City na Warri",
         "peoples": "Edo · Urhobo",
-        "story": "Ala uhie, mgbidi ochie na igwe ojii mmiri ozuzo n’elu ọhịa. Ebe ntuli aka n’ụlọ akwụkwọ na Benin City.",
-        "note": "Enweghị akị coral ma ọ bụ uwe obí: ha bụ nke Oba na ndị isi ya."
+        "story": "Ala uhie, mgbidi ochie na igwe ojii mmiri ozuzo n’elu ọhịa. Ebe ntuli aka n’ụlọ akwụkwọ na Benin City."
       },
       "calabar": {
         "short": "Calabar",
         "place": "Calabar na Uyo",
         "peoples": "Efik · Ibibio",
-        "story": "Ụlọ brik ochie n’akụkụ Osimiri Cross, okporo ụzọ ụrọ uhie na ogige raffia ka ị na-aga Uyo.",
-        "note": "Uwe ahụ were naanị ọdịdị uwe ọnyọnyọ nke Efik. Anyị esereghị mmanwụ Ekpe na Ekpo."
+        "story": "Ụlọ brik ochie n’akụkụ Osimiri Cross, okporo ụzọ ụrọ uhie na ogige raffia ka ị na-aga Uyo."
       },
       "rivers-islands": {
         "short": "Buguma · Bonny",
         "place": "Buguma, Bonny na Andoni",
         "peoples": "Kalabari · Ibani · Obolo (Andoni)",
-        "story": "Ụgbọ mmiri ka e ji aga ebe ntuli aka. Ọnụ mmiri na Buguma, ụlọ ụka n’Agwaetiti Bonny, ụlọ akwụkwọ n’akụkụ iyi na Andoni ebe a dọkpụrụ ụgbọ mmiri n’elu ala.",
-        "note": "Ihe e dere gbasara uwe kwa ụbọchị ndị a adịghị ọtụtụ. Ndị Buguma, Bonny na Andoni ga-enyocha ha tupu foto ikpeazụ."
+        "story": "Ụgbọ mmiri ka e ji aga ebe ntuli aka. Ọnụ mmiri na Buguma, ụlọ ụka n’Agwaetiti Bonny, ụlọ akwụkwọ n’akụkụ iyi na Andoni ebe a dọkpụrụ ụgbọ mmiri n’elu ala."
       },
       "rivers-city": {
         "short": "Port Harcourt",
         "place": "Port Harcourt na iyi ndị ahụ",
         "peoples": "Ijaw · Ikwerre · Ogoni",
-        "story": "Site n’ọdụ ụgbọ mmiri ruo n’okporo ụzọ obodo mepere emepe jupụtara n’ọgbọ ruo n’ama obodo n’okpuru osisi. Ndị ikpeazụ na-atụ vootu tupu a gụọ ya.",
-        "note": "Anyị akpọghị Ikwerre Igbo. Anyị esereghị akara òtù Ogoni ma ọ bụ Ijaw."
+        "story": "Site n’ọdụ ụgbọ mmiri ruo n’okporo ụzọ obodo mepere emepe jupụtara n’ọgbọ ruo n’ama obodo n’okpuru osisi. Ndị ikpeazụ na-atụ vootu tupu a gụọ ya."
       }
     },
     "people": {
@@ -154,133 +145,67 @@
       "group": "Asụsụ"
     },
     "table": {
-      "title": "Ndị nọ na foto a",
-      "lead": "Uwe kwa ụbọchị, site n’ihe isi mmalite kwuru n’ezie. Ebe ha na-ekwughị ọtụtụ, ebe ahụ na-ebu akụkọ ahụ, ndị obodo ahụ ga-enyochakwa foto ahụ.",
-      "caption": "Agbụrụ iri abụọ nọ na peeji a, ebe anyị zutere ha na ihe ha yi",
-      "cols": {
-        "people": "Agbụrụ",
-        "where": "Ebe",
-        "wear": "Ihe ha yi ebe a",
-        "sources": "Isi mmalite"
-      },
-      "src": {
-        "strong": "Siri ike",
-        "good": "Dị mma",
-        "moderate": "Nkịtị",
-        "thin": "Dị ole na ole · na-echere nyocha"
-      },
       "groups": {
         "hausa": {
-          "name": "Hausa",
-          "where": "Kano",
-          "wear": "Uwe mwụda ọcha nwere ihe ịchọ mma na okpu hula; zani, ichafu kallabi, akwa gyale"
+          "name": "Hausa"
         },
         "fulani": {
-          "name": "Fulani",
-          "where": "Kano, Gombe",
-          "wear": "Akwa ụkwụ nwere ụkpụrụ, uwe elu na gyale; uwe mwụda dị mfe na okpu ọcha"
+          "name": "Fulani"
         },
         "kanuri": {
-          "name": "Kanuri",
-          "where": "Maiduguri",
-          "wear": "Uwe ogologo na hijab; uwe mwụda indigo na okpu"
+          "name": "Kanuri"
         },
         "berom": {
-          "name": "Berom",
-          "where": "Jos",
-          "wear": "Sweta na okpu maka ụtụtụ oyi; akwa ụkwụ na ichafu"
+          "name": "Berom"
         },
         "tiv": {
-          "name": "Tiv",
-          "where": "Makurdi",
-          "wear": "Uwe elu ya na akwa a’nger nwere ahịrị n’ubu; akwa ụkwụ nwere ụkpụrụ"
+          "name": "Tiv"
         },
         "idoma": {
-          "name": "Idoma",
-          "where": "Otukpo",
-          "wear": "Jins na T-shirt; akwa ụkwụ ya na ichafu nwere ahịrị"
+          "name": "Idoma"
         },
         "igala": {
-          "name": "Igala",
-          "where": "Idah",
-          "wear": "Kaftan ọcha na okpu"
+          "name": "Igala"
         },
         "nupe": {
-          "name": "Nupe",
-          "where": "Bida",
-          "wear": "Uwe mwụda dị mfe na okpu; akwa ụkwụ, uwe elu na ichafu"
+          "name": "Nupe"
         },
         "yoruba": {
-          "name": "Yoruba",
-          "where": "Ibadan, Lagos",
-          "wear": "Iro na buba ya na gele a pịara apị; buba, sokoto na okpu fila"
+          "name": "Yoruba"
         },
         "igbo": {
-          "name": "Igbo",
-          "where": "Owerri, Enugu",
-          "wear": "Akwa George, uwe elu lace na ichafu; uwe elu ojii na okpu nwere ahịrị n’ụzọ dị mfe"
+          "name": "Igbo"
         },
         "edo": {
-          "name": "Edo",
-          "where": "Benin City",
-          "wear": "Uwe elu ọcha na akwa nwere ahịrị n’úkwù; akwa velvet"
+          "name": "Edo"
         },
         "urhobo": {
-          "name": "Urhobo",
-          "where": "Warri",
-          "wear": "Akwa ụkwụ nwere ụkpụrụ na uwe elu; uwe elu dị mfe"
+          "name": "Urhobo"
         },
         "efik": {
-          "name": "Efik",
-          "where": "Calabar",
-          "wear": "Uwe dị mfe sitere n’ọdịdị uwe ọnyọnyọ; uwe elu ọcha"
+          "name": "Efik"
         },
         "ibibio": {
-          "name": "Ibibio",
-          "where": "Uyo",
-          "wear": "Uwe ọgbara ọhụrụ; uwe elu nwere bọtịnụ"
+          "name": "Ibibio"
         },
         "kalabari": {
-          "name": "Kalabari",
-          "where": "Buguma, Abonnema",
-          "wear": "Akwa ụkwụ abụọ nke akwa madras nwere igbe igbe ya na ichafu dị mfe; uwe elu na traụza dọkịta akwa"
+          "name": "Kalabari"
         },
         "ibani": {
-          "name": "Ibani",
-          "where": "Bonny",
-          "wear": "Akwa George, uwe elu na ichafu; uwe elu na traụza"
+          "name": "Ibani"
         },
         "obolo": {
-          "name": "Obolo (Andoni)",
-          "where": "Andoni",
-          "wear": "Akwa ụkwụ na uwe elu; uwe elu ya na akpa ụgbụ azụ"
+          "name": "Obolo (Andoni)"
         },
         "ijaw": {
-          "name": "Ijaw",
-          "where": "Obodo ndị dị n’akụkụ iyi",
-          "wear": "Uwe elu aka mkpụmkpụ; akwa ụkwụ nwere ụkpụrụ"
+          "name": "Ijaw"
         },
         "ikwerre": {
-          "name": "Ikwerre",
-          "where": "Port Harcourt",
-          "wear": "Uwe elu ọfịs; akwa ụkwụ na uwe elu onye ahịa"
+          "name": "Ikwerre"
         },
         "ogoni": {
-          "name": "Ogoni",
-          "where": "Gokana, Khana",
-          "wear": "Uwe elu nwere ụkpụrụ; akwa ụkwụ na uwe elu"
+          "name": "Ogoni"
         }
-      }
-    },
-    "notDrawn": {
-      "title": "Anyị esereghị ha, n’ebumnuche",
-      "lead": "Ụfọdụ ihe bụ nke obodo ha, ọ bụghị nke ngwa ntuli aka.",
-      "items": {
-        "1": "Mmanwụ na uwe dị nsọ, na ederede òtù nzuzo",
-        "2": "Uwe echichi na nke eze: okpueze coral, okpu uhie, uwe obí",
-        "3": "Akwa ememe mbanye na nke olili ozu, gụnyere iria na opa",
-        "4": "Agba otu ndọrọ ndọrọ ọchịchị, okpu na akara, na ọkọlọtọ òtù ọ bụla",
-        "5": "Ọnya ihu dị ka ihe nkịtị, ngwa agha, na igosi mmanụ wụfuru ma ọ bụ ịda ogbenye dị ka akụkọ niile"
       }
     },
     "footer": {

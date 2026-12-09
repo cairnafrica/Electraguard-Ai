@@ -108,8 +108,7 @@
 .stops a:focus-visible,
 .person:focus-visible,
 .langButton:focus-visible,
-.cta:focus-visible,
-.tableWrap:focus-visible {
+.cta:focus-visible {
   outline: var(--focus-outline);
   outline-offset: var(--focus-offset);
   box-shadow: var(--focus-halo);
@@ -245,10 +244,6 @@
   stroke-width: 2;
 }
 
-.sun {
-  fill: var(--sun);
-  opacity: 0.6;
-}
 
 /* The queue */
 .picker {
@@ -488,58 +483,6 @@
   color: var(--ink-2);
 }
 
-.tableWrap {
-  overflow-x: auto;
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-lg);
-  background: var(--paper-raised);
-}
-
-.table {
-  width: 100%;
-  min-width: 46rem;
-  border-collapse: collapse;
-  font: var(--t-body);
-}
-
-.table th,
-.table td {
-  padding: var(--s-3);
-  border-bottom: 1px solid var(--rule);
-  text-align: left;
-  vertical-align: top;
-}
-
-.table thead th {
-  font: var(--t-label);
-  color: var(--ink-2);
-}
-
-.table tbody tr:last-child > * {
-  border-bottom: 0;
-}
-
-.table td[data-thin] {
-  color: var(--ink-2);
-}
-
-.notDrawn {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
-  gap: var(--s-6);
-  padding: var(--s-6);
-  border-radius: var(--radius-xl);
-  background: var(--paper-sunk);
-}
-
-.notDrawn ul {
-  margin: 0;
-  padding-left: 1.25rem;
-  font: var(--t-body);
-  line-height: 1.7;
-  color: var(--ink-2);
-}
-
 @media (max-width: 860px) {
   .stop {
     grid-template-columns: 1fr;
@@ -547,5 +490,239 @@
   }
   .text {
     position: static;
+  }
+}
+
+/* ---------- The day in motion. Everything below runs only while DayStage has pinned the stage
+   ([data-pin]: full motion, a tall enough window). Without it the stops above stay stacked. ---------- */
+
+.day {
+  display: grid;
+}
+
+.stage {
+  display: grid;
+  gap: var(--s-8);
+}
+
+.sky {
+  display: none;
+}
+
+.day[data-pin] {
+  /* One screen of scroll for each stop. */
+  height: calc(9 * 100svh);
+}
+
+.day[data-pin] .stage {
+  position: sticky;
+  top: var(--head-h, 64px);
+  height: calc(100svh - var(--head-h, 64px));
+  display: block;
+  overflow: hidden;
+}
+
+.day[data-pin] .sky {
+  display: block;
+  position: absolute;
+  /* Over the picture column only, so the sun never passes behind the words. */
+  inset: 0 0 auto 40%;
+  height: 40%;
+  pointer-events: none;
+}
+
+/* The sun rises in the east over Kano and is past noon by the creeks: an arc from left to right. */
+.day[data-pin] .sun {
+  position: absolute;
+  left: calc(4% + var(--g, 0) * 88%);
+  top: calc(12% + (1 - 4 * var(--g, 0) * (1 - var(--g, 0))) * 46%);
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--sun);
+  opacity: 0.55;
+  translate: -50% 0;
+}
+
+.day[data-pin] .stop {
+  position: absolute;
+  inset: 0;
+  align-content: center;
+  padding-top: 0;
+  border-top: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.45s var(--ease-out), visibility 0s linear 0.45s;
+}
+
+.day[data-pin] .stop[data-active] {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.45s var(--ease-out), visibility 0s;
+}
+
+.day[data-pin] .text {
+  position: static;
+}
+
+.day[data-pin] .art {
+  min-width: 0;
+}
+
+
+
+/* The text comes up as its stop arrives. */
+.day[data-pin] .text > * {
+  translate: 0 12px;
+  opacity: 0;
+  transition: translate 0.5s var(--ease-out), opacity 0.5s var(--ease-out);
+}
+
+.day[data-pin] .stop[data-active] .text > * {
+  translate: 0 0;
+  opacity: 1;
+}
+
+.day[data-pin] .stop[data-active] .text > :nth-child(2) { transition-delay: 0.06s; }
+.day[data-pin] .stop[data-active] .text > :nth-child(3) { transition-delay: 0.12s; }
+.day[data-pin] .stop[data-active] .text > :nth-child(4) { transition-delay: 0.18s; }
+
+/* Split-flap: each digit flips as its stop takes the stage. */
+.day[data-pin] .stop[data-active] .flap {
+  animation: flip 0.5s var(--ease-out) both;
+}
+
+.day[data-pin] .stop[data-active] .flap:nth-of-type(3) { animation-delay: 0.05s; }
+.day[data-pin] .stop[data-active] .flap:nth-of-type(4) { animation-delay: 0.1s; }
+.day[data-pin] .stop[data-active] .flap:nth-of-type(5) { animation-delay: 0.15s; }
+
+@keyframes flip {
+  from {
+    transform: perspective(240px) rotateX(-90deg);
+  }
+  to {
+    transform: perspective(240px) rotateX(0);
+  }
+}
+
+/* The scene and its people are transparent here: the sky shows through. */
+.day[data-pin] .scene,
+.day[data-pin] .queue {
+  background: transparent;
+}
+
+.day[data-pin] .queue {
+  flex-wrap: nowrap;
+  overflow: visible;
+}
+
+/*
+ * The queue walks in. Person k arrives over 18% of the stop, starting at 6% + k x 7%: --e goes 0 to 1.
+ * At the end of the stop (--p past 88%) the whole line walks on, out to the left: --x goes 0 to 1.
+ * A small bob while walking; standing still, no bob.
+ */
+.day[data-pin] .queue > li {
+  --e: clamp(0, (var(--p, 0) - 0.06 - var(--k, 0) * 0.07) / 0.18, 1);
+  --x: clamp(0, (var(--p, 0) - 0.88) / 0.12, 1);
+  translate: calc((1 - var(--e)) * 70vw - var(--x) * 90vw) calc(abs(sin(var(--e) * 12.57rad)) * -7px * (1 - var(--e)));
+  opacity: calc(var(--e) - var(--x));
+  will-change: translate, opacity;
+}
+
+.day[data-pin] .picked {
+  opacity: clamp(0, (var(--p, 0) - 0.12) * 6, 1);
+}
+
+.day[data-pin] .hint {
+  display: none;
+}
+
+/* The hero queue steps in on first view. */
+@media (prefers-reduced-motion: no-preference) {
+  .line img {
+    animation: arrive 0.7s var(--ease-out) both;
+  }
+  .line img:nth-child(2) { animation-delay: 0.08s; }
+  .line img:nth-child(3) { animation-delay: 0.16s; }
+  .line img:nth-child(4) { animation-delay: 0.24s; }
+  .line img:nth-child(5) { animation-delay: 0.32s; }
+  .line img:nth-child(6) { animation-delay: 0.4s; }
+  .line img:nth-child(7) { animation-delay: 0.48s; }
+  .line img:nth-child(8) { animation-delay: 0.56s; }
+  .line img:nth-child(9) { animation-delay: 0.64s; }
+}
+
+@keyframes arrive {
+  from {
+    translate: 48px 0;
+    opacity: 0;
+  }
+}
+
+/* The four steps of the rumour rise one after another when they come into view. */
+.stepsWrap[data-motion="full"] .step {
+  translate: 0 32px;
+  opacity: 0;
+  transition: translate 0.6s var(--ease-out), opacity 0.6s var(--ease-out);
+}
+
+.stepsWrap[data-motion="full"][data-in] .step {
+  translate: 0 0;
+  opacity: 1;
+}
+
+.stepsWrap[data-motion="full"][data-in] .step:nth-child(2) { transition-delay: 0.12s; }
+.stepsWrap[data-motion="full"][data-in] .step:nth-child(3) { transition-delay: 0.24s; }
+.stepsWrap[data-motion="full"][data-in] .step:nth-child(4) { transition-delay: 0.36s; }
+
+/* Phones: the stage stacks, the queue wraps, the figures shrink. Last, so it wins over the rules above. */
+@media (max-width: 860px) {
+  /* The sun arcs over the clock row, to the right of the digits. */
+  .day[data-pin] .sky {
+    inset: 0 0 auto 52%;
+    height: 11%;
+  }
+  .day[data-pin] .sun {
+    width: 36px;
+    height: 36px;
+  }
+  .day[data-pin] .place {
+    font-size: 1.5rem;
+  }
+  .day[data-pin] .stop {
+    align-content: start;
+    gap: var(--s-3);
+    padding-top: var(--s-4);
+  }
+  .day[data-pin] .story {
+    font: var(--t-body);
+  }
+  .day[data-pin] .scene {
+    height: 56px;
+  }
+  .day[data-pin] .queue {
+    flex-wrap: wrap;
+    gap: var(--s-2) 0;
+    padding-top: var(--s-2);
+  }
+  .day[data-pin] .person {
+    width: 74px;
+  }
+  .day[data-pin] .figure {
+    width: 56px;
+    height: 120px;
+  }
+  .day[data-pin] .picked {
+    min-height: 0;
+    padding: var(--s-2) var(--s-3);
+  }
+  .day[data-pin] .flap {
+    width: 2rem;
+    height: 2.75rem;
+    font-size: 1.5rem;
+  }
+  .day[data-pin] .colon {
+    height: 2.75rem;
+    font-size: 1.5rem;
   }
 }

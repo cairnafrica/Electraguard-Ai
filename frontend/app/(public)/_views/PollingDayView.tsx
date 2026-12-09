@@ -3,9 +3,11 @@ import type { Locale, Translate } from "../../../lib/i18n";
 import { createTranslator, loadMessages } from "../../../lib/i18n/core";
 import { localeNames, localeTags, locales } from "../../../lib/i18n/config";
 import { ArrowRightIcon } from "../../../ui/icons";
-import { STOPS, SOURCES, figureSrc, peopleOf, type Setting } from "../_lib/pollingDay";
+import { STOPS, figureSrc, peopleOf, type Setting } from "../_lib/pollingDay";
 import { PeoplePicker } from "../_components/polling-day/PeoplePicker";
 import { LangCard, type LangText } from "../_components/polling-day/LangCard";
+import { DayStage } from "../_components/polling-day/DayStage";
+import { InView } from "../_components/landing/InView";
 import styles from "./pollingDay.module.css";
 
 /** Split-flap clock: the digits are pictures for sighted readers; the time is read once as text. */
@@ -28,7 +30,6 @@ function Scene({ setting }: { setting: Setting }) {
     <svg className={styles.scene} viewBox="0 0 700 120" preserveAspectRatio="none" aria-hidden="true" focusable="false">
       {setting === "sahel" && (
         <>
-          <circle cx="560" cy="44" r="26" className={styles.sun} />
           <path d="M20 120V70h130v50M40 70V60h90v10M200 120V80h100v40M230 100v20M250 80v-6M600 120V96q10-26 40-24 30-2 40 24v24" className={styles.ink} />
           <path d="M420 120l4-36m0 0q-24-14-44-6m44 6q26-18 46-8" className={styles.soft} />
         </>
@@ -70,7 +71,6 @@ function Scene({ setting }: { setting: Setting }) {
 
 /** The four steps a rumour takes; the fourth is the answer, on the sun. */
 const STEPS = ["1", "2", "3", "4"];
-const NOT_DRAWN = ["1", "2", "3", "4", "5"];
 
 async function langTexts(): Promise<LangText[]> {
   return Promise.all(
@@ -92,7 +92,6 @@ async function langTexts(): Promise<LangText[]> {
 export async function PollingDayView({ n, locale }: { t: Translate; n: Translate; locale: Locale }) {
   const langs = await langTexts();
   const first = STOPS.map((stop) => stop.people[0]);
-  const groups = Object.keys(SOURCES);
   return (
     <div className={styles.page}>
       <header className={styles.hero} id="top">
@@ -118,31 +117,37 @@ export async function PollingDayView({ n, locale }: { t: Translate; n: Translate
         </nav>
       </header>
 
-      {STOPS.map((stop) => (
-        <section key={stop.id} id={stop.id} className={styles.stop} aria-labelledby={`${stop.id}-h`}>
-          <div className={styles.text}>
-            <Clock time={stop.time} />
-            <h2 id={`${stop.id}-h`} className={styles.place}>
-              {n(`chapters.${stop.id}.place`)}
-            </h2>
-            <p className={styles.peoples}>{n(`chapters.${stop.id}.peoples`)}</p>
-            <p className={styles.story}>{n(`chapters.${stop.id}.story`)}</p>
+      <DayStage className={styles.day}>
+        <div className={styles.stage} data-stage="">
+          <div className={styles.sky} aria-hidden="true">
+            <span className={styles.sun} />
           </div>
-          <div className={styles.art}>
-            <Scene setting={stop.setting} />
-            <PeoplePicker
-              hint={n("pick")}
-              people={stop.people.map((key) => ({
-                key,
-                src: figureSrc(key),
-                who: n(`table.groups.${peopleOf(key)}.name`),
-                wear: n(`people.${key}`),
-              }))}
-            />
-            <p className={styles.small}>{n(`chapters.${stop.id}.note`)}</p>
-          </div>
-        </section>
-      ))}
+          {STOPS.map((stop) => (
+            <section key={stop.id} id={stop.id} className={styles.stop} aria-labelledby={`${stop.id}-h`} data-stop="">
+              <div className={styles.text}>
+                <Clock time={stop.time} />
+                <h2 id={`${stop.id}-h`} className={styles.place}>
+                  {n(`chapters.${stop.id}.place`)}
+                </h2>
+                <p className={styles.peoples}>{n(`chapters.${stop.id}.peoples`)}</p>
+                <p className={styles.story}>{n(`chapters.${stop.id}.story`)}</p>
+              </div>
+              <div className={styles.art}>
+                <Scene setting={stop.setting} />
+                <PeoplePicker
+                  hint={n("pick")}
+                  people={stop.people.map((key) => ({
+                    key,
+                    src: figureSrc(key),
+                    who: n(`table.groups.${peopleOf(key)}.name`),
+                    wear: n(`people.${key}`),
+                  }))}
+                />
+              </div>
+            </section>
+          ))}
+        </div>
+      </DayStage>
 
       <section className={styles.rumour} aria-labelledby="rumour-h">
         <Clock time="15:00" dark />
@@ -150,6 +155,7 @@ export async function PollingDayView({ n, locale }: { t: Translate; n: Translate
           {n("rumour.title")}
         </h2>
         <p className={styles.rumourLead}>{n("rumour.lead")}</p>
+        <InView className={styles.stepsWrap}>
         <ol className={styles.steps} role="list">
           {STEPS.map((step) => (
             <li key={step} className={styles.step} data-answer={step === "4" ? "" : undefined}>
@@ -161,6 +167,7 @@ export async function PollingDayView({ n, locale }: { t: Translate; n: Translate
             </li>
           ))}
         </ol>
+        </InView>
         <Link href="/ask" className={styles.cta}>
           {n("rumour.cta")} <ArrowRightIcon size={18} />
         </Link>
@@ -172,50 +179,6 @@ export async function PollingDayView({ n, locale }: { t: Translate; n: Translate
         </h2>
         <p className={styles.lead}>{n("langs.lead")}</p>
         <LangCard langs={langs} label={n("langs.group")} initial={locale} />
-      </section>
-
-      <section className={styles.block} aria-labelledby="people-h">
-        <h2 id="people-h" className={styles.blockTitle}>
-          {n("table.title")}
-        </h2>
-        <p className={styles.lead}>{n("table.lead")}</p>
-        <div className={styles.tableWrap} role="region" aria-labelledby="people-h" tabIndex={0}>
-          <table className={styles.table}>
-            <caption className={styles.sr}>{n("table.caption")}</caption>
-            <thead>
-              <tr>
-                <th scope="col">{n("table.cols.people")}</th>
-                <th scope="col">{n("table.cols.where")}</th>
-                <th scope="col">{n("table.cols.wear")}</th>
-                <th scope="col">{n("table.cols.sources")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {groups.map((g) => (
-                <tr key={g}>
-                  <th scope="row">{n(`table.groups.${g}.name`)}</th>
-                  <td>{n(`table.groups.${g}.where`)}</td>
-                  <td>{n(`table.groups.${g}.wear`)}</td>
-                  <td data-thin={SOURCES[g] === "thin" ? "" : undefined}>{n(`table.src.${SOURCES[g]}`)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <section className={styles.notDrawn} aria-labelledby="not-drawn-h">
-        <div>
-          <h2 id="not-drawn-h" className={styles.blockTitle}>
-            {n("notDrawn.title")}
-          </h2>
-          <p className={styles.lead}>{n("notDrawn.lead")}</p>
-        </div>
-        <ul>
-          {NOT_DRAWN.map((item) => (
-            <li key={item}>{n(`notDrawn.items.${item}`)}</li>
-          ))}
-        </ul>
       </section>
 
       <p className={styles.small}>

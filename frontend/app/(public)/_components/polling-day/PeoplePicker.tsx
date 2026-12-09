@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import styles from "../../_views/pollingDay.module.css";
 
 export type PickPerson = { key: string; src: string; who: string; wear: string };
@@ -21,7 +21,7 @@ export function PeoplePicker({ people, hint }: { people: PickPerson[]; hint: str
       <p className={styles.hint}>{hint}</p>
       <ul className={styles.queue} role="list">
         {people.map((person, i) => (
-          <li key={person.key}>
+          <li key={person.key} style={{ "--k": i } as CSSProperties}>
             <button type="button" className={styles.person} aria-pressed={i === picked} onClick={() => setPicked(i)}>
               <img className={styles.figure} src={person.src} alt="" width={88} height={190} loading="lazy" decoding="async" />
               <span className={styles.tag}>{person.who}</span>

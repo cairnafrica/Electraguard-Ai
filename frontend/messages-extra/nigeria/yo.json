@@ -15,64 +15,55 @@
         "short": "Kano",
         "place": "Kano àti Maiduguri",
         "peoples": "Hausa · Fulani · Kanuri",
-        "story": "Ìkùukùu ọyẹ́ lórí ògiri tubali olórùlé pẹrẹsẹ. Ìlà bẹ̀rẹ̀ ní kùtùkùtù lábẹ́ igi ẹ̀gún, kí oòrùn tó mú.",
-        "note": "Aró àti funfun, àwọ̀ àwọn kòtò aró Kano, ló gbé àwòrán náà. Kò sí aṣọ ààfin, kò sí ìkọ̀wé tí a fi ṣe ọ̀ṣọ́ lásán."
+        "story": "Ìkùukùu ọyẹ́ lórí ògiri tubali olórùlé pẹrẹsẹ. Ìlà bẹ̀rẹ̀ ní kùtùkùtù lábẹ́ igi ẹ̀gún, kí oòrùn tó mú."
       },
       "jos": {
         "short": "Jos",
         "place": "Pẹ̀tẹ́lẹ̀ Jos",
         "peoples": "Berom",
-        "story": "Ilẹ̀ gíga, àpáta ńlá àti ọgbà igi ọ̀gán. Òtútù mú tó láago mẹ́jọ débi pé ènìyàn ń wọ sweta.",
-        "note": "Ìwífún nípa aṣọ Berom kò pọ̀: òtútù òwúrọ̀, kì í ṣe aṣọ ayẹyẹ, ló fi ibi tí o wà hàn."
+        "story": "Ilẹ̀ gíga, àpáta ńlá àti ọgbà igi ọ̀gán. Òtútù mú tó láago mẹ́jọ débi pé ènìyàn ń wọ sweta."
       },
       "benue": {
         "short": "Benue",
         "place": "Makurdi, Otukpo, Idah àti Bida",
         "peoples": "Tiv · Idoma · Igala · Nupe",
-        "story": "Ebè iṣu àti ọ̀nà amọ̀ pupa títí dé ibi tí Odò Ọya ti pàdé Benue. Àwọn àgbẹ̀ ń dìbò kí wọ́n tó lọ sí oko.",
-        "note": "Ìlà a’nger ti Tiv hàn bí aṣọ èjìká ojoojúmọ́. Pupa àti dúdú Idoma hàn nínú gèlè nìkan."
+        "story": "Ebè iṣu àti ọ̀nà amọ̀ pupa títí dé ibi tí Odò Ọya ti pàdé Benue. Àwọn àgbẹ̀ ń dìbò kí wọ́n tó lọ sí oko."
       },
       "ibadan": {
         "short": "Ìbàdàn",
         "place": "Ìbàdàn àti Èkó",
         "peoples": "Yorùbá",
-        "story": "Àgbàlá ilé-ẹ̀kọ́ lábẹ́ òrùlé páànù. Kristẹni, Mùsùlùmí àti àwọn olùsìn ìbílẹ̀ ń dúró nínú ìlà kan náà.",
-        "note": "Gèlè kékeré tí a ká àti fìlà, kì í ṣe aṣọ ẹgbẹ́ òṣèlú. A kò fi ẹ̀sìn fi ẹni tí í ṣe Yorùbá hàn."
+        "story": "Àgbàlá ilé-ẹ̀kọ́ lábẹ́ òrùlé páànù. Kristẹni, Mùsùlùmí àti àwọn olùsìn ìbílẹ̀ ń dúró nínú ìlà kan náà."
       },
       "owerri": {
         "short": "Owerri",
         "place": "Owerri àti Enugu",
         "peoples": "Igbo",
-        "story": "Igi ọ̀pẹ, igi máńgòrò àti òrùlé páànù. Ìlà kún jáde láti gbọ̀ngàn ṣọ́ọ̀ṣì, ní ọ̀kan lára ibi tí èrò pọ̀ jù ní Áfíríkà.",
-        "note": "Fìlà onílà ni a wọ̀ lọ́nà rírọrùn. Fìlà pupa olóyẹ̀ẹ́ jẹ́ ti àwọn oníyè, a kò yà á."
+        "story": "Igi ọ̀pẹ, igi máńgòrò àti òrùlé páànù. Ìlà kún jáde láti gbọ̀ngàn ṣọ́ọ̀ṣì, ní ọ̀kan lára ibi tí èrò pọ̀ jù ní Áfíríkà."
       },
       "benin": {
         "short": "Benin",
         "place": "Ìlú Benin àti Warri",
         "peoples": "Edo · Urhobo",
-        "story": "Ilẹ̀ pupa, ògiri àtijọ́ àti ìkùukùu òjò lórí igbó. Ibùdó ìdìbò ní ilé-ẹ̀kọ́ kan ní Ìlú Benin.",
-        "note": "Kò sí ìlẹ̀kẹ̀ iyùn tàbí aṣọ ààfin: ti Ọba àti àwọn ìjòyè rẹ̀ ni."
+        "story": "Ilẹ̀ pupa, ògiri àtijọ́ àti ìkùukùu òjò lórí igbó. Ibùdó ìdìbò ní ilé-ẹ̀kọ́ kan ní Ìlú Benin."
       },
       "calabar": {
         "short": "Calabar",
         "place": "Calabar àti Uyo",
         "peoples": "Efik · Ibibio",
-        "story": "Ilé bíríkì àtijọ́ létí Odò Cross, ọ̀nà amọ̀ pupa àti ọgbà ògùrọ̀ lọ sí Uyo.",
-        "note": "Aṣọ náà mú ìrísí aṣọ ọ̀nyọ̀nyọ̀ Efik nìkan. A kò ya eégún Ekpe àti Ekpo."
+        "story": "Ilé bíríkì àtijọ́ létí Odò Cross, ọ̀nà amọ̀ pupa àti ọgbà ògùrọ̀ lọ sí Uyo."
       },
       "rivers-islands": {
         "short": "Buguma · Bonny",
         "place": "Buguma, Bonny àti Andoni",
         "peoples": "Kalabari · Ibani · Obolo (Andoni)",
-        "story": "Ọkọ̀ ojú omi ni a fi ń lọ sí ibùdó ìdìbò. Etí omi ní Buguma, gbọ̀ngàn ṣọ́ọ̀ṣì ní Erékùṣù Bonny, ilé-ẹ̀kọ́ létí odò ní Andoni níbi tí wọ́n fa ọkọ̀ kékeré sí ilẹ̀.",
-        "note": "Ìwífún nípa aṣọ ojoojúmọ́ wọ̀nyí kò pọ̀. Àwọn ará Buguma, Bonny àti Andoni yóò yẹ̀ wọ́n wò kí àwòrán ìkẹyìn tó jáde."
+        "story": "Ọkọ̀ ojú omi ni a fi ń lọ sí ibùdó ìdìbò. Etí omi ní Buguma, gbọ̀ngàn ṣọ́ọ̀ṣì ní Erékùṣù Bonny, ilé-ẹ̀kọ́ létí odò ní Andoni níbi tí wọ́n fa ọkọ̀ kékeré sí ilẹ̀."
       },
       "rivers-city": {
         "short": "Port Harcourt",
         "place": "Port Harcourt àti àwọn odò kékeré",
         "peoples": "Ijaw · Ikwerre · Ogoni",
-        "story": "Láti èbúté ọkọ̀ kékeré dé ọ̀nà ìlú tí èrò pọ̀ sí dé gbàgede abúlé lábẹ́ igi. Àwọn olùdìbò ìkẹyìn kí wọ́n tó ka ìbò.",
-        "note": "A kò pe Ikwerre ní Igbo. A kò ya àmì ẹgbẹ́ Ogoni tàbí Ijaw."
+        "story": "Láti èbúté ọkọ̀ kékeré dé ọ̀nà ìlú tí èrò pọ̀ sí dé gbàgede abúlé lábẹ́ igi. Àwọn olùdìbò ìkẹyìn kí wọ́n tó ka ìbò."
       }
     },
     "people": {
@@ -154,133 +145,67 @@
       "group": "Èdè"
     },
     "table": {
-      "title": "Ta ni ó wà nínú àwòrán yìí",
-      "lead": "Aṣọ ojoojúmọ́, láti inú ohun tí àwọn orísun sọ gan-an. Níbi tí wọn kò ti sọ púpọ̀, ibi náà ló gbé ìtàn, àwọn ará àgbègbè náà yóò sì yẹ àwòrán náà wò.",
-      "caption": "Ogún ẹ̀yà tí ó wà lójú-ìwé yìí, ibi tí a ti pàdé wọn àti ohun tí wọ́n wọ̀",
-      "cols": {
-        "people": "Ẹ̀yà",
-        "where": "Ibi",
-        "wear": "Ohun tí wọ́n wọ̀ níbí",
-        "sources": "Orísun"
-      },
-      "src": {
-        "strong": "Lágbára",
-        "good": "Dára",
-        "moderate": "Àárín",
-        "thin": "Kò pọ̀ · ń dúró de àyẹ̀wò"
-      },
       "groups": {
         "hausa": {
-          "name": "Hausa",
-          "where": "Kano",
-          "wear": "Agbádá funfun olọ́ṣọ̀ọ́ àti fìlà hula; zani, gèlè kallabi, ìborùn gyale"
+          "name": "Hausa"
         },
         "fulani": {
-          "name": "Fulani",
-          "where": "Kano, Gombe",
-          "wear": "Ìró aláwòrán, bùbá àti gyale; agbádá lásán àti fìlà funfun"
+          "name": "Fulani"
         },
         "kanuri": {
-          "name": "Kanuri",
-          "where": "Maiduguri",
-          "wear": "Aṣọ gígùn àti hijab; agbádá aró àti fìlà"
+          "name": "Kanuri"
         },
         "berom": {
-          "name": "Berom",
-          "where": "Jos",
-          "wear": "Sweta àti fìlà fún òwúrọ̀ òtútù; ìró àti ìborí"
+          "name": "Berom"
         },
         "tiv": {
-          "name": "Tiv",
-          "where": "Makurdi",
-          "wear": "Ṣẹ́ẹ̀tì pẹ̀lú aṣọ a’nger onílà lórí èjìká; ìró aláwòrán"
+          "name": "Tiv"
         },
         "idoma": {
-          "name": "Idoma",
-          "where": "Otukpo",
-          "wear": "Jínsì àti T-shirt; ìró pẹ̀lú gèlè onílà"
+          "name": "Idoma"
         },
         "igala": {
-          "name": "Igala",
-          "where": "Idah",
-          "wear": "Kaftan funfun àti fìlà"
+          "name": "Igala"
         },
         "nupe": {
-          "name": "Nupe",
-          "where": "Bida",
-          "wear": "Agbádá lásán àti fìlà; ìró, bùbá àti gèlè"
+          "name": "Nupe"
         },
         "yoruba": {
-          "name": "Yoruba",
-          "where": "Ìbàdàn, Èkó",
-          "wear": "Ìró àti bùbá pẹ̀lú gèlè tí a ká; bùbá, ṣòkòtò àti fìlà"
+          "name": "Yoruba"
         },
         "igbo": {
-          "name": "Igbo",
-          "where": "Owerri, Enugu",
-          "wear": "Ìró George, bùbá lace àti ichafu; ṣẹ́ẹ̀tì dúdú àti fìlà onílà lọ́nà rírọrùn"
+          "name": "Igbo"
         },
         "edo": {
-          "name": "Edo",
-          "where": "Ìlú Benin",
-          "wear": "Ṣẹ́ẹ̀tì funfun àti ìró onílà ní ìbàdí; ìró àrán"
+          "name": "Edo"
         },
         "urhobo": {
-          "name": "Urhobo",
-          "where": "Warri",
-          "wear": "Ìró aláwòrán àti bùbá; ṣẹ́ẹ̀tì lásán"
+          "name": "Urhobo"
         },
         "efik": {
-          "name": "Efik",
-          "where": "Calabar",
-          "wear": "Aṣọ rírọrùn láti ìrísí aṣọ ọ̀nyọ̀nyọ̀; ṣẹ́ẹ̀tì funfun"
+          "name": "Efik"
         },
         "ibibio": {
-          "name": "Ibibio",
-          "where": "Uyo",
-          "wear": "Aṣọ ìgbàlódé; ṣẹ́ẹ̀tì oníbọ́tìnnì"
+          "name": "Ibibio"
         },
         "kalabari": {
-          "name": "Kalabari",
-          "where": "Buguma, Abonnema",
-          "wear": "Ìró méjì ti aṣọ madras onígun mẹ́rin pẹ̀lú gèlè lásán; ṣẹ́ẹ̀tì àti ṣòkòtò telọ̀"
+          "name": "Kalabari"
         },
         "ibani": {
-          "name": "Ibani",
-          "where": "Bonny",
-          "wear": "Ìró George, bùbá àti ìborí; ṣẹ́ẹ̀tì àti ṣòkòtò"
+          "name": "Ibani"
         },
         "obolo": {
-          "name": "Obolo (Andoni)",
-          "where": "Andoni",
-          "wear": "Ìró àti bùbá; ṣẹ́ẹ̀tì pẹ̀lú àpò àwọ̀n ẹja"
+          "name": "Obolo (Andoni)"
         },
         "ijaw": {
-          "name": "Ijaw",
-          "where": "Àwọn àgbègbè etí odò",
-          "wear": "Ṣẹ́ẹ̀tì apá kúkúrú; ìró aláwòrán"
+          "name": "Ijaw"
         },
         "ikwerre": {
-          "name": "Ikwerre",
-          "where": "Port Harcourt",
-          "wear": "Ṣẹ́ẹ̀tì ọ́fíìsì; ìró àti bùbá oníṣòwò"
+          "name": "Ikwerre"
         },
         "ogoni": {
-          "name": "Ogoni",
-          "where": "Gokana, Khana",
-          "wear": "Ṣẹ́ẹ̀tì aláwòrán; ìró àti bùbá"
+          "name": "Ogoni"
         }
-      }
-    },
-    "notDrawn": {
-      "title": "A kò yà wọ́n, ní mọ̀ọ́mọ̀",
-      "lead": "Àwọn nǹkan kan jẹ́ ti àwùjọ wọn, kì í ṣe ti àpù ìdìbò.",
-      "items": {
-        "1": "Eégún àti aṣọ mímọ́, àti ìkọ̀wé ẹgbẹ́ awo",
-        "2": "Aṣọ oyè àti ti ọba: adé iyùn, fìlà pupa, aṣọ ààfin",
-        "3": "Aṣọ ètò ìwọṣẹ̀ àṣà àti ti ìsìnkú, pẹ̀lú iria àti opa",
-        "4": "Àwọ̀ ẹgbẹ́ òṣèlú, fìlà àti àmì, àti àsíá ẹgbẹ́ kankan",
-        "5": "Ilà ojú bí ohun àbáláyé, ohun ìjà, àti fífi ìtújáde epo tàbí òṣì ṣe gbogbo ìtàn"
       }
     },
     "footer": {
