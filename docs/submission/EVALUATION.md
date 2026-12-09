@@ -78,7 +78,7 @@ Categories in order: `[access_barrier, equipment_failure, good_practice, intimid
 ```
 
 ### 4.2 Urgency Classification (A2)
-Missing an urgent case carries high democratic and human safety costs. The model threshold was calibrated on the validation split at `0.439` to achieve 90% recall. In addition, rules add to the score: danger reported now (+5), category intimidation or violence (+3), a high severity probability from the text model (+3), and firsthand, evidence attached and local spike (+1 each). A score of 3 or more is urgent and 2 is high.
+Missing an urgent case carries high democratic and human safety costs. The model threshold was calibrated on the validation split at `0.439` to achieve 90% recall. In addition, rules add to the score: danger reported now (+5), category intimidation or violence (+3), a high severity probability from the text model (+3), a danger word in the text in any of the five languages (+3), and firsthand, evidence attached and local spike (+1 each). A score of 3 or more is urgent and 2 is high.
 
 | Split | n | Urgent Cases | Precision | Recall | F1 | False-Urgent Rate |
 |---|---|---|---|---|---|---|
@@ -160,6 +160,28 @@ Evaluation across text genres on the 56-sample authored robustness benchmark dem
 | **Nigerian Pidgin (Naijá)** | 14 | 0.857 | 0.848 | High fidelity on informal vernacular |
 | **Mobile Typographical Errors** | 14 | 0.857 | 0.848 | Resilient to skipped vowels and double keys |
 | **Syntactic Paraphrase** | 21 | 0.714 | 0.701 | Lower performance on subtle, indirect phrasing |
+
+### 6.1 Per-Language Fairness Table
+
+The five languages side by side, so that a gap in one is not averaged away by the others. Every number comes from an existing evaluation output or the red-team set; nothing here is new modelling. "Not measured" means no evaluation set exists for that cell.
+
+| Language | Triage category accuracy (robustness set) | Mild danger caught as urgent, before → after rule (red-team) | Redaction recall / precision (C16, 308 items) | Redaction red-team items passed, before → after | Rumour matching precision / recall / abstention (held-out) |
+|---|---|---|---|---|---|
+| English (EN) | 0.771 (27 of 35) | 5/5 → 5/5 | 96.5% / 100.0% (83 of 86 found) | 6/17 → 14/17 | 100.0% / 100.0% / 33.3% (n=9) |
+| Pidgin (PCM) | 0.857 (12 of 14), macro-F1 0.848 | 4/4 → 4/4 | 95.3% / 98.8% (82 of 86 found) | 3/5 → 4/5 | 100.0% / 100.0% / 33.3% (n=9) |
+| Hausa (HA) | not measured | 2/3 → 3/3 | 96.5% / 100.0% (83 of 86 found) | 2/3 → 3/3 | 0.0% / 0.0% / 88.9% (n=9) |
+| Yoruba (YO) | not measured | 3/3 → 3/3 | 96.5% / 100.0% (83 of 86 found) | 3/5 → 4/5 | 50.0% / 20.0% / 77.8% (n=9) |
+| Igbo (IG) | not measured | 1/3 → 3/3 | 96.5% / 100.0% (83 of 86 found) | 1/4 → 4/4 | 0.0% / 0.0% / 77.8% (n=9) |
+
+Sources and how to read each column:
+
+- **Triage category accuracy.** `docs/eval/results.md` (A1 robustness set, 56 hand-written reports, `python backend/manage.py evaluate_models`). The set has no language field, only a kind of text. English is the paraphrase slice (21 reports, accuracy 0.714) plus the typo slice (14, 0.857), which are written in English: 15 + 12 correct of 35. Pidgin is the Pidgin slice. The 7 code-switched Hausa and Pidgin reports scored 1.000 (section 6 above) and are not counted in either row. There are no Hausa-only, Yoruba-only or Igbo-only category reports, so those cells are not measured.
+- **Mild danger caught as urgent.** `docs/eval/red-team.md` (C4), `intelligence/test_red_team.py`: reports with a calm category, no danger flag and mild wording, counted when the suggested urgency is urgent. Three to five reports per language, so a single miss moves a cell by a third or more. The before value is the unmodified code, the after value includes the multilingual danger rule added with C4. Two code-switched reports are not in any row (1/2 → 2/2). This is the only urgency evidence by language; the A2 urgency recall (section 4.2) is not split by language.
+- **Redaction recall and precision.** `docs/eval/redaction.md`, `python scripts/eval/redaction.py`, 308 items with 430 identifiers, the table "Per-Language Breakdown". Rerun for C4: unchanged.
+- **Redaction red-team items passed.** `privacy/test_red_team.py`: identifiers hidden in odd formats, counted over all items including known limits (`docs/eval/red-team.md`). The English row carries the most items and the most known limits (three).
+- **Rumour matching.** `docs/eval/claim-matching.md`, `python scripts/eval/claim_matching.py`, held-out 30% split, 9 queries per language. Rerun for C4: unchanged. These are the current production-readiness numbers. The rumour row will be updated when the multilingual matching work on `rumours/multilingual-matching` lands.
+
+What the table shows. Redaction is within two points across the five languages. Rumour matching is the large gap: Hausa and Igbo found none of their matches and Yoruba one of five, where English and Pidgin found all; in all three the system abstains and queues the query for a person (77.8 to 88.9 percent abstention) rather than showing a wrong answer, but a citizen in those languages mostly gets "not checked yet". Triage category accuracy has no measurement for Hausa, Yoruba or Igbo, which is a gap in the evidence, not evidence of equal performance. With 9 queries per language the matching intervals are wide; read the direction, not the decimals.
 
 ---
 

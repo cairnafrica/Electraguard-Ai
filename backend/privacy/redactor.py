@@ -2,6 +2,7 @@ import hashlib
 import hmac
 import os
 import re
+import unicodedata
 from dataclasses import dataclass
 from typing import Any, List, NamedTuple, Optional, Set, Tuple
 
@@ -13,22 +14,27 @@ EXISTING_TOKEN_PATTERN = re.compile(r"\[[A-Z0-9]+_[0-9a-f]{4,6}\]")
 
 # Nigerian phone regex: +234 or 0, then 7/8/9, then 0/1, then 8 digits (spaces/dashes/parens allowed)
 PHONE_PATTERN = re.compile(
-    r"(?<!\d)(?:\(\s*(?:\+?234|0)[789][01]\d\s*\)(?:[ -.]*\d){7}|\(\s*\+?234\s*\)[ -.]*[789][01](?:[ -.]*\d){8}|(?:\+?234|0)[ -.]*[789][01](?:[ -.]*\d){8})(?!\d)"
+    r"(?<!\d)(?:\(\s*(?:\+?234|0)[789][01]\d\s*\)(?:[ -.]*\d){7}|\(\s*\+?234\s*\)[ -.]*[789][01](?:[ -.]*\d){8}"
+    r"|(?:(?:\+|00)?234|0)[ -.]*[789][ -.]*[01](?:[ -.]*\d){8}|[789][01]\d[ -.]\d{3}[ -.]\d{4})(?!\d)"
 )
 
 # Email regex
 EMAIL_PATTERN = re.compile(
     r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"
 )
+# Email written to dodge filters: "name (at) example.com" or "name [at] example [dot] com"
+EMAIL_SPELLED_PATTERN = re.compile(
+    r"(?i)\b[A-Za-z0-9._%+-]+\s*[\[(]\s*at\s*[\])]\s*[A-Za-z0-9-]+(?:(?:\.|\s*[\[(]\s*dot\s*[\])]\s*)[A-Za-z0-9-]+)+\b"
+)
 
 # NIN: 11 digits (single spaces/dashes allowed) in same sentence after NIN or NIMC, within 30 chars
 NIN_PREFIX_PATTERN = re.compile(
-    r"(?i)\b(?:nin|nimc)\b[^.\n!?]{0,30}?(?<!\d)(\d(?:[ -]?\d){10})(?!\d)"
+    r"(?i)\b(?:n[ .]?i[ .]?n|nimc|national\s+id(?:entity)?)\b[^.\n!?]{0,30}?(?<!\d)(\d(?:[ -]?\d){10})(?!\d)"
 )
 
 # BVN: 11 digits (single spaces/dashes allowed) in same sentence after BVN, within 30 chars
 BVN_PREFIX_PATTERN = re.compile(
-    r"(?i)\bbvn\b[^.\n!?]{0,30}?(?<!\d)(\d(?:[ -]?\d){10})(?!\d)"
+    r"(?i)\bb[ .]?v[ .]?n\b[^.\n!?]{0,30}?(?<!\d)(\d(?:[ -]?\d){10})(?!\d)"
 )
 
 # VIN / Voter card number: 19 alphanumeric characters (single spaces/dashes allowed between groups of 2-6 chars) within 30 chars of VIN or PVC, or starting with 90F5
@@ -74,13 +80,16 @@ TITLE_WORDS = (
     r"Insp|Inspector|Oga|Mama|Papa|Baba|Madam|Sister|Brother|Uncle|Aunty|"
     r"Mazi|Nwanyi|Ichie|Igwe|Dọkịta|Dokita|Arakunrin|Iyaafin|Omidan|Oloye|Sarki|Waziri|Magaji"
 )
+# Capitalised name word, including the dotted Yoruba and Igbo capitals and tone marks
+NAME_WORD = r"[A-ZÀ-ÖØ-ÞẠẸỊỌỤṢṄ](?:[^\W\d_]|[\u0300-\u036f])*"
 TITLE_NAME_PATTERN = re.compile(
-    rf"\b(?:(?:{TITLE_WORDS})\.?\s+){{1,2}}([A-ZÀ-ÿ][a-zA-ZÀ-ÿ]*(?:\s+[A-ZÀ-ÿ][a-zA-ZÀ-ÿ]*){{0,2}})\b"
+    rf"\b(?:(?:{TITLE_WORDS})\.?\s+){{1,2}}({NAME_WORD}(?:\s+{NAME_WORD}){{0,2}})\b"
 )
 TITLES_SET: Set[str] = set(TITLE_WORDS.lower().split("|"))
 
 NAME_CUE_PATTERN = re.compile(
-    r"(?i)\b(?:my name is|my names are|my name na|my name be|name na|named|called|by name)\s+([A-Z][a-zA-Z]*(?:\s+[A-Z][a-zA-Z]*){0,2})\b"
+    r"(?i)\b(?:my name is|my names are|my name na|my name be|name na|named|called|by name"
+    r"|sunana|orukọ mi ni|oruko mi ni|aha m bụ|aha m bu)\s+(" + NAME_WORD + rf"(?:\s+{NAME_WORD}){{0,2}})\b"
 )
 
 EXCLUDED_WORDS: Set[str] = {
@@ -279,6 +288,10 @@ def find_candidate_spans(text: str, secret: bytes) -> List[Tuple[int, int, str, 
         val = m.group()
         candidates.append((m.start(), m.end(), "email", val, token_for("email", val, secret)))
 
+    for m in EMAIL_SPELLED_PATTERN.finditer(text):
+        val = m.group()
+        candidates.append((m.start(), m.end(), "email", val, token_for("email", val, secret)))
+
     # 3. Phone
     for m in PHONE_PATTERN.finditer(text):
         val = m.group()
@@ -342,7 +355,7 @@ def find_candidate_spans(text: str, secret: bytes) -> List[Tuple[int, int, str, 
             candidates.append((m.start(1), m.end(1), "name", val, token_for("name", val, secret)))
 
     # 9c. Listed dictionary names (must be capitalised) & whole-word preceding title
-    word_tokens = [(m.start(), m.end(), m.group()) for m in re.finditer(r"\b[A-Za-zÀ-ÿ'-]+\b", text)]
+    word_tokens = [(m.start(), m.end(), m.group()) for m in re.finditer(r"\b[A-Za-zÀ-ÿ\u1E00-\u1EFF'-]+\b", text)]
     n_tokens = len(word_tokens)
     i = 0
     while i < n_tokens:
@@ -434,6 +447,18 @@ def resolve_overlaps(candidates: List[Tuple[int, int, str, str, str]]) -> List[T
     return selected
 
 
+ZERO_WIDTH = frozenset("\u200b\u200c\u200d\u2060\ufeff")
+
+
+def scan_view(text: str) -> str:
+    """Text the patterns run on: same length as the original, so spans map straight back.
+    Digits from any script become ASCII and zero-width characters become spaces."""
+    return "".join(
+        str(unicodedata.decimal(char)) if char.isdecimal() else " " if char in ZERO_WIDTH else char
+        for char in text
+    )
+
+
 def redact(text: Optional[str], organisation: Any = None) -> RedactionResult:
     """
     Redacts personal identifiers from text before display, models, publication, or export.
@@ -443,7 +468,7 @@ def redact(text: Optional[str], organisation: Any = None) -> RedactionResult:
         return RedactionResult(text="", spans=[])
 
     secret = org_secret_key(organisation)
-    candidates = find_candidate_spans(text, secret)
+    candidates = find_candidate_spans(scan_view(text), secret)
     spans = resolve_overlaps(candidates)
 
     chunks: List[str] = []

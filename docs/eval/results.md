@@ -134,7 +134,7 @@ Robustness set descriptions and predictions:
 
 ## A2 · Urgency
 
-Urgent means severity 3 or 4 in the pack. Missing an urgent case is the costly error, so the cut-off is the highest severity probability whose recall on the validation split (80 incidents) reaches 90%; it is 0.439 and was never tuned on the held-out incidents. Rules lift urgency regardless of the model: danger now (+5), threats or violence (+3), a high severity score (+3), firsthand, evidence attached and a local spike (+1 each); score 3 or more is urgent, 2 is high.
+Urgent means severity 3 or 4 in the pack. Missing an urgent case is the costly error, so the cut-off is the highest severity probability whose recall on the validation split (80 incidents) reaches 90%; it is 0.439 and was never tuned on the held-out incidents. Rules lift urgency regardless of the model: danger now (+5), threats or violence (+3), a high severity score (+3), a danger word in the text (+3), firsthand, evidence attached and a local spike (+1 each); score 3 or more is urgent, 2 is high.
 
 **Validation split** (80 incidents, 40 urgent): precision/recall/F1 0.947 / 0.900 / 0.923; false-urgent rate 0.050; flagged 38 of 80.
 

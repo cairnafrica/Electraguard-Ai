@@ -16,7 +16,8 @@ from .intake import create_report, paused
 from .models import Callback, OutboundSMS, PhoneLanguage, PhoneReporter, encrypt_destination
 from .text import (
     CATEGORIES, CHECK_MATCHED_REPLY, CHECK_QUEUED_REPLY, CHECK_SAFETY_REPLY,
-    KEYWORDS, LABELS, LANGUAGES, LANGUAGE_REPLY, MENUS, ascii_text, help_text,
+    KEYWORDS, LABELS, LANGUAGES, LANGUAGE_REPLY, MENUS, ascii_text, has_control_characters, help_text,
+    without_control_characters,
 )
 
 PAUSED = "Reporting is paused. Please try later."
@@ -156,7 +157,8 @@ def handle_sms(organisation, phone, message_id, short_code, text, *, simulated=F
         return ""
     if Callback.objects.filter(organisation=organisation, key=key).exists():
         return ""
-    reply = sms_command(organisation, phone_hash, text.replace("\x00", "")[:160], simulated, actor or phone_hash)
+    reply = sms_command(organisation, phone_hash, without_control_characters(text)[:160], simulated,
+                        actor or phone_hash)
     Callback.objects.create(organisation=organisation, key=key)
     if reply and not simulated:
         OutboundSMS.objects.create(
@@ -250,8 +252,8 @@ def walk_ussd(inputs, *, confirmed=False):
 
 @transaction.atomic
 def handle_ussd(organisation, phone, session_id, short_code, text, *, simulated=False, actor=None):
-    if (not PHONE.fullmatch(phone) or not session_id or len(session_id) > 128 or len(text) > 1024 or "\x00" in text
-            or (not simulated and phone.startswith("+2340000"))):
+    if (not PHONE.fullmatch(phone) or not session_id or len(session_id) > 128 or len(text) > 1024
+            or has_control_characters(text) or (not simulated and phone.startswith("+2340000"))):
         return "END " + UNAVAILABLE, ""
     phone_hash = digest("number", phone)
     key = digest("ussd", f"{phone_hash}:{session_id}")
