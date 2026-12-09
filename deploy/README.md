@@ -44,3 +44,7 @@ python manage.py check_observation_operations
 For a deployment that operates the advisory worker, pass approved thresholds with `--alert-pending-age-seconds` and `--alert-failed-count`. A threshold triggers when the value reaches the supplied limit, emits an alert code, and exits with status 1. Keep queue alerts off during a planned worker outage. Test delivery to the approved response channel before launch.
 
 For an update, capture a verified backup, keep intake paused, and migrate using the candidate image before switching application images. Reopen only after the acceptance checks and operator approval. For rollback, use the preceding application images with a compatible database schema. When a migration requires database recovery, use the approved isolated restore procedure and account for writes after the backup before switching traffic.
+
+## Rumour matching model
+
+The rumour check matches messages in English, Pidgin, Hausa, Yoruba and Igbo with the LaBSE sentence encoder. The model (about 485 MB) is not in the images. Fetch it once on the host with `scripts/fetch-rumour-model.sh /srv/electraguard/rumour-model`, which checks every file's SHA-256. Mount the folder read-only into the backend container and set `RUMOUR_MODEL_DIR` to its path inside the container. Without it the backend uses TF-IDF matching, which finds far fewer Hausa, Yoruba and Igbo matches (`docs/eval/claim-matching.md`).

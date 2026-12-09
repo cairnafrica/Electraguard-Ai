@@ -19,7 +19,7 @@ The ElectraGuard AI system is a modular suite of assistive statistical classifie
 6. **Result-Sheet Consistency Verification (A6):** Five deterministic checks on Form EC8A transcriptions: accredited above registered, votes plus rejected not equal to accredited, a likely swapped digit, rounded numbers, and numbers identical to another unit.
 7. **Automated PII Redaction (C16):** Pattern matching and a curated name list (`backend/privacy`) replacing phone numbers, VIN, NIN, BVN, emails, account numbers, addresses and names with keyed tokens before human review.
 8. **Review Clocks (C18):** Deterministic per-case target times and an overdue sweep (`backend/clocks`).
-9. **Claim Ranking (A8) and Claim Matching:** a model suggesting check-worthiness and potential harm for logged claims, and matching of public queries against approved answers (`backend/rumours/matching.py`; a multilingual sentence model if installed locally, otherwise word and character TF-IDF).
+9. **Claim Ranking (A8) and Claim Matching:** a model suggesting check-worthiness and potential harm for logged claims, and matching of public queries against approved answers (`backend/rumours/matching.py`; the LaBSE sentence encoder as an int8 ONNX model on the CPU when `RUMOUR_MODEL_DIR` is set, otherwise word and character TF-IDF; results by language in `docs/eval/claim-matching.md`). LaBSE is published by Google under the Apache License 2.0; the ONNX export is Xenova/LaBSE.
 10. **Late-materials risk (A13):** a gradient-boosted regression of delivery transit time.
 
 - **Model types:** character n-gram TF-IDF with logistic regression (category, urgency, claim ranking), a logistic calibrator, gradient-boosted regression (transit time), Poisson and CUSUM statistics, and deterministic rules.

@@ -71,7 +71,7 @@ flowchart TD
 | **Result-sheet checks** | Five arithmetic and pattern flags on Form EC8A transcriptions. | Python | `backend/reports/result_checks.py` |
 | **Cluster and emerging alerts** | Count-in-window cluster warnings; Poisson (30 and 60 minute windows), Benjamini-Hochberg (q = 0.05) and one-sided CUSUM detector; coverage. | Python (statistics written in plain Python), PostgreSQL | `backend/ops` |
 | **Review clocks** | Per-case target times (urgent 15, high 60, normal 240, low 480, reply 120 minutes), overdue sweep, one alert per overdue case. | Django ORM | `backend/clocks` |
-| **Rumours** | Rumour desk, two-person approval of replies, matching of public queries to approved answers (TF-IDF; a multilingual sentence model is used only if installed locally). | scikit-learn, optional sentence-transformers | `backend/rumours` |
+| **Rumours** | Rumour desk, two-person approval of replies, matching of public queries to approved answers (LaBSE sentence encoder when its model is installed, TF-IDF otherwise). | onnxruntime, tokenizers, scikit-learn | `backend/rumours` |
 | **Notices** | Ward and LGA check-ins; safety notices need a second coordinator. | Django | `backend/notices` |
 | **Phone channels** | SMS and USSD handlers, phone hashing, simulator. | Django views | `backend/phone_channels` |
 | **Audit record** | Per-organisation SHA-256 hash chain and verification. | Python `hashlib`, PostgreSQL | `backend/staff/audit.py` |
@@ -117,7 +117,7 @@ flowchart TD
 4. **Duplicate Detection:** Cosine similarity of character 3-grams (threshold 0.65) between reports in the same ward within a 90-minute window.
 5. **Emerging Alerts:** Poisson tests over 30- and 60-minute windows against earlier local baselines and peer LGAs, with Benjamini-Hochberg false-discovery control (q = 0.05) and a one-sided CUSUM.
 6. **Result-Sheet Consistency (EC8A):** Five flags: accredited voters above registered voters; votes plus rejected ballots not equal to accredited voters; a swap of two adjacent digits that would reconcile the count; three or more vote entries that are multiples of ten; and numbers identical to another unit's sheet.
-7. **Claim Matching:** Compares a public query with reviewer-approved answers. It uses a multilingual sentence model only if one is installed locally (it is not in `requirements.txt`), otherwise word and character TF-IDF. The default match threshold is 0.35.
+7. **Claim Matching:** Compares a public query with reviewer-approved answers. It uses the LaBSE sentence encoder (int8 ONNX, run with onnxruntime on the CPU, vectors cached per approved text) when `RUMOUR_MODEL_DIR` points at the model, otherwise word and character TF-IDF. Each has its own threshold (0.85 and 0.35) because their scores are on different scales. A different state or LGA, or a disagreement on negation, lowers the score, and redaction tokens are ignored.
 
 ---
 
