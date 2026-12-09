@@ -21,6 +21,7 @@ from staff.access import COORDINATORS
 from staff.audit import authorize, record
 from staff.fields import invalid, text_field
 
+from .approved_audio import generate_audio
 from .models import Claim, ClaimRequest
 from .recycled_photos import previously_reviewed, register_reviewed_photo
 from .retrieval import observations_for, similar_claims, tokens
@@ -438,6 +439,7 @@ def response_change(request, data, claim_id, operation):
         claim.response.update(approved_by=label(actor), approved_at=wat(timezone.now()))
         if claim.image_id:
             register_reviewed_photo(claim)
+        transaction.on_commit(lambda: generate_audio(claim.pk))
     else:
         note = text_field(data.get("note"))
         if note is None or len(note) > 500:

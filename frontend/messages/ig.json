@@ -2754,6 +2754,11 @@
       "title": "I nụrụ asịrị?",
       "body": "Lelee ya megide azịza ndị nyocha anyị kwadoro.",
       "link": "Lelee asịrị"
+    },
+    "listen": {
+      "button": "Gee ntị",
+      "label": "Gee ntị n'azịza ahụ",
+      "failed": "Agaghị akpọ ụda ahụ. Gụọ azịza ahụ n'elu."
     }
   },
   "notice": {

@@ -2754,6 +2754,11 @@
       "title": "Ǹjẹ́ o gbọ́ ọ̀rọ̀ ẹnu?",
       "body": "Ṣayẹwo rẹ̀ pẹ̀lú àwọn ìdáhùn tí àwọn olùyẹ̀wò wa fọwọ́ sí.",
       "link": "Ṣayẹwo ọ̀rọ̀ ẹnu"
+    },
+    "listen": {
+      "button": "Gbọ́",
+      "label": "Gbọ́ èsì náà",
+      "failed": "Ohùn náà kò lè dún. Ka èsì náà lókè."
     }
   },
   "notice": {

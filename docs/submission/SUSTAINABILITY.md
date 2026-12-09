@@ -45,6 +45,7 @@ Two consequences for an operator:
 
 - The code, documents and LaBSE model can be used, changed and shared freely, including by a commercial service, under the terms above.
 - NLLB-200 allows non-commercial use only. Translation is **off by default** (`RUMOUR_TRANSLATION_DIR` is unset). A nonprofit observer organisation may turn it on. A commercial operator must not, and without it the rumour check still works through the LaBSE encoder alone ([`MODEL_CARD.md`](MODEL_CARD.md)). With translation off, the measured result in [`docs/eval/claim-matching.md`](../eval/claim-matching.md) is 23 of 30 known claims found, against 25 of 30 with it.
+- MMS-TTS (the Listen voices) also allows non-commercial use only. Spoken answers are **off by default** (`RUMOUR_SPEECH_DIR` is unset) and the check page works without them.
 
 ## 4. Maintenance
 

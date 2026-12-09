@@ -156,3 +156,5 @@ COMMUNITY_MATCH_THRESHOLD = float(os.environ["COMMUNITY_MATCH_THRESHOLD"]) if os
 RUMOUR_MODEL_DIR = os.getenv("RUMOUR_MODEL_DIR", "")
 # Optional: translate Hausa, Yoruba and Igbo queries to English before matching. Unset means off.
 RUMOUR_TRANSLATION_DIR = os.getenv("RUMOUR_TRANSLATION_DIR", "")
+# Optional: read approved answers aloud (English and Yoruba) when a coordinator approves them. Unset means off.
+RUMOUR_SPEECH_DIR = os.getenv("RUMOUR_SPEECH_DIR", "")

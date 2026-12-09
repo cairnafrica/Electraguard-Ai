@@ -11,6 +11,7 @@ import { TextArea } from "../../../ui/Field/TextArea";
 import { PhoneIcon } from "../../../ui/icons";
 import { StatusShape } from "../../../ui/StatusBadge/StatusBadge";
 import { formatWatDate } from "../_lib/public";
+import { ListenControl } from "./ListenControl";
 import styles from "./check.module.css";
 
 export const CHECK_MIN = 5;
@@ -85,6 +86,7 @@ export function CheckView({ locale, text, onText, problem, state, onSubmit, onAs
                   <blockquote className={styles.quote}>
                     <p>{state.response.text}</p>
                   </blockquote>
+                  {state.response.audio_url ? <ListenControl src={state.response.audio_url} /> : null}
                 </dd>
               </div>
               {state.response.approved_at ? (

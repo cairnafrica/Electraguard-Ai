@@ -2754,6 +2754,11 @@
       "title": "You hear rumour?",
       "body": "Check am against answers wey our reviewers approve.",
       "link": "Check rumour"
+    },
+    "listen": {
+      "button": "Listen",
+      "label": "Listen to di answer",
+      "failed": "Di audio no fit play. Read di answer for up."
     }
   },
   "notice": {

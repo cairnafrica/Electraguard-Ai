@@ -50,6 +50,21 @@ class ReviewedPhoto(OrganisationOwned):
         indexes = [models.Index(fields=["organisation"])]
 
 
+class ApprovedAudio(OrganisationOwned):
+    """The approved answer read aloud, in one language. `text_digest` ties it to the exact text voiced."""
+
+    claim = models.ForeignKey(Claim, on_delete=models.CASCADE, related_name="audio")
+    language = models.CharField(max_length=3)
+    audio = models.BinaryField()
+    text_digest = models.CharField(max_length=64)
+    created_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["claim", "language"], name="unique_claim_audio_language"),
+        ]
+
+
 class ClaimAskHour(OrganisationOwned):
     claim = models.ForeignKey(Claim, on_delete=models.CASCADE, related_name="ask_hours")
     hour = models.DateTimeField()

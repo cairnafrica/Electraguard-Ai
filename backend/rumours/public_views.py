@@ -6,7 +6,7 @@ from unicodedata import category as unicode_category, normalize
 from django.conf import settings
 from django.db import IntegrityError, transaction
 from django.db.models import F, Sum
-from django.http import JsonResponse
+from django.http import HttpResponse, JsonResponse
 from django.utils import timezone
 
 from uuid import UUID
@@ -20,8 +20,9 @@ from reports.idempotency import lock_key, request_digest
 from reports.models import Report
 from staff.fields import category as report_category, is_incident, text_field
 
+from .approved_audio import audio_available
 from .matching import match_approved, match_existing
-from .models import Claim, ClaimAskHour, PublicCheckRequest
+from .models import ApprovedAudio, Claim, ClaimAskHour, PublicCheckRequest
 from .views import LANGUAGES, assessment
 
 
@@ -137,16 +138,15 @@ def check_rumour(query: str, lang: str, organisation) -> dict:
     if ci_summary is not None:
         support["checkins"] = ci_summary
 
-    return {
-        "result": "checked",
-        "response": {
-            "text": resp_text,
-            "approved_at": (claim.response or {}).get("approved_at"),
-            "language": resp_lang,
-            "observer_support": support,
-        },
-        "claim_ref": str(claim.id),
+    response = {
+        "text": resp_text,
+        "approved_at": (claim.response or {}).get("approved_at"),
+        "language": resp_lang,
+        "observer_support": support,
     }
+    if audio_available(claim, resp_lang, resp_text):
+        response["audio_url"] = f"/api/v1/public/check/{claim.id}/audio/{resp_lang}"
+    return {"result": "checked", "response": response, "claim_ref": str(claim.id)}
 
 
 @transaction.atomic
@@ -242,6 +242,25 @@ def check_get(request):
         lang = "en"
 
     return JsonResponse(check_rumour(query, lang, organisation))
+
+
+@endpoint("GET")
+def check_audio(request, claim_id, lang):
+    retry = rate_limit("chk-audio", _client_ip(request), 120, 3600)
+    if retry is not None:
+        return error(429, "rate_limited", "Too many requests. Try again later.", retry=retry)
+
+    organisation = public_organisation()
+    if organisation is None:
+        return error(404, "not_found", "Service unavailable.")
+
+    audio = ApprovedAudio.objects.filter(
+        organisation_id=organisation.pk, claim_id=claim_id, language=lang, claim__status="response_approved",
+    ).values_list("audio", flat=True).first()
+    if audio is None:
+        return error(404, "not_found", "No audio for this answer.")
+    response = HttpResponse(bytes(audio), content_type="audio/wav")
+    return response
 
 
 def _replayable_public(request, data, organisation, dev_hash, perform):

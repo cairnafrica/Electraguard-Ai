@@ -881,6 +881,8 @@ export interface CheckResponse {
     text: string;
     approved_at: DateTimeString | null;
     language: string;
+    /** Present only when the approved answer was read aloud when it was approved. */
+    audio_url?: string;
     observer_support?: CheckObserverSupport;
   };
   claim_ref?: string;
