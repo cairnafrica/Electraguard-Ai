@@ -1,6 +1,8 @@
 from uuid import uuid4
 
+from django.db import connection
 from django.test import Client, TestCase, override_settings
+from django.test.utils import CaptureQueriesContext
 
 from accounts.models import User
 from reports.models import Report
@@ -42,6 +44,17 @@ class DetectorTests(TestCase):
         intake(self.org)
         intake(self.org)
         self.assertEqual(Alert.objects.filter(rule="intake_burst").count(), 1)
+
+    def test_intake_check_reads_no_more_rows_than_the_threshold(self):
+        observer = User.objects.create_user("o@example.org", role="observer")
+        for _ in range(120):
+            Report.objects.create(observer=observer, submission_key=uuid4())
+        with CaptureQueriesContext(connection) as queries:
+            intake(self.org)
+        counts = [query["sql"] for query in queries if "COUNT(*)" in query["sql"]]
+        self.assertEqual(len(counts), 1)
+        self.assertIn("LIMIT 100", counts[0])
+        self.assertEqual(Alert.objects.get(rule="intake_burst").details["reports"], 100)
 
     def test_download_burst_counts_distinct_items_and_records_access(self):
         for _ in range(101):

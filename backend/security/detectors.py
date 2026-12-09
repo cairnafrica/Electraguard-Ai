@@ -55,11 +55,15 @@ def staff_network(request, user):
         )
 
 
+INTAKE_BURST_REPORTS = 100
+
+
 def intake(organisation_id):
+    # Count only up to the threshold: this runs for every new report.
     count = Report.objects.filter(
         organisation_id=organisation_id, created_at__gte=timezone.now() - timedelta(minutes=10),
-    ).count()
-    if count >= 100:
+    ).order_by()[:INTAKE_BURST_REPORTS].count()
+    if count >= INTAKE_BURST_REPORTS:
         notice(
             organisation_id, "intake_burst", "organisation", organisation_id, "Report intake",
             {"reports": count, "window_minutes": 10},

@@ -57,6 +57,7 @@ class Report(OrganisationOwned):
                 fields=["observer", "submission_key"], name="reports_observer_submission_key"
             ),
         ]
+        indexes = [models.Index(fields=["organisation", "created_at"], name="report_org_created")]
 
 
 class Evidence(OrganisationOwned):
