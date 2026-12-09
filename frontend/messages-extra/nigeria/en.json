@@ -1,0 +1,291 @@
+{
+  "nig": {
+    "meta": {
+      "title": "One polling day, across Nigeria",
+      "description": "Follow one polling day from Kano to Buguma: twenty peoples, one queue at every stop, and how a rumour becomes a reviewed answer."
+    },
+    "eyebrow": "Polling day · 06:00 to 18:00",
+    "title": "One polling day. Every Nigerian.",
+    "lead": "Follow the sun from the harmattan haze in Kano to a quayside in Buguma. Twenty peoples, one queue at every stop, one question at every polling unit: is what I just heard true?",
+    "queueNote": "North to south, one person from each stop. Scroll to meet them.",
+    "nav": "Stops on the day",
+    "pick": "Pick a person to read what they are wearing.",
+    "chapters": {
+      "kano": {
+        "short": "Kano",
+        "place": "Kano and Maiduguri",
+        "peoples": "Hausa · Fulani · Kanuri",
+        "story": "Harmattan haze over flat-roofed tubali walls. The queue forms early under an acacia, before the sun gets strong.",
+        "note": "Indigo and white, the colours of the Kano dye pits, carry the scene. No palace dress, no script as decoration."
+      },
+      "jos": {
+        "short": "Jos",
+        "place": "The Jos Plateau",
+        "peoples": "Berom",
+        "story": "High ground, boulders and cactus hedges. It is cool enough at eight for a pullover.",
+        "note": "Sources on Berom dress are thin: the cool morning, not costume, tells you where you are."
+      },
+      "benue": {
+        "short": "Benue",
+        "place": "Makurdi, Otukpo, Idah and Bida",
+        "peoples": "Tiv · Idoma · Igala · Nupe",
+        "story": "Yam mounds and red laterite roads down to where the Niger meets the Benue. Farmers vote before they go to the farm.",
+        "note": "Tiv a’nger stripes appear as an everyday shoulder cloth. Idoma red and black is shown only as a head-tie."
+      },
+      "ibadan": {
+        "short": "Ibadan",
+        "place": "Ibadan and Lagos",
+        "peoples": "Yoruba",
+        "story": "A school courtyard under corrugated roofs. Christians, Muslims and traditional worshippers wait in the same line.",
+        "note": "A modest folded gele and a fila cap, not party dress. Religion is not drawn as a marker of who is Yoruba."
+      },
+      "owerri": {
+        "short": "Owerri",
+        "place": "Owerri and Enugu",
+        "peoples": "Igbo",
+        "story": "Oil palm, mango trees and zinc roofs. The queue spills out of a church hall in one of the most densely settled places in Africa.",
+        "note": "The striped cap is worn simply. Red caps with feathers belong to titled men and are not drawn."
+      },
+      "benin": {
+        "short": "Benin",
+        "place": "Benin City and Warri",
+        "peoples": "Edo · Urhobo",
+        "story": "Red earth, old walls and rain clouds building over the forest. A school polling unit in Benin City.",
+        "note": "No coral beads or palace regalia: those are the Oba’s and his chiefs’."
+      },
+      "calabar": {
+        "short": "Calabar",
+        "place": "Calabar and Uyo",
+        "peoples": "Efik · Ibibio",
+        "story": "Colonial brick by the Cross River, red-earth roads and raffia fences towards Uyo.",
+        "note": "The dress takes only its shape from the Efik ọnyọnyọ gown. Ekpe and Ekpo masquerades are not drawn."
+      },
+      "rivers-islands": {
+        "short": "Buguma · Bonny",
+        "place": "Buguma, Bonny and Andoni",
+        "peoples": "Kalabari · Ibani · Obolo (Andoni)",
+        "story": "By boat to the polling point. A quayside in Buguma, a church hall on Bonny Island, a creek-side school in Andoni where the canoes are pulled up.",
+        "note": "These everyday looks are thin in the sources. They will be checked with people from Buguma, Bonny and Andoni before final art."
+      },
+      "rivers-city": {
+        "short": "Port Harcourt",
+        "place": "Port Harcourt and the creeks",
+        "peoples": "Ijaw · Ikwerre · Ogoni",
+        "story": "From a canoe landing to a busy city road to a village square under a tree. The last voters before the count.",
+        "note": "Ikwerre are not captioned as Igbo. Ogoni and Ijaw movement symbols are not drawn."
+      }
+    },
+    "people": {
+      "hausa-m": "A pale gown with light embroidery at the neck and a plain hula cap. He holds his voter card.",
+      "hausa-f": "A zani wrapper with a matching blouse, a kallabi head-tie and a gyale shawl. She shows her inked finger.",
+      "fulani-f": "A schoolteacher in a printed wrapper, blouse and gyale, queuing with neighbours.",
+      "fulani-m": "An older man in a plain gown and white cap, with a walking stick.",
+      "kanuri-f": "A young woman in a long green gown and hijab, on her way to a classroom polling point.",
+      "kanuri-m": "A man in a clean indigo gown and cap.",
+      "berom-m": "A striped knitted top and a dark cap against the plateau cold.",
+      "berom-f": "A wrapper and blouse with a headscarf, arms folded against the cold.",
+      "berom-y": "A student in jeans and a pullover, voting for the first time.",
+      "tiv-m": "A clean shirt and trousers with a striped a’nger cloth over the shoulder for the occasion.",
+      "tiv-f": "A young mother in a printed wrapper and a blouse with striped trim.",
+      "idoma-y": "A first-time voter in jeans and a T-shirt.",
+      "idoma-f": "A wrapper and blouse with a red-and-black striped head-tie.",
+      "igala-m": "An older man in a white kaftan and cap at a shaded veranda in Idah.",
+      "nupe-m": "A Bida trader in a plain robe and cap in the market-square queue.",
+      "nupe-f": "A wrapper, blouse and head-tie, with her baby on her back.",
+      "yoruba-f": "An iro wrapper and buba blouse in aso oke stripes with a modest folded gele.",
+      "yoruba-m": "A buba and sokoto with a soft fila cap folded to one side.",
+      "yoruba-w": "An office worker in a modern dress, voting before her shift.",
+      "yoruba-h": "A Muslim woman in a long gown and hijab.",
+      "igbo-f": "A George wrapper pair with a lace blouse and a folded ichafu head-tie.",
+      "igbo-m": "A plain dark shirt and trousers with a striped cap, worn simply.",
+      "igbo-y": "A trader home for the vote, in a printed shirt.",
+      "igbo-e": "A grandmother with a walking stick, in a wrapper and headscarf.",
+      "edo-m": "A white shirt with a modest striped waist-wrapper.",
+      "edo-f": "A velvet wrapper and blouse with a head-tie.",
+      "urhobo-f": "A printed wrapper and blouse, waiting in a Warri neighbourhood.",
+      "urhobo-m": "A plain shirt and trousers.",
+      "efik-f": "A simple modern dress with the line of the ọnyọnyọ gown.",
+      "efik-m": "A white shirt and trousers.",
+      "ibibio-f": "A young woman in a modern dress in an Uyo neighbourhood school.",
+      "ibibio-m": "A button shirt and trousers.",
+      "kalabari-f": "A well-fitted double wrapper of checked madras-style cloth with a plain head-tie.",
+      "kalabari-m": "A shirt and tailored trousers at the Buguma quayside.",
+      "ibani-f": "A George wrapper, blouse and headscarf in a waterfront church hall on Bonny Island.",
+      "ibani-m": "A shirt and trousers.",
+      "obolo-f": "A wrapper and blouse at a creek-side polling point in Andoni.",
+      "obolo-m": "A shirt and trousers with a fishing-net bag.",
+      "ijaw-m": "A fisherman in a short-sleeved shirt, just off the canoe.",
+      "ijaw-f": "A printed wrapper and blouse.",
+      "ikwerre-m": "A Port Harcourt office worker in a short-sleeved shirt.",
+      "ikwerre-f": "A trader in a wrapper and blouse.",
+      "ogoni-m": "A young teacher in a printed shirt.",
+      "ogoni-f": "A farmer in a wrapper and blouse, with a walking stick."
+    },
+    "rumour": {
+      "title": "The same rumour reaches every queue.",
+      "lead": "“Voting has been moved to Saturday.” It arrives in Hausa in Kano and in Pidgin in Port Harcourt. Here is how one person’s question becomes a reviewed answer.",
+      "steps": {
+        "1": {
+          "label": "Ask",
+          "title": "A voter asks in their own language",
+          "body": "By web, SMS or a phone call. No name and no account needed."
+        },
+        "2": {
+          "label": "Match",
+          "title": "Matched to a claim already reviewed",
+          "body": "Only a close match is answered. Anything else goes to a person."
+        },
+        "3": {
+          "label": "Review",
+          "title": "The desk checks it against the source",
+          "body": "A reviewer writes the answer and signs it with the date."
+        },
+        "4": {
+          "label": "Answer",
+          "title": "Everyone gets the same answer",
+          "body": "In five languages, with a Listen button for those who prefer to hear it."
+        }
+      },
+      "cta": "Check a rumour now"
+    },
+    "langs": {
+      "title": "One answer, five languages",
+      "lead": "These are the app’s own reviewed strings. Pick a language.",
+      "group": "Language"
+    },
+    "table": {
+      "title": "Who is in this picture",
+      "lead": "Everyday dress, drawn from what the sources actually say. Where they say little, the place carries the story and the figure waits for review by people from that community.",
+      "caption": "The twenty peoples on this page, where we meet them and what they wear",
+      "cols": {
+        "people": "People",
+        "where": "Where",
+        "wear": "What they wear here",
+        "sources": "Sources"
+      },
+      "src": {
+        "strong": "Strong",
+        "good": "Good",
+        "moderate": "Moderate",
+        "thin": "Thin · awaiting review"
+      },
+      "groups": {
+        "hausa": {
+          "name": "Hausa",
+          "where": "Kano",
+          "wear": "Pale embroidered gown and hula cap; zani wrapper, kallabi head-tie, gyale shawl"
+        },
+        "fulani": {
+          "name": "Fulani",
+          "where": "Kano, Gombe",
+          "wear": "Printed wrapper, blouse and gyale; plain gown and white cap"
+        },
+        "kanuri": {
+          "name": "Kanuri",
+          "where": "Maiduguri",
+          "wear": "Long gown and hijab; indigo gown and cap"
+        },
+        "berom": {
+          "name": "Berom",
+          "where": "Jos",
+          "wear": "Knitted top and cap for a cool morning; wrapper and headscarf"
+        },
+        "tiv": {
+          "name": "Tiv",
+          "where": "Makurdi",
+          "wear": "Shirt with a striped a’nger cloth over the shoulder; printed wrapper"
+        },
+        "idoma": {
+          "name": "Idoma",
+          "where": "Otukpo",
+          "wear": "Jeans and T-shirt; wrapper with a striped head-tie"
+        },
+        "igala": {
+          "name": "Igala",
+          "where": "Idah",
+          "wear": "White kaftan and cap"
+        },
+        "nupe": {
+          "name": "Nupe",
+          "where": "Bida",
+          "wear": "Plain robe and cap; wrapper, blouse and head-tie"
+        },
+        "yoruba": {
+          "name": "Yoruba",
+          "where": "Ibadan, Lagos",
+          "wear": "Iro and buba with a folded gele; buba, sokoto and fila cap"
+        },
+        "igbo": {
+          "name": "Igbo",
+          "where": "Owerri, Enugu",
+          "wear": "George wrapper, lace blouse and ichafu; dark shirt and striped cap worn simply"
+        },
+        "edo": {
+          "name": "Edo",
+          "where": "Benin City",
+          "wear": "White shirt and striped waist wrapper; velvet wrapper"
+        },
+        "urhobo": {
+          "name": "Urhobo",
+          "where": "Warri",
+          "wear": "Printed wrapper and blouse; plain shirt"
+        },
+        "efik": {
+          "name": "Efik",
+          "where": "Calabar",
+          "wear": "Simple dress inspired by the ọnyọnyọ gown; white shirt"
+        },
+        "ibibio": {
+          "name": "Ibibio",
+          "where": "Uyo",
+          "wear": "Modern dress; button shirt"
+        },
+        "kalabari": {
+          "name": "Kalabari",
+          "where": "Buguma, Abonnema",
+          "wear": "Double wrapper of checked madras cloth with a plain head-tie; shirt and tailored trousers"
+        },
+        "ibani": {
+          "name": "Ibani",
+          "where": "Bonny",
+          "wear": "George wrapper, blouse and headscarf; shirt and trousers"
+        },
+        "obolo": {
+          "name": "Obolo (Andoni)",
+          "where": "Andoni",
+          "wear": "Wrapper and blouse; shirt with a fishing-net bag"
+        },
+        "ijaw": {
+          "name": "Ijaw",
+          "where": "Creek communities",
+          "wear": "Short-sleeved shirt; printed wrapper"
+        },
+        "ikwerre": {
+          "name": "Ikwerre",
+          "where": "Port Harcourt",
+          "wear": "Office shirt; trader’s wrapper and blouse"
+        },
+        "ogoni": {
+          "name": "Ogoni",
+          "where": "Gokana, Khana",
+          "wear": "Printed shirt; wrapper and blouse"
+        }
+      }
+    },
+    "notDrawn": {
+      "title": "Not drawn, on purpose",
+      "lead": "Some things belong to their communities, not to a voting app.",
+      "items": {
+        "1": "Masquerades and sacred dress, and secret-society scripts",
+        "2": "Chieftaincy and royal regalia: coral crowns, red caps, palace dress",
+        "3": "Initiation and funeral cloths, including iria and opa",
+        "4": "Party colours, caps and logos, and any movement’s flag",
+        "5": "Facial marks as a default, weapons, and oil-spill or poverty framing as the whole story"
+      }
+    },
+    "footer": {
+      "independent": "Independent of INEC. Synthetic data only.",
+      "figures": "Figures are illustrations, not portraits of real people."
+    }
+  }
+}

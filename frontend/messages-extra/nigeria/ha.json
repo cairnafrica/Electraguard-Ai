@@ -1,0 +1,291 @@
+{
+  "nig": {
+    "meta": {
+      "title": "Rana ɗaya ta zaɓe, a faɗin Najeriya",
+      "description": "Bi rana ɗaya ta zaɓe daga Kano zuwa Buguma: al’ummomi ashirin, layi ɗaya a kowane wuri, da yadda jita-jita ke zama amsar da aka duba."
+    },
+    "eyebrow": "Ranar zaɓe · 06:00 zuwa 18:00",
+    "title": "Rana ɗaya ta zaɓe. Kowane ɗan Najeriya.",
+    "lead": "Bi rana daga hazon hunturu a Kano zuwa bakin ruwa a Buguma. Al’ummomi ashirin, layi ɗaya a kowane wuri, tambaya ɗaya a kowace rumfar zaɓe: abin da na ji yanzu, gaskiya ne?",
+    "queueNote": "Daga Arewa zuwa Kudu, mutum ɗaya daga kowane wuri. Gungura ƙasa don haɗuwa da su.",
+    "nav": "Wuraren da za a tsaya a ranar",
+    "pick": "Zaɓi mutum don karanta abin da yake sanye da shi.",
+    "chapters": {
+      "kano": {
+        "short": "Kano",
+        "place": "Kano da Maiduguri",
+        "peoples": "Hausa · Fulani · Kanuri",
+        "story": "Hazon hunturu a kan katangun tubali masu shimfiɗaɗɗen rufi. Layi yana farawa da wuri a ƙarƙashin bishiyar ƙaya, kafin rana ta yi zafi.",
+        "note": "Shuɗi da fari, launukan karofin rini na Kano, su ne ke ɗauke da hoton. Babu kayan fada, babu rubutu da aka yi don ado kawai."
+      },
+      "jos": {
+        "short": "Jos",
+        "place": "Tudun Jos",
+        "peoples": "Berom",
+        "story": "Tudu, manyan duwatsu da shingen murtsunguwa. Da ƙarfe takwas sanyi yana da ƙarfi har a sa suwaita.",
+        "note": "Bayanai kan suturar Berom ba su da yawa: sanyin safiya, ba kayan biki ba, ke nuna inda kake."
+      },
+      "benue": {
+        "short": "Benue",
+        "place": "Makurdi, Otukpo, Idah da Bida",
+        "peoples": "Tiv · Idoma · Igala · Nupe",
+        "story": "Kunyoyin doya da jajayen hanyoyi har zuwa inda Kogin Neja ya haɗu da Benue. Manoma suna zaɓe kafin su tafi gona.",
+        "note": "Zanen a’nger na Tiv yana bayyana a matsayin mayafin kafaɗa na yau da kullum. Ja da baƙin Idoma ana nuna su a ɗankwali kawai."
+      },
+      "ibadan": {
+        "short": "Ibadan",
+        "place": "Ibadan da Legas",
+        "peoples": "Yarbawa",
+        "story": "Harabar makaranta a ƙarƙashin rufin kwano. Kiristoci, Musulmi da masu bin addinin gargajiya suna jira a layi ɗaya.",
+        "note": "Ɗan ƙaramin gele da hular fila, ba kayan jam’iyya ba. Ba a yi amfani da addini don nuna wanene Bayarabe ba."
+      },
+      "owerri": {
+        "short": "Owerri",
+        "place": "Owerri da Enugu",
+        "peoples": "Igbo",
+        "story": "Kwakwa, mangoro da rufin kwano. Layi ya cika har waje daga ɗakin coci, a ɗaya daga cikin wuraren da suka fi cunkoson jama’a a Afirka.",
+        "note": "Ana sa hular mai zane a sauƙaƙe. Jar hula mai gashin tsuntsu ta masu sarauta ce, ba a zana ta ba."
+      },
+      "benin": {
+        "short": "Benin",
+        "place": "Birnin Benin da Warri",
+        "peoples": "Edo · Urhobo",
+        "story": "Jan ƙasa, tsofaffin katanga da gajimaren ruwan sama a kan daji. Rumfar zaɓe a makaranta a Birnin Benin.",
+        "note": "Babu murjani ko kayan fada: na Oba ne da hakimansa."
+      },
+      "calabar": {
+        "short": "Calabar",
+        "place": "Calabar da Uyo",
+        "peoples": "Efik · Ibibio",
+        "story": "Gine-ginen bulo na zamanin mulkin mallaka a bakin Kogin Cross, jajayen hanyoyi da shingen kwakwar raffia zuwa Uyo.",
+        "note": "Rigar ta ɗauki siffar rigar ọnyọnyọ ta Efik kawai. Ba a zana Ekpe da Ekpo ba."
+      },
+      "rivers-islands": {
+        "short": "Buguma · Bonny",
+        "place": "Buguma, Bonny da Andoni",
+        "peoples": "Kalabari · Ibani · Obolo (Andoni)",
+        "story": "Da jirgin ruwa ake zuwa rumfar zaɓe. Bakin ruwa a Buguma, ɗakin coci a Tsibirin Bonny, makaranta a bakin rafi a Andoni inda aka jawo kwale-kwale zuwa gaci.",
+        "note": "Bayanai kan waɗannan suturar yau da kullum ba su da yawa. Mutanen Buguma, Bonny da Andoni za su duba su kafin hoton ƙarshe."
+      },
+      "rivers-city": {
+        "short": "Port Harcourt",
+        "place": "Port Harcourt da rafuffuka",
+        "peoples": "Ijaw · Ikwerre · Ogoni",
+        "story": "Daga gaɓar kwale-kwale zuwa titin birni mai cunkoso zuwa dandalin ƙauye a ƙarƙashin bishiya. Masu zaɓe na ƙarshe kafin ƙirga.",
+        "note": "Ba a kira Ikwerre Igbo ba. Ba a zana alamomin ƙungiyoyin Ogoni ko Ijaw ba."
+      }
+    },
+    "people": {
+      "hausa-m": "Babbar riga mai haske da ɗan ado a wuya, da hular hula mara ado. Yana riƙe da katin zaɓensa.",
+      "hausa-f": "Zani da riga masu kama da juna, ɗankwali na kallabi da gyale. Tana nuna yatsarta mai tawada.",
+      "fulani-f": "Malamar makaranta cikin zani mai zane, riga da gyale, tana layi tare da maƙwabta.",
+      "fulani-m": "Dattijo cikin riga mara ado da farar hula, da sanda.",
+      "kanuri-f": "Budurwa cikin doguwar riga kore da hijabi, tana zuwa ajin da ke rumfar zaɓe.",
+      "kanuri-m": "Mutum cikin tsabtatacciyar riga shuɗi da hula.",
+      "berom-m": "Suwaita mai zane da baƙar hula saboda sanyin tudu.",
+      "berom-f": "Zani da riga da ɗankwali, ta harɗe hannu saboda sanyi.",
+      "berom-y": "Ɗalibi cikin jins da suwaita, karon farko da zai yi zaɓe.",
+      "tiv-m": "Tsabtatacciyar riga da wando, da mayafin a’nger mai zane a kafaɗa saboda ranar.",
+      "tiv-f": "Matashiyar uwa cikin zani mai zane da riga mai zane a gefe.",
+      "idoma-y": "Mai zaɓe na farko cikin jins da T-shirt.",
+      "idoma-f": "Zani da riga da ɗankwali mai zanen ja da baƙi.",
+      "igala-m": "Dattijo cikin farin kaftani da hula, a wani baranda mai inuwa a Idah.",
+      "nupe-m": "Ɗan kasuwar Bida cikin riga mara ado da hula, a layin dandalin kasuwa.",
+      "nupe-f": "Zani, riga da ɗankwali, da jaririnta a goye.",
+      "yoruba-f": "Zanin iro da rigar buba na aso oke mai zane, da ɗan ƙaramin gele.",
+      "yoruba-m": "Buba da sokoto da hular fila mai laushi da aka karkatar gefe ɗaya.",
+      "yoruba-w": "Ma’aikaciyar ofis cikin rigar zamani, tana zaɓe kafin aiki.",
+      "yoruba-h": "Musulma cikin doguwar riga da hijabi.",
+      "igbo-f": "Zanin George da rigar lace da ɗankwalin ichafu.",
+      "igbo-m": "Baƙar riga mara ado da wando da hula mai zane, a sauƙaƙe.",
+      "igbo-y": "Ɗan kasuwa da ya dawo gida don zaɓe, cikin riga mai zane.",
+      "igbo-e": "Kaka da sanda, cikin zani da ɗankwali.",
+      "edo-m": "Farar riga da ɗan zani mai zane a ƙugu.",
+      "edo-f": "Zanin karammiski da riga da ɗankwali.",
+      "urhobo-f": "Zani mai zane da riga, tana jira a wata unguwa a Warri.",
+      "urhobo-m": "Riga mara ado da wando.",
+      "efik-f": "Rigar zamani mai sauƙi mai siffar rigar ọnyọnyọ.",
+      "efik-m": "Farar riga da wando.",
+      "ibibio-f": "Budurwa cikin rigar zamani a wata makaranta a Uyo.",
+      "ibibio-m": "Riga mai maɓalli da wando.",
+      "kalabari-f": "Zani biyu da suka dace sosai, na yadin madras mai duba-duba, da ɗankwali mara ado.",
+      "kalabari-m": "Riga da wandon tela a bakin ruwan Buguma.",
+      "ibani-f": "Zanin George, riga da ɗankwali a ɗakin coci a bakin ruwa a Tsibirin Bonny.",
+      "ibani-m": "Riga da wando.",
+      "obolo-f": "Zani da riga a rumfar zaɓe a bakin rafi a Andoni.",
+      "obolo-m": "Riga da wando da jakar ragar kamun kifi.",
+      "ijaw-m": "Masunci cikin riga gajeren hannu, yanzu ya sauko daga kwale-kwale.",
+      "ijaw-f": "Zani mai zane da riga.",
+      "ikwerre-m": "Ma’aikacin ofis a Port Harcourt cikin riga gajeren hannu.",
+      "ikwerre-f": "’Yar kasuwa cikin zani da riga.",
+      "ogoni-m": "Matashin malami cikin riga mai zane.",
+      "ogoni-f": "Manomiya cikin zani da riga, da sanda."
+    },
+    "rumour": {
+      "title": "Jita-jita ɗaya ta isa kowane layi.",
+      "lead": "“An mayar da zaɓe zuwa Asabar.” Ta isa Kano da Hausa, Port Harcourt kuma da Pidgin. Ga yadda tambayar mutum ɗaya ke zama amsar da aka duba.",
+      "steps": {
+        "1": {
+          "label": "Tambaya",
+          "title": "Mai zaɓe ya yi tambaya da harshensa",
+          "body": "Ta yanar gizo, SMS ko kiran waya. Ba a buƙatar suna ko asusu."
+        },
+        "2": {
+          "label": "Daidaitawa",
+          "title": "An daidaita ta da iƙirarin da aka riga aka duba",
+          "body": "Sai idan ta yi kusa sosai ake amsawa. Duk wani abu kuma yana zuwa ga mutum."
+        },
+        "3": {
+          "label": "Dubawa",
+          "title": "Teburi ya duba ta da asalin bayanin",
+          "body": "Mai dubawa ya rubuta amsar ya sa mata kwanan wata."
+        },
+        "4": {
+          "label": "Amsa",
+          "title": "Kowa yana samun amsa ɗaya",
+          "body": "Cikin harsuna biyar, da maɓallin Saurara ga masu son ji."
+        }
+      },
+      "cta": "Duba jita-jita yanzu"
+    },
+    "langs": {
+      "title": "Amsa ɗaya, harsuna biyar",
+      "lead": "Waɗannan kalmomin manhajar ne da aka duba. Zaɓi harshe.",
+      "group": "Harshe"
+    },
+    "table": {
+      "title": "Su wane ne a wannan hoton",
+      "lead": "Suturar yau da kullum, daga abin da majiyoyi suka faɗa da gaske. Inda ba su faɗi da yawa ba, wurin ne ke ɗauke da labarin, kuma mutanen al’ummar za su duba hoton.",
+      "caption": "Al’ummomi ashirin a wannan shafin, inda muka haɗu da su da abin da suke sanye da shi",
+      "cols": {
+        "people": "Al’umma",
+        "where": "Wuri",
+        "wear": "Abin da suke sanye da shi a nan",
+        "sources": "Majiyoyi"
+      },
+      "src": {
+        "strong": "Masu ƙarfi",
+        "good": "Masu kyau",
+        "moderate": "Matsakaita",
+        "thin": "Kaɗan · ana jiran dubawa"
+      },
+      "groups": {
+        "hausa": {
+          "name": "Hausa",
+          "where": "Kano",
+          "wear": "Babbar riga mai ado da hula; zani, ɗankwalin kallabi, gyale"
+        },
+        "fulani": {
+          "name": "Fulani",
+          "where": "Kano, Gombe",
+          "wear": "Zani mai zane, riga da gyale; riga mara ado da farar hula"
+        },
+        "kanuri": {
+          "name": "Kanuri",
+          "where": "Maiduguri",
+          "wear": "Doguwar riga da hijabi; riga shuɗi da hula"
+        },
+        "berom": {
+          "name": "Berom",
+          "where": "Jos",
+          "wear": "Suwaita da hula saboda sanyin safiya; zani da ɗankwali"
+        },
+        "tiv": {
+          "name": "Tiv",
+          "where": "Makurdi",
+          "wear": "Riga da mayafin a’nger mai zane a kafaɗa; zani mai zane"
+        },
+        "idoma": {
+          "name": "Idoma",
+          "where": "Otukpo",
+          "wear": "Jins da T-shirt; zani da ɗankwali mai zane"
+        },
+        "igala": {
+          "name": "Igala",
+          "where": "Idah",
+          "wear": "Farin kaftani da hula"
+        },
+        "nupe": {
+          "name": "Nupe",
+          "where": "Bida",
+          "wear": "Riga mara ado da hula; zani, riga da ɗankwali"
+        },
+        "yoruba": {
+          "name": "Yoruba",
+          "where": "Ibadan, Legas",
+          "wear": "Iro da buba da gele; buba, sokoto da hular fila"
+        },
+        "igbo": {
+          "name": "Igbo",
+          "where": "Owerri, Enugu",
+          "wear": "Zanin George, rigar lace da ichafu; baƙar riga da hula mai zane a sauƙaƙe"
+        },
+        "edo": {
+          "name": "Edo",
+          "where": "Birnin Benin",
+          "wear": "Farar riga da zani mai zane a ƙugu; zanin karammiski"
+        },
+        "urhobo": {
+          "name": "Urhobo",
+          "where": "Warri",
+          "wear": "Zani mai zane da riga; riga mara ado"
+        },
+        "efik": {
+          "name": "Efik",
+          "where": "Calabar",
+          "wear": "Riga mai sauƙi daga siffar rigar ọnyọnyọ; farar riga"
+        },
+        "ibibio": {
+          "name": "Ibibio",
+          "where": "Uyo",
+          "wear": "Rigar zamani; riga mai maɓalli"
+        },
+        "kalabari": {
+          "name": "Kalabari",
+          "where": "Buguma, Abonnema",
+          "wear": "Zani biyu na yadin madras mai duba-duba da ɗankwali mara ado; riga da wandon tela"
+        },
+        "ibani": {
+          "name": "Ibani",
+          "where": "Bonny",
+          "wear": "Zanin George, riga da ɗankwali; riga da wando"
+        },
+        "obolo": {
+          "name": "Obolo (Andoni)",
+          "where": "Andoni",
+          "wear": "Zani da riga; riga da jakar ragar kamun kifi"
+        },
+        "ijaw": {
+          "name": "Ijaw",
+          "where": "Al’ummomin rafuffuka",
+          "wear": "Riga gajeren hannu; zani mai zane"
+        },
+        "ikwerre": {
+          "name": "Ikwerre",
+          "where": "Port Harcourt",
+          "wear": "Rigar ofis; zani da rigar ’yar kasuwa"
+        },
+        "ogoni": {
+          "name": "Ogoni",
+          "where": "Gokana, Khana",
+          "wear": "Riga mai zane; zani da riga"
+        }
+      }
+    },
+    "notDrawn": {
+      "title": "Ba a zana su ba, da gangan",
+      "lead": "Wasu abubuwa na al’ummominsu ne, ba na manhajar zaɓe ba.",
+      "items": {
+        "1": "Dodanni da tufafi masu tsarki, da rubutun ƙungiyoyin asiri",
+        "2": "Kayan sarauta: rawanin murjani, jar hula, kayan fada",
+        "3": "Tufafin bikin girma da na jana’iza, ciki har da iria da opa",
+        "4": "Launukan jam’iyya, huluna da tambari, da tutar kowace ƙungiya",
+        "5": "Shasshawa a matsayin abin da aka saba, makamai, da nuna malalar mai ko talauci a matsayin dukkan labarin"
+      }
+    },
+    "footer": {
+      "independent": "Ba mu ƙarƙashin INEC. Bayanan gwaji kawai.",
+      "figures": "Hotunan zane ne, ba hotunan mutane na gaske ba."
+    }
+  }
+}
