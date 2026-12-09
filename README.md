@@ -23,7 +23,7 @@ Built by **Team Cairn** for the #AI4Elections hackathon, Track 5: Election Obser
 | **Channels** | Phone web app that works offline, website, SMS and USSD (simulated in this prototype) |
 | **Privacy** | No names asked for; names and phone numbers in reports are replaced with tokens (96.3% recall on 308 test items) |
 | **Human control** | Every category and urgency is a suggestion until a reviewer decides; safety notices need a second coordinator |
-| **Tested** | 365 backend tests and 36 browser tests against the real backend; CI runs the backend suite, lint, typecheck and build on every pull request |
+| **Tested** | 388 backend tests and 36 browser tests against the real backend; CI runs the backend suite, lint, typecheck, build and four security scans on every pull request |
 
 ---
 
@@ -199,7 +199,7 @@ How ElectraGuard answers each part of the [Track 5 brief](https://github.com/Ris
 ### Criterion 4: Inclusion and Multilingual (15)
 - **Five languages.** English, Nigerian Pidgin, Hausa, Yoruba and Igbo have a complete set of interface strings ([`frontend/messages/`](frontend/messages/)). No native-speaker review has been done.
 - **Basic phones.** SMS and USSD handlers with menus in five languages ([`backend/phone_channels/`](backend/phone_channels/)). In this prototype they are exercised only through the simulator at `/phone`.
-- **Accessibility.** The final verification pass captured 925 screens-by-state-by-width and ran axe-core (WCAG 2.1 A and AA plus best practice) on each. Axe findings on product screens fell from 986 to 6, and captures with sideways page scroll fell from 27 to 0 on product screens (the one remaining overflow is the internal component gallery). The real public pages had 0 axe violations. The 6 left are on the observer splash overlay and the observer "gone" notice ([`docs/reviews/2026-11-26-final-verification.md`](docs/reviews/2026-11-26-final-verification.md)). A separate axe check also runs in the real-server tests ([`08-accessibility.spec.ts`](frontend/e2e/observer-real/08-accessibility.spec.ts)). Automated checks do not prove full WCAG conformance, and no assistive-technology user test has been done.
+- **Accessibility.** The final verification pass captured 925 screens-by-state-by-width and ran axe-core (WCAG 2.1 A and AA plus best practice) on each. Axe findings on product screens fell from 986 to 6, and captures with sideways page scroll fell from 27 to 0 on product screens (the one remaining overflow is the internal component gallery). The real public pages had 0 axe violations. The 6 left are on the observer splash overlay and the observer "gone" notice ([`docs/reviews/2026-11-26-final-verification.md`](docs/reviews/2026-11-26-final-verification.md)). On 9 December, after the staff sign-in page got a main landmark, a rerun with the WCAG 2.2 AA rules found 0 violations and no sideways scroll on 13 public, observer and sign-in routes at 320 and 1280 pixels wide; the splash overlay and "gone" notice states were not part of that rerun. A separate axe check also runs in the real-server tests ([`08-accessibility.spec.ts`](frontend/e2e/observer-real/08-accessibility.spec.ts)). Automated checks do not prove full WCAG conformance, and no assistive-technology user test has been done.
 - **Low bandwidth.** Offline outbox in IndexedDB and a service worker ([`frontend/lib/outbox/`](frontend/lib/outbox/), [`frontend/public/sw.js`](frontend/public/sw.js)). A first-load size under 300 KB is a design target ([`docs/design/design-contract.md`](docs/design/design-contract.md)); it was measured on earlier builds of the public pages and has not been re-measured on the current design.
 
 ### Criterion 5: Scalability (15)
@@ -212,7 +212,7 @@ How ElectraGuard answers each part of the [Track 5 brief](https://github.com/Ris
 - **Run the demonstration yourself:** [`docs/demo/RUN-THE-DEMO.md`](docs/demo/RUN-THE-DEMO.md) starts the backend, the website and a seeded synthetic polling day in Kano (about 69 reports, 8 rumour claims, 4 check-ins, a published snapshot) with four scripts in [`scripts/demo/`](scripts/demo/). Staff sign-in codes come from `manage.py demo_totp`, which works only with `DJANGO_DEBUG=true`. Sign-ins are written to a private file outside the project folder, never into the repository.
 - **Demo video (2:58):** [`docs/media/electraguard-demo.mp4`](docs/media/electraguard-demo.mp4?raw=true), recorded on 29 November from the finished code against the synthetic polling day, with English captions.
 - **Video script:** [`docs/submission/VIDEO_SCRIPT.md`](docs/submission/VIDEO_SCRIPT.md). It notes where the demo stack differs from the product (for example, on a Windows demo laptop without Tesseract the result-sheet numbers are typed; the server image includes Tesseract, so deployed photo reading works).
-- **Tests:** 365 backend tests and 36 real-server browser tests (see "Tests and checks" below).
+- **Tests:** 388 backend tests and 36 real-server browser tests (see "Tests and checks" below).
 - **Guides with screenshots of the current interface:** [`docs/guides/`](docs/guides/).
 - **Documentation index:** [`docs/README.md`](docs/README.md).
 
@@ -295,7 +295,12 @@ CI (`.github/workflows/verify.yml`) runs, against PostgreSQL 17:
 python backend/manage.py test accounts approved_answers clocks config discussions intelligence notices ops phone_channels privacy publicdata reference reports rumours security staff
 cd frontend && npm run lint && npm run typecheck && npm run build
 ```
-**Backend tests.** The suite for the 16 apps above contains **365 tests**. This was counted by loading the suite on this commit (`DiscoverRunner.build_suite`), and it matches a count of `def test_` in the test files. Per app: accounts 37, approved_answers 14, clocks 18, config 6, discussions 9, intelligence 10, notices 20, ops 20, phone_channels 19, privacy 24, publicdata 9, reports 104, rumours 4, security 5, staff 66 (`reference` has none). Two tests skip themselves where their engine is missing: Whisper voice-note transcription (needs a local Whisper model and `espeak-ng`) and reading a printed result sheet (needs Tesseract, which CI installs). CI runs the whole suite on Linux with PostgreSQL 17 on every pull request and passed on the final code. The latest CI run on the merged code (29 November) passed all 365, with one skipped where the Whisper engine is not installed.
+**Backend tests.** The suite for the 16 apps above contains **388 tests** (9 December, a run of the whole suite and a count of `def test_` in the test files agree). Per app: accounts 37, approved_answers 14, clocks 18, config 6, discussions 9, intelligence 11, notices 20, ops 20, phone_channels 21, privacy 26, publicdata 9, reports 107, rumours 18, security 6, staff 66 (`reference` has none). Some tests skip themselves on purpose:
+- Whisper voice-note transcription needs a local Whisper model and `espeak-ng`; reading a printed result sheet needs Tesseract, which CI installs.
+- The two rumour tests on the real LaBSE model run only when `RUMOUR_MODEL_DIR` points at the downloaded model.
+- Five red-team cases are known redaction misses, kept in the suite as skips with the reason written in the test (for example digits spelled out as words), so they stay visible ([`docs/eval/red-team.md`](docs/eval/red-team.md)).
+
+CI runs the whole suite on Linux with PostgreSQL 17 on every pull request. On 9 December it passed on the merged code.
 
 **Frontend checks.** `npm run lint`, `npm run typecheck`, `npm run build`, and `npm run check` (contrast, message keys, glyphs, privacy). There are no component unit tests.
 
@@ -316,7 +321,7 @@ cd frontend && npm run lint && npm run typecheck && npm run build
 | 16 | 3 | The observer app leads back to the website; the website follows a language chosen in the app, even on a page the browser kept; a language chosen on the website skips the app's language screen; a citizen sees one short intro before the first report, once |
 | 17 | 1 | The operations map shows reviewed reports by state with small numbers hidden |
 
-Counts per file come from the `test(` calls in each spec. **Demonstration screen check:** `node e2e/demo/verify.mjs` (from `frontend/`, with the demonstration stack running) opens each demo screen and prints PASS or FAIL; it is a smoke check, not part of CI. CI runs the backend tests, lint, typecheck and build; it does not run the browser tests.
+Counts per file come from the `test(` calls in each spec. **Demonstration screen check:** `node e2e/demo/verify.mjs` (from `frontend/`, with the demonstration stack running) opens each demo screen and prints PASS or FAIL; it is a smoke check, not part of CI. CI runs the backend tests, lint, typecheck and build, and the security workflow runs gitleaks, Semgrep, Trivy and a ZAP baseline scan ([`docs/submission/SECURITY_SCANS.md`](docs/submission/SECURITY_SCANS.md)); CI does not run the browser tests.
 
 ### Evaluation
 ```bash
@@ -329,6 +334,7 @@ python scripts/eval/claim_matching.py      # rumour matching
 ### Documentation
 - [`docs/README.md`](docs/README.md): index by reader
 - [`docs/demo/RUN-THE-DEMO.md`](docs/demo/RUN-THE-DEMO.md): run the demonstration on one Windows laptop
+- [`docs/demo/DEMO-DAY.md`](docs/demo/DEMO-DAY.md): the five-minute live run, what to do if a step fails, and answers to likely judge questions
 - [`docs/reviews/2026-11-26-final-verification.md`](docs/reviews/2026-11-26-final-verification.md): final accessibility and layout verification
 - Guides: [`observer`](docs/guides/observer-guide.md), [`citizen`](docs/guides/citizen-guide.md), [`staff`](docs/guides/staff-guide.md), [`glossary`](docs/guides/glossary.md)
 - [`docs/submission/ARCHITECTURE.md`](docs/submission/ARCHITECTURE.md), [`API_REFERENCE.md`](docs/submission/API_REFERENCE.md), [`THREAT_MODEL.md`](docs/submission/THREAT_MODEL.md), [`SAFETY_AND_LIMITATIONS.md`](docs/submission/SAFETY_AND_LIMITATIONS.md), [`MODEL_CARD.md`](docs/submission/MODEL_CARD.md), [`DATASHEET.md`](docs/submission/DATASHEET.md), [`EVALUATION.md`](docs/submission/EVALUATION.md), [`VIDEO_SCRIPT.md`](docs/submission/VIDEO_SCRIPT.md)
