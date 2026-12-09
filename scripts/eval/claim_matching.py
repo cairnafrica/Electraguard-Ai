@@ -2,8 +2,9 @@
 """Multilingual claim-matching evaluation.
 
 Scores each handwritten query in docs/eval/data/claim-paraphrases.jsonl against the 300 starter-pack
-claims with the same scoring the app uses (`rumours.matching.scored_texts`), once with TF-IDF and once
-with the LaBSE encoder when RUMOUR_MODEL_DIR is set. The queries are split 70/30 per language with a
+claims with the same scoring the app uses (`rumours.matching.scored_texts`), once with TF-IDF, once
+with the LaBSE encoder when RUMOUR_MODEL_DIR is set, and once more with LaBSE plus translation of Hausa,
+Yoruba and Igbo queries into English when RUMOUR_TRANSLATION_DIR is also set. The queries are split 70/30 per language with a
 fixed seed. A threshold is chosen on the 70% split only; results are reported on the 30% split at the
 threshold the app actually uses, and the report says if the two differ. The threshold is the one with
 the best F0.5 (precision weighted twice as much as recall) on the training split.
@@ -11,7 +12,7 @@ the best F0.5 (precision weighted twice as much as recall) on the training split
 The claim file repeats 41 texts under different ids. Matching any claim with the target's exact text
 counts as correct, since a deployment would hold one approved answer per text.
 
-    RUMOUR_MODEL_DIR=/path/to/labse python scripts/eval/claim_matching.py
+    RUMOUR_MODEL_DIR=/path/to/labse RUMOUR_TRANSLATION_DIR=/path/to/nllb python scripts/eval/claim_matching.py
 """
 
 import json
@@ -38,6 +39,7 @@ django.setup()
 
 from rumours import matching  # noqa: E402
 from rumours.encoder import load_encoder  # noqa: E402
+from rumours.translator import NLLB_CODES, load_translator  # noqa: E402
 
 DATA = REPO_ROOT / "docs" / "eval" / "data"
 REPORT = REPO_ROOT / "docs" / "eval" / "claim-matching.md"
@@ -66,11 +68,11 @@ def split(queries):
     return train, test
 
 
-def best_matches(queries, claims):
+def best_matches(queries, claims, translate):
     texts = [claim["text"] for claim in claims]
     rows = []
     for query in queries:
-        scores = matching.scored_texts(query["query"], texts)
+        scores = matching.scored_texts(query["query"], texts, query["lang"] if translate else None)
         best = max(range(len(claims)), key=scores.__getitem__)
         rows.append({**query, "predicted": claims[best], "score": scores[best]})
     return rows
@@ -115,8 +117,8 @@ def choose_threshold(rows, text_of):
     return max(candidates, key=lambda t: (f_half(tally(rows, t, text_of)[0]["all"]), t))
 
 
-def evaluate(name, claims, train, test, text_of, app_threshold):
-    train_rows, test_rows = best_matches(train, claims), best_matches(test, claims)
+def evaluate(name, claims, train, test, text_of, app_threshold, translate=False):
+    train_rows, test_rows = best_matches(train, claims, translate), best_matches(test, claims, translate)
     tuned = choose_threshold(train_rows, text_of)
     counts, mistakes = tally(test_rows, app_threshold, text_of)
     print(f"{name}: tuned {tuned:.2f}, app uses {app_threshold:.2f}, "
@@ -148,6 +150,21 @@ def section(result):
     return lines
 
 
+def translation_verdict(base, with_translation):
+    """The rule fixed before the test split was scored: ship the fallback only if it adds right answers in
+    Hausa, Yoruba or Igbo without adding wrong answers overall."""
+    gained = sum(with_translation["counts"][lang]["tp"] - base["counts"][lang]["tp"] for lang in NLLB_CODES)
+    extra_wrong = with_translation["counts"]["all"]["fp"] - base["counts"]["all"]["fp"]
+    ships = gained > 0 and extra_wrong <= 0
+    return [
+        "## Translation fallback decision", "",
+        "Rule, fixed before the test split was scored: enable the fallback only if, on the test split, it adds "
+        "right answers in Hausa, Yoruba or Igbo without adding wrong answers overall. "
+        f"Result: **{gained:+d}** right answers in those three languages and **{extra_wrong:+d}** wrong answers "
+        f"overall, so the fallback **{'meets' if ships else 'does not meet'}** the rule.", "",
+    ]
+
+
 def main():
     claims = read_jsonl(DATA / "misinformation_claims_synthetic.jsonl")
     queries = read_jsonl(DATA / "claim-paraphrases.jsonl")
@@ -163,6 +180,12 @@ def main():
     if load_encoder() is not None:
         results.append(evaluate("LaBSE sentence encoder (ONNX, int8)", claims, train, test, text_of,
                                 matching.ENCODER_THRESHOLD))
+        if load_translator() is not None:
+            results.append(evaluate("LaBSE with translation of Hausa, Yoruba and Igbo queries to English "
+                                    "(NLLB-200, int8)", claims, train, test, text_of,
+                                    matching.ENCODER_THRESHOLD, translate=True))
+        else:
+            print("RUMOUR_TRANSLATION_DIR is not set or the model did not load; translation was not evaluated.")
     else:
         print("RUMOUR_MODEL_DIR is not set or the model did not load; only TF-IDF was evaluated.")
 
@@ -197,12 +220,17 @@ def main():
     ]
     for result in results:
         lines += section(result)
+    if len(results) == 3:
+        lines += translation_verdict(results[1], results[2])
     lines += [
         "## Limits", "",
         "- About 9 test queries per language: one query changes a language's recall by about 10 points.",
         "- The Hausa, Yoruba and Igbo queries were written by the team and have not had a native-speaker review.",
         "- Yoruba is the weakest language: its wrong answers name the right place and the wrong rumour. "
         "The queries are written without tone marks, which the model saw less of in training.",
+        "- The translation fallback changes the answer for very few queries, so its gain is two queries "
+        "on one test split; it is evidence of direction, not a measured rate. Yoruba is unchanged at three "
+        "wrong answers.",
         "- The claims are templates that differ mostly by place; real rumours vary more.",
         "- Below the threshold the system never guesses: the citizen is told the message has not been checked, "
         "and coordinators see it in the queue.", "",

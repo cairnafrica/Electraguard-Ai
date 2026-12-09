@@ -22,6 +22,7 @@ from staff.audit import authorize, record
 from staff.fields import invalid, text_field
 
 from .models import Claim, ClaimRequest
+from .recycled_photos import previously_reviewed, register_reviewed_photo
 from .retrieval import observations_for, similar_claims, tokens
 
 
@@ -279,7 +280,7 @@ def replayable(request, data, perform):
     return JsonResponse(body, status=status)
 
 
-def cleaned_image(raw):
+def cleaned_image(raw, organisation_id):
     try:
         with Image.open(BytesIO(raw)) as source:
             if source.format not in {"JPEG", "PNG", "WEBP"}:
@@ -297,6 +298,7 @@ def cleaned_image(raw):
                 "error_level_hint": None,
             }
             image = ImageOps.exif_transpose(source).convert("RGB")
+            guide["previously_reviewed"] = previously_reviewed(image, organisation_id)
             output = BytesIO()
             image.save(output, format="JPEG", quality=85)
             return {
@@ -333,7 +335,7 @@ def persist(request, data, raw):
     area = claim_area(data.get("area")) if data.get("area") is not None else None
     if data.get("area") is not None and area is None:
         return invalid("area")
-    photo = cleaned_image(raw) if raw else {}
+    photo = cleaned_image(raw, actor.organisation_id) if raw else {}
     if not isinstance(photo, dict):
         return photo
     harm, worthiness = assessment(text, area, seen_at, actor.organisation)
@@ -434,6 +436,8 @@ def response_change(request, data, claim_id, operation):
             return error(403, "same_person_approval", "Another coordinator must approve a response you drafted.")
         claim.status = "response_approved"
         claim.response.update(approved_by=label(actor), approved_at=wat(timezone.now()))
+        if claim.image_id:
+            register_reviewed_photo(claim)
     else:
         note = text_field(data.get("note"))
         if note is None or len(note) > 500:
