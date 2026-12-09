@@ -23,7 +23,7 @@ Built by **Team Cairn** for the #AI4Elections hackathon, Track 5: Election Obser
 | **Channels** | Phone web app that works offline, website, SMS and USSD (simulated in this prototype) |
 | **Privacy** | No names asked for; names and phone numbers in reports are replaced with tokens (96.3% recall on 308 test items) |
 | **Human control** | Every category and urgency is a suggestion until a reviewer decides; safety notices need a second coordinator |
-| **Tested** | 388 backend tests and 36 browser tests against the real backend; CI runs the backend suite, lint, typecheck, build and four security scans on every pull request |
+| **Tested** | 407 backend tests and 36 browser tests against the real backend; CI runs the backend suite, lint, typecheck, build and four security scans on every pull request |
 
 ---
 
@@ -181,7 +181,8 @@ How ElectraGuard answers each part of the [Track 5 brief](https://github.com/Ris
 - **Automatic privacy redaction.** Phone numbers, voter card numbers (VIN), NIN, BVN, emails, account numbers, addresses and a curated name list are replaced with keyed tokens. On 308 hand-written items in 5 languages: recall 96.3% (414 of 430), precision 99.8% (414 of 415) ([`backend/privacy/redactor.py`](backend/privacy/redactor.py), [`docs/eval/redaction.md`](docs/eval/redaction.md)).
 - **Surge detection.** Poisson tests over 30- and 60-minute windows with Benjamini-Hochberg control (q = 0.05) and a one-sided CUSUM. Against the old fixed threshold on 20 planted surges: false alarms fall from 120.33 to 0.39 per hour, but detection also falls from 100% (20 of 20) to 65% (13 of 20) ([`backend/ops/emerging.py`](backend/ops/emerging.py), [`docs/eval/emerging-alerts.md`](docs/eval/emerging-alerts.md)).
 - **Review clocks.** The server tracks a target time per case (urgent 15 minutes, high 60, normal 240, low 480, reply 120; configurable per organisation) and raises one alert when a case goes overdue ([`backend/clocks/calculator.py`](backend/clocks/calculator.py), [`backend/clocks/sweep.py`](backend/clocks/sweep.py)).
-- **Rumour matching in five languages.** Matches a message against reviewer-approved answers with the LaBSE sentence encoder (int8 ONNX, CPU only, about 470 MB, fetched by [`scripts/fetch-rumour-model.sh`](scripts/fetch-rumour-model.sh)), with TF-IDF as the fallback. A place check stops a rumour about one state being answered with another state's answer. On the held-out queries it finds 23 of 30 known rumours against 5 for TF-IDF: Hausa and Igbo go from 0 of 6 to 5 of 6. Yoruba is still weak (2 of 6, 3 wrong answers), and below the threshold the check says "not checked yet" and queues the message for a person ([`backend/rumours/matching.py`](backend/rumours/matching.py), [`docs/eval/claim-matching.md`](docs/eval/claim-matching.md)).
+- **Rumour matching in five languages.** Matches a message against reviewer-approved answers with the LaBSE sentence encoder (int8 ONNX, CPU only, about 470 MB, fetched by [`scripts/fetch-rumour-model.sh`](scripts/fetch-rumour-model.sh)), with TF-IDF as the fallback. A place check stops a rumour about one state being answered with another state's answer. On the held-out queries it finds 23 of 30 known rumours against 5 for TF-IDF: Hausa and Igbo go from 0 of 6 to 5 of 6. Yoruba is still weak (2 of 6, 3 wrong answers). An optional translation step (NLLB-200, off unless installed, licensed for non-commercial use) translates Hausa, Yoruba and Igbo questions into English and scores both; it raises the result to 25 of 30 with 4 wrong. Below the threshold the check says "not checked yet" and queues the message for a person ([`backend/rumours/matching.py`](backend/rumours/matching.py), [`docs/eval/claim-matching.md`](docs/eval/claim-matching.md)).
+- **Recycled-photo check.** When a coordinator approves an answer to a rumour that came with a photo, the photo's perceptual hash is kept. A later copy of that photo, even re-saved, resized or lightly cropped, is flagged on the rumour desk with the date it was reviewed and the approved answer. It shows the photo is a copy of one already reviewed, not where it was first taken ([`backend/rumours/recycled_photos.py`](backend/rumours/recycled_photos.py)).
 
 ### Criterion 2: Electoral Relevance (20)
 - **Nigerian structure.** Reference data covers 20 states, 60 LGAs and 900 synthetic polling units from the hackathon starter pack, loaded by `load_reference_areas` ([`data/reference/official-synthetic-areas.json`](data/reference/official-synthetic-areas.json)). The national figures above are INEC's, not data held in this repository.
@@ -212,7 +213,7 @@ How ElectraGuard answers each part of the [Track 5 brief](https://github.com/Ris
 - **Run the demonstration yourself:** [`docs/demo/RUN-THE-DEMO.md`](docs/demo/RUN-THE-DEMO.md) starts the backend, the website and a seeded synthetic polling day in Kano (about 69 reports, 8 rumour claims, 4 check-ins, a published snapshot) with four scripts in [`scripts/demo/`](scripts/demo/). Staff sign-in codes come from `manage.py demo_totp`, which works only with `DJANGO_DEBUG=true`. Sign-ins are written to a private file outside the project folder, never into the repository.
 - **Demo video (2:58):** [`docs/media/electraguard-demo.mp4`](docs/media/electraguard-demo.mp4?raw=true), recorded on 29 November from the finished code against the synthetic polling day, with English captions.
 - **Video script:** [`docs/submission/VIDEO_SCRIPT.md`](docs/submission/VIDEO_SCRIPT.md). It notes where the demo stack differs from the product (for example, on a Windows demo laptop without Tesseract the result-sheet numbers are typed; the server image includes Tesseract, so deployed photo reading works).
-- **Tests:** 388 backend tests and 36 real-server browser tests (see "Tests and checks" below).
+- **Tests:** 407 backend tests and 36 real-server browser tests (see "Tests and checks" below).
 - **Guides with screenshots of the current interface:** [`docs/guides/`](docs/guides/).
 - **Documentation index:** [`docs/README.md`](docs/README.md).
 
@@ -295,12 +296,12 @@ CI (`.github/workflows/verify.yml`) runs, against PostgreSQL 17:
 python backend/manage.py test accounts approved_answers clocks config discussions intelligence notices ops phone_channels privacy publicdata reference reports rumours security staff
 cd frontend && npm run lint && npm run typecheck && npm run build
 ```
-**Backend tests.** The suite for the 16 apps above contains **388 tests** (9 December, a run of the whole suite and a count of `def test_` in the test files agree). Per app: accounts 37, approved_answers 14, clocks 18, config 6, discussions 9, intelligence 11, notices 20, ops 20, phone_channels 21, privacy 26, publicdata 9, reports 107, rumours 18, security 6, staff 66 (`reference` has none). Some tests skip themselves on purpose:
+**Backend tests.** The suite for the 16 apps above contains **407 tests** (9 December, a run of the whole suite and a count of `def test_` in the test files agree). Per app: accounts 37, approved_answers 14, clocks 18, config 6, discussions 9, intelligence 11, notices 20, ops 20, phone_channels 21, privacy 26, publicdata 9, reports 107, rumours 37, security 6, staff 66 (`reference` has none). Some tests skip themselves on purpose:
 - Whisper voice-note transcription needs a local Whisper model and `espeak-ng`; reading a printed result sheet needs Tesseract, which CI installs.
-- The two rumour tests on the real LaBSE model run only when `RUMOUR_MODEL_DIR` points at the downloaded model.
+- The rumour tests on the real models run only when `RUMOUR_MODEL_DIR` (LaBSE) or `RUMOUR_TRANSLATION_DIR` (NLLB translation) points at the downloaded model.
 - Five red-team cases are known redaction misses, kept in the suite as skips with the reason written in the test (for example digits spelled out as words), so they stay visible ([`docs/eval/red-team.md`](docs/eval/red-team.md)).
 
-CI runs the whole suite on Linux with PostgreSQL 17 on every pull request. On 9 December it passed on the merged code.
+CI runs the whole suite on Linux with PostgreSQL 17 on every pull request. On 9 December it passed on the merged code, and the suite also passed four runs in a row on this machine.
 
 **Frontend checks.** `npm run lint`, `npm run typecheck`, `npm run build`, and `npm run check` (contrast, message keys, glyphs, privacy). There are no component unit tests.
 
