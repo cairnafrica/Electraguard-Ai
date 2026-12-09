@@ -128,6 +128,10 @@ To maintain scientific integrity:
 * Pidgin Harm: Precision `0.571`, Recall `0.667` (Brier score `0.162`).
 * Pidgin Check-Worthiness: Precision `1.000`, Recall `1.000` (Brier score `0.001`).
 
+#### Recycled-photo check (rumour desk)
+* **What it does:** when a coordinator approves a response on a claim that has a photo, the photo's perceptual hash (pHash, 64 bits) is stored for the organisation. A photo added later is compared with that registry. If it is within 12 of 64 bits of a reviewed photo, the claim shows "This photo was reviewed on <date>" with the approved answer. Only approved responses are ever shown, and never across organisations.
+* **Limits:** perceptual hashes survive re-encoding and resizing, but not heavy crops, mirroring or edits, so those copies are not found. A match shows the photo is a copy of one already reviewed, not its true original date. The coordinator still decides what to publish. Measured results: `docs/submission/EVALUATION.md`, section 4.11.
+
 #### A13: Late-Materials Transit Risk (60 held-out deliveries, grouped by unit)
 * Mean Absolute Error: `0.817` hours.
 * Top-Quintile Severe Delay Precision: `0.667`.
