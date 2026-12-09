@@ -23,7 +23,7 @@ Built by **Team Cairn** for the #AI4Elections hackathon, Track 5: Election Obser
 | **Channels** | Phone web app that works offline, website, SMS and USSD (simulated in this prototype) |
 | **Privacy** | No names asked for; names and phone numbers in reports are replaced with tokens (96.3% recall on 308 test items) |
 | **Human control** | Every category and urgency is a suggestion until a reviewer decides; safety notices need a second coordinator |
-| **Tested** | 407 backend tests and 36 browser tests against the real backend; CI runs the backend suite, lint, typecheck, build and four security scans on every pull request |
+| **Tested** | 431 backend tests and 36 browser tests against the real backend; CI runs the backend suite, lint, typecheck, build and four security scans on every pull request |
 
 ---
 
@@ -213,7 +213,7 @@ How ElectraGuard answers each part of the [Track 5 brief](https://github.com/Ris
 - **Run the demonstration yourself:** [`docs/demo/RUN-THE-DEMO.md`](docs/demo/RUN-THE-DEMO.md) starts the backend, the website and a seeded synthetic polling day in Kano (about 69 reports, 8 rumour claims, 4 check-ins, a published snapshot) with four scripts in [`scripts/demo/`](scripts/demo/). Staff sign-in codes come from `manage.py demo_totp`, which works only with `DJANGO_DEBUG=true`. Sign-ins are written to a private file outside the project folder, never into the repository.
 - **Demo video (2:58):** [`docs/media/electraguard-demo.mp4`](docs/media/electraguard-demo.mp4?raw=true), recorded on 29 November from the finished code against the synthetic polling day, with English captions.
 - **Video script:** [`docs/submission/VIDEO_SCRIPT.md`](docs/submission/VIDEO_SCRIPT.md). It notes where the demo stack differs from the product (for example, on a Windows demo laptop without Tesseract the result-sheet numbers are typed; the server image includes Tesseract, so deployed photo reading works).
-- **Tests:** 407 backend tests and 36 real-server browser tests (see "Tests and checks" below).
+- **Tests:** 431 backend tests and 36 real-server browser tests (see "Tests and checks" below).
 - **Guides with screenshots of the current interface:** [`docs/guides/`](docs/guides/).
 - **Documentation index:** [`docs/README.md`](docs/README.md).
 
@@ -296,7 +296,7 @@ CI (`.github/workflows/verify.yml`) runs, against PostgreSQL 17:
 python backend/manage.py test accounts approved_answers clocks config discussions intelligence notices ops phone_channels privacy publicdata reference reports rumours security staff
 cd frontend && npm run lint && npm run typecheck && npm run build
 ```
-**Backend tests.** The suite for the 16 apps above contains **407 tests** (9 December, a run of the whole suite and a count of `def test_` in the test files agree). Per app: accounts 37, approved_answers 14, clocks 18, config 6, discussions 9, intelligence 11, notices 20, ops 20, phone_channels 21, privacy 26, publicdata 9, reports 107, rumours 37, security 6, staff 66 (`reference` has none). Some tests skip themselves on purpose:
+**Backend tests.** The suite for the 16 apps above contains **431 tests** (9 December, a run of the whole suite and a count of `def test_` in the test files agree). Per app: accounts 37, approved_answers 14, clocks 18, config 6, discussions 9, intelligence 11, notices 20, ops 20, phone_channels 21, privacy 26, publicdata 9, reports 107, rumours 61, security 6, staff 66 (`reference` has none). Some tests skip themselves on purpose:
 - Whisper voice-note transcription needs a local Whisper model and `espeak-ng`; reading a printed result sheet needs Tesseract, which CI installs.
 - The rumour tests on the real models run only when `RUMOUR_MODEL_DIR` (LaBSE) `RUMOUR_TRANSLATION_DIR` (NLLB translation) or `RUMOUR_SPEECH_DIR` (MMS-TTS voices) points at the downloaded model.
 - Five red-team cases are known redaction misses, kept in the suite as skips with the reason written in the test (for example digits spelled out as words), so they stay visible ([`docs/eval/red-team.md`](docs/eval/red-team.md)).
