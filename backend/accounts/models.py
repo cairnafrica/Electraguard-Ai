@@ -62,6 +62,7 @@ class UserManager(BaseUserManager):
         if not email:
             raise ValueError("An email address is required.")
         user = self.model(email=self.normalize_email(email), **extra_fields)
+        # nosemgrep: python.django.security.audit.unvalidated-password -- callers run validate_password
         user.set_password(password)
         user.save(using=self._db)
         return user

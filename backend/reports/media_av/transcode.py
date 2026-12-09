@@ -94,6 +94,7 @@ def encoder(source, demuxer, width, height, fps, has_audio, target):
     command += ["-f", "mp4", str(target)]
     # Errors go to a file: an unread pipe could fill up and stall the encoder.
     log = open(f"{target}.log", "w+b")
+    # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-audit -- argument list, no shell, server-built paths only
     process = subprocess.Popen(ffmpeg(*command), stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=log)
     process.log = log
     process.target = Path(target)
@@ -106,6 +107,7 @@ def poster(video, target):
         "-frames:v", "1", "-q:v", "4", *STRIP, "-f", "image2", "-c:v", "mjpeg", str(target),
         file_bytes=POSTER_BYTES,
     )
+    # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-audit -- argument list, no shell, server-built paths only
     subprocess.run(command, check=True, timeout=120, capture_output=True, stdin=subprocess.DEVNULL)
 
 
@@ -146,6 +148,7 @@ def process_video(source, info: MediaInfo, workdir, blur_requested):
     if not blur_requested:
         result.review, result.review_poster = workdir / "review.mp4", workdir / "review.jpg"
 
+    # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-audit -- argument list, no shell, server-built paths only
     decoder = subprocess.Popen(
         ffmpeg(
             *SAFE_INPUT, "-f", info.demuxer, "-i", str(source), "-t", f"{DECODE_SECONDS['video']}",
@@ -218,6 +221,7 @@ def audio_duration_ms(path):
         "ffprobe", "-v", "error", "-protocol_whitelist", "file", "-f", "ogg", "-show_entries", "format=duration",
         "-of", "default=noprint_wrappers=1:nokey=1", str(path),
     ])
+    # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-audit -- argument list, no shell, server-built paths only
     result = subprocess.run(command, capture_output=True, timeout=30, check=True, stdin=subprocess.DEVNULL)
     return round(float(result.stdout.strip() or 0) * 1000)
 
@@ -232,6 +236,7 @@ def process_audio(source, info: MediaInfo, workdir):
         file_bytes=MAX_AUDIO_BYTES + 1024 * 1024,
     )
     try:
+        # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-audit -- argument list, no shell, server-built paths only
         subprocess.run(command, check=True, timeout=TIMEOUT_SECONDS, capture_output=True, stdin=subprocess.DEVNULL)
     except subprocess.CalledProcessError as exc:
         if target.exists() and target.stat().st_size > MAX_AUDIO_BYTES:

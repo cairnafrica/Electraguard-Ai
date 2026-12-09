@@ -264,6 +264,7 @@ class Command(BaseCommand):
                     user.first_name, user.last_name = first, last
                     user.save(update_fields=["first_name", "last_name"])
                 if password:
+                    # nosemgrep: python.django.security.audit.unvalidated-password -- callers run validate_password
                     user.set_password(password)
                     user.save(update_fields=["password"])
                     self.signins["staff"].setdefault(email, {"role": role})["password"] = password

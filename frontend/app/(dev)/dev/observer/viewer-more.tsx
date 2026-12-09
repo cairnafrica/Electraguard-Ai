@@ -182,6 +182,7 @@ const SHEET_PHOTO =
   "data:image/svg+xml;utf8," +
   encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200"><rect width="300" height="200" fill="#ededea"/><rect x="20" y="16" width="260" height="168" fill="#fff" stroke="#5f5f63"/>' +
+      // nosemgrep: javascript.lang.security.html-in-template-string -- fixed strings only, no user input
       Array.from({ length: 8 }, (_, i) => `<rect x="36" y="${36 + i * 17}" width="${120 + (i % 3) * 20}" height="6" fill="#9d9d99"/><rect x="220" y="${36 + i * 17}" width="40" height="6" fill="#3a3a3d"/>`).join("") +
       "</svg>",
   );

@@ -29,6 +29,7 @@ def send_job(job_id):
                           "apiKey": settings.CHANNEL_SMS_API_KEY, "Accept": "application/json",
                       })
     try:
+        # nosemgrep: python.lang.security.audit.dynamic-urllib-use-detected -- the URL is operator configuration
         with urlopen(request, timeout=10) as response:
             recipients = json.load(response)["SMSMessageData"]["Recipients"]
         if not recipients or recipients[0]["statusCode"] not in {100, 101, 102}:

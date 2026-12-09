@@ -1,0 +1,23 @@
+title = "ElectraGuard secret scanning"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Translation message keys such as o15.stage.arrival, assigned to a property named key"
+regexTarget = "match"
+regexes = ['''key: "o\d{2}\.[A-Za-z]+\.[A-Za-z]+"''']
+
+[[allowlists]]
+description = "Azure built-in role definition identifiers, which are public and identify no secret"
+regexTarget = "match"
+regexes = [
+  '''(?i)keyVaultSecrets(Officer|User) = '[0-9a-f-]{36}\'''',
+  '''secrets_officer=[0-9a-f-]{36}''',
+]
+
+[[allowlists]]
+description = "Synthetic credentials used only inside unit tests"
+regexTarget = "match"
+paths = ['''backend/(accounts|staff)/test_[a-z_]+\.py''']
+regexes = ['''password = "mountains-are-quiet-27"''', '''secret = "[A-Z2-7]{32}"''']

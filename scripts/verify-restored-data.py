@@ -126,6 +126,7 @@ def verify(connection, private_media_root=None):
     errors = Counter()
     with connection.cursor() as cursor:
         for label, (table, column) in GROUPS.items():
+            # nosemgrep: python.lang.security.audit.formatted-sql-query, python.sqlalchemy.security.sqlalchemy-execute-raw-query -- identifiers come from constants in this file
             cursor.execute(f"SELECT {column}, count(*) FROM {table} GROUP BY {column}")
             known = {}
             for value, total in cursor:
@@ -147,6 +148,7 @@ def verify(connection, private_media_root=None):
         counts["django_privileged_accounts"] = cursor.fetchone()[0]
 
         for child, column, parent, key in ORPHAN_CHECKS:
+            # nosemgrep: python.lang.security.audit.formatted-sql-query, python.sqlalchemy.security.sqlalchemy-execute-raw-query -- identifiers come from constants in this file
             cursor.execute(f"""
                 SELECT count(*) FROM {child} child
                 LEFT JOIN {parent} parent ON child.{column} = parent.{key}

@@ -1,0 +1,7 @@
+.local/
+node_modules/
+.next/
+docs/design/
+frontend/e2e/
+backend/**/test_*.py
+backend/**/tests.py

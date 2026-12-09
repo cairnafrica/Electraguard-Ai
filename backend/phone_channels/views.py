@@ -45,6 +45,7 @@ def form_data(request):
     return {}
 
 
+# nosemgrep: python.django.security.audit.no-csrf-exempt -- gateway webhook, authenticated by the secret in the path
 @csrf_exempt
 def inbound_sms(request, secret):
     if gateway_allowed(request, secret):
@@ -56,6 +57,7 @@ def inbound_sms(request, secret):
     return HttpResponse(content_type="text/plain")
 
 
+# nosemgrep: python.django.security.audit.no-csrf-exempt -- gateway webhook, authenticated by the secret in the path
 @csrf_exempt
 def inbound_ussd(request, secret):
     if not gateway_allowed(request, secret):
