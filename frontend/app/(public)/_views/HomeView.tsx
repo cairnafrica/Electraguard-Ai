@@ -152,6 +152,10 @@ export function HomeView({ t, locale, results, guides, check, still }: HomeViewP
         <StoryPanels t={t} th={th} />
       </Story>
 
+      <Link className={styles.more} href="/polling-day" data-testid="home-polling-day">
+        {withArrow(th("p02.pollingDay"))}
+      </Link>
+
       <div className={styles.cta}>{reportAction()}</div>
 
       {/* 4.6 Three ways to report */}
