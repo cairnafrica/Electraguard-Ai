@@ -141,8 +141,8 @@ TOPS = {
               (1.02, 0.172, 0.115, 0.0), (0.88, 0.176, 0.118, 0.0)],
     "tee": [(1.47, 0.07, 0.064, 0.0), (1.44, 0.16, 0.1, 0.0), (1.39, 0.198, 0.11, 0.0), (1.22, 0.18, 0.116, -0.004),
             (0.98, 0.17, 0.114, 0.0), (0.9, 0.172, 0.115, 0.0)],
-    "riga": [(1.47, 0.066, 0.06, 0.0), (1.44, 0.2, 0.108, 0.0), (1.38, 0.29, 0.118, 0.0), (1.22, 0.3, 0.128, -0.004),
-             (0.9, 0.31, 0.136, 0.0), (0.5, 0.322, 0.142, 0.0), (0.3, 0.326, 0.144, 0.0)],
+    "riga": [(1.47, 0.066, 0.06, 0.0), (1.44, 0.19, 0.106, 0.0), (1.38, 0.255, 0.116, 0.0), (1.22, 0.245, 0.124, -0.004),
+             (0.9, 0.255, 0.13, 0.0), (0.5, 0.285, 0.138, 0.0), (0.3, 0.3, 0.142, 0.0)],
     "kaftan": [(1.47, 0.065, 0.06, 0.0), (1.44, 0.16, 0.1, 0.0), (1.39, 0.205, 0.112, 0.0), (1.25, 0.19, 0.122, -0.004),
                (1.0, 0.18, 0.12, 0.0), (0.6, 0.195, 0.13, 0.0), (0.33, 0.205, 0.136, 0.0)],
     "dress": [(1.455, 0.06, 0.055, 0.0), (1.42, 0.14, 0.09, 0.0), (1.37, 0.178, 0.1, 0.0), (1.28, 0.163, 0.11, -0.006),
@@ -202,7 +202,7 @@ def person(key, skin="#82543a", top="shirt", top_cloth=("plain", WHITE), lower=N
         lm = cloth(lower_cloth or top_cloth)
         F.loft(key + "_wrapper", scaled(WRAPPER, build), lm, power=2.3, folds=(5, 0.018, 0.9))
         # the tuck where the wrapper is folded in at the waist
-        A.seg(key + "_tuck", (0.05 * build, -0.118 * build, 1.06), (0.03 * build, -0.13 * build, 0.5), 0.004, 0.003, A.toon(A.shade(INK2, 1.0)), verts=6, ink=False)
+        A.seg(key + "_tuck", (0.05 * build, -0.118 * build, 1.06), (0.04 * build, -0.124 * build, 0.82), 0.004, 0.003, A.toon(A.shade(INK2, 1.0)), verts=6, ink=False)
         if outer:
             om = cloth(lower_cloth or top_cloth)
             F.loft(key + "_outer", scaled(OUTER, build), om, power=2.3, folds=(6, 0.02, 0.86))
@@ -221,7 +221,7 @@ def person(key, skin="#82543a", top="shirt", top_cloth=("plain", WHITE), lower=N
     # arms
     wide = top == "riga"
     sleeve_r = 0.075 if wide else 0.042
-    sh_x = (0.25 if wide else 0.172) * build
+    sh_x = (0.225 if wide else 0.172) * build
     for s_ in (-1, 1):
         sh = Vector((s_ * sh_x, 0.0, 1.37))
         held = None
@@ -372,10 +372,15 @@ def keys():
     return [k for k in CAST if not ONLY or k in ONLY]
 
 
+_ALWAYS_HIDDEN = set()
+
+
 def hide(obj, hidden):
-    obj.hide_render = hidden
-    for c in obj.children_recursive:
-        c.hide_render = hidden
+    """Show one person and hide the rest, leaving helper objects (the head's shading stand-in) hidden."""
+    if not _ALWAYS_HIDDEN:
+        _ALWAYS_HIDDEN.update(o.name for o in bpy.data.objects if o.hide_render)
+    for o in [obj] + list(obj.children_recursive):
+        o.hide_render = hidden or o.name in _ALWAYS_HIDDEN
 
 
 def each():
@@ -393,8 +398,8 @@ def each():
         for kk, r in roots.items():
             hide(r, kk != k)
         if cam is None:
-            cam = A.camera((i * 3.0, -8, 0.93), (i * 3.0, 0, 0.93), ortho=1.95)
-        cam.location = (i * 3.0, -8, 0.93)
+            cam = A.camera((i * 3.0, -8, 2.3), (i * 3.0, 0, 0.9), ortho=2.0)
+        cam.location = (i * 3.0, -8, 2.3)
         bpy.context.view_layer.update()
         A.scene.render.filepath = os.path.join(OUT_DIR, k + ".png")
         A.OUT = A.scene.render.filepath
