@@ -54,7 +54,7 @@ export function CheckScreen() {
     const result = await api("CHK-01", { query: { q: value, lang: locale } });
     if (result.ok) {
       const data = result.data;
-      if (data.result === "checked" && data.response) setState({ kind: "checked", response: data.response });
+      if (data.result === "checked" && data.response) setState({ kind: "checked", asked: value, response: data.response });
       else if (data.result === "safety") setState({ kind: "safety" });
       else setState({ kind: "not_checked", ask: "idle" });
     } else if (result.status === 0) setState({ kind: "error", reason: "offline" });

@@ -1570,7 +1570,10 @@
       "compression": "Compression hint: {hint}",
       "checkSource": "Check who first post am, and when.",
       "metaYes": "Di file get hidden details. We don remove dem.",
-      "metaNo": "Di file no get hidden details."
+      "metaNo": "Di file no get hidden details.",
+      "seenBefore": "Dem don check dis photo before",
+      "seenBeforeBody": "Dem check dis photo on {date}. Di answer wey dem approve dat time be:",
+      "seenBeforeLimit": "Dem match am by comparing di picture. If dem crop or edit di copy well-well, e fit no match."
     },
     "matches": {
       "title": "Field reports wey match",
@@ -2718,10 +2721,14 @@
     "tooLong": "Use 500 letters or less.",
     "invalid": "Check the message. E must be 5 to 500 letters.",
     "checked": {
-      "title": "Answer wey dem approve"
+      "title": "Answer wey dem approve",
+      "asked": "Wetin you ask",
+      "answer": "Answer",
+      "reviewedOn": "Dem check am on",
+      "reviewedBy": "Wey check am",
+      "reviewersName": "ElectraGuard reviewers"
     },
     "englishOnly": "Na English we show. We never get translation yet.",
-    "approvedOn": "Dem approve am on {date}",
     "reviewers": "ElectraGuard reviewers don check am. Na not INEC statement.",
     "support": "Observers report am for {states} states and {wards} wards.",
     "fewer": "less than 5",

@@ -1570,7 +1570,10 @@
       "compression": "Ntụnye aka nkụcha: {hint}",
       "checkSource": "Lelee onye buru ụzọ bipụta ya, na mgbe.",
       "metaYes": "Faịlụ ahụ nwere nkọwa zoro ezo. Anyị wepụrụ ha.",
-      "metaNo": "Faịlụ ahụ enweghị nkọwa zoro ezo."
+      "metaNo": "Faịlụ ahụ enweghị nkọwa zoro ezo.",
+      "seenBefore": "Elelarala foto a na mbụ",
+      "seenBeforeBody": "Elelela foto a na {date}. Azịza ekwetara n'oge ahụ bụ:",
+      "seenBeforeLimit": "Achọpụtara ya site n'ichetụta foto. Mbipụta e bepụrụ ma ọ bụ degharịa nke ukwuu nwere ike ịghara ịmakọ."
     },
     "matches": {
       "title": "Akụkọ ebe a na-ele dabara",
@@ -2718,10 +2721,14 @@
     "tooLong": "Jiri mkpụrụedemede 500 ma ọ bụ ihe pere mpe.",
     "invalid": "Lelee ozi ahụ. O kwesịrị ịbụ mkpụrụedemede 5 ruo 500.",
     "checked": {
-      "title": "Azịza ekwetara"
+      "title": "Azịza ekwetara",
+      "asked": "Ihe i jụrụ",
+      "answer": "Azịza",
+      "reviewedOn": "Elelela ya na",
+      "reviewedBy": "Onye lelere ya",
+      "reviewersName": "Ndị nyocha ElectraGuard"
     },
     "englishOnly": "Egosiri ya n'asụsụ Bekee. Nsụgharị adịbeghị njikere.",
-    "approvedOn": "Ekwetara ya na {date}",
     "reviewers": "Ndị nyocha ElectraGuard lelere ya. Ọ bụghị ngwa okwu INEC.",
     "support": "Ndị na-ekiri kọrọ nke a n'steeti {states} na ward {wards}.",
     "fewer": "ihe na-erughị 5",

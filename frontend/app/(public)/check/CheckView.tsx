@@ -21,7 +21,7 @@ export type CheckErrorReason = "too_many" | "offline" | "unavailable" | "failed"
 export type CheckState =
   | { kind: "idle" }
   | { kind: "checking" }
-  | { kind: "checked"; response: NonNullable<CheckResponse["response"]> }
+  | { kind: "checked"; asked: string; response: NonNullable<CheckResponse["response"]> }
   | { kind: "not_checked"; ask: "idle" | "asking" | "queued" | "matched" }
   | { kind: "safety" }
   | { kind: "error"; reason: CheckErrorReason };
@@ -74,14 +74,32 @@ export function CheckView({ locale, text, onText, problem, state, onSubmit, onAs
         {state.kind === "checked" ? (
           <section className={styles.card} aria-labelledby="p08-checked" data-testid="check-checked">
             <h2 id="p08-checked" tabIndex={-1} data-result-heading className={styles.cardTitle}>{t("p08.checked.title")}</h2>
-            <blockquote className={styles.quote}>
-              <p>{state.response.text}</p>
-            </blockquote>
+            <dl className={styles.review}>
+              <div>
+                <dt>{t("p08.checked.asked")}</dt>
+                <dd>{state.asked}</dd>
+              </div>
+              <div>
+                <dt>{t("p08.checked.answer")}</dt>
+                <dd>
+                  <blockquote className={styles.quote}>
+                    <p>{state.response.text}</p>
+                  </blockquote>
+                </dd>
+              </div>
+              {state.response.approved_at ? (
+                <div>
+                  <dt>{t("p08.checked.reviewedOn")}</dt>
+                  <dd><time dateTime={state.response.approved_at}>{formatWatDate(state.response.approved_at, tag)}</time></dd>
+                </div>
+              ) : null}
+              <div>
+                <dt>{t("p08.checked.reviewedBy")}</dt>
+                <dd>{t("p08.checked.reviewersName")}</dd>
+              </div>
+            </dl>
             {state.response.language !== locale ? <p className={styles.note}>{t("p08.englishOnly")}</p> : null}
             <ul className={styles.facts}>
-              {state.response.approved_at ? (
-                <li>{t("p08.approvedOn", { date: formatWatDate(state.response.approved_at, tag) })}</li>
-              ) : null}
               <li>{t("p08.reviewers")}</li>
               {state.response.observer_support ? (
                 <li>

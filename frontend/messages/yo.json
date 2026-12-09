@@ -1570,7 +1570,10 @@
       "compression": "Àbá ìkọ́nú: {hint}",
       "checkSource": "Wo ẹni tó kọ́kọ́ gbé e jáde, àti ìgbà wo.",
       "metaYes": "Fáìlì náà ní àwọn ìsọfúnni tí a fi pamọ́. A ti yọ wọ́n kúrò.",
-      "metaNo": "Fáìlì náà kò ní ìsọfúnni tí a fi pamọ́."
+      "metaNo": "Fáìlì náà kò ní ìsọfúnni tí a fi pamọ́.",
+      "seenBefore": "A ti yẹ àwòrán yìí wò tẹ́lẹ̀",
+      "seenBeforeBody": "A yẹ àwòrán yìí wò ní {date}. Ìdáhùn tí a fọwọ́ sí nígbà náà ni:",
+      "seenBeforeLimit": "A mọ̀ ọ́n nípa fífi àwòrán wé ara wọn. Ẹ̀dà tí a gé tàbí tí a yí padà púpọ̀ lè má bá a mu."
     },
     "matches": {
       "title": "Àwọn ìròyìn tó bá a mu",
@@ -2718,10 +2721,14 @@
     "tooLong": "Lo lẹ́tà 500 tàbí kéré sí i.",
     "invalid": "Ṣayẹwo ọ̀rọ̀ náà. Ó gbọ́dọ̀ jẹ́ lẹ́tà 5 sí 500.",
     "checked": {
-      "title": "Ìdáhùn tí a fọwọ́ sí"
+      "title": "Ìdáhùn tí a fọwọ́ sí",
+      "asked": "Ohun tí o béèrè",
+      "answer": "Ìdáhùn",
+      "reviewedOn": "A yẹ̀ ẹ́ wò ní",
+      "reviewedBy": "Ẹni tó yẹ̀ ẹ́ wò",
+      "reviewersName": "Àwọn olùyẹ̀wò ElectraGuard"
     },
     "englishOnly": "A fi hàn ní èdè Gẹ̀ẹ́sì. Ìtumọ̀ kò tíì ṣetán.",
-    "approvedOn": "A fọwọ́ sí i ní {date}",
     "reviewers": "Àwọn olùyẹ̀wò ElectraGuard ló ṣayẹwo rẹ̀. Kì í ṣe ọ̀rọ̀ INEC.",
     "support": "Àwọn alábòójútó sọ èyí ní ìpínlẹ̀ {states} àti wọ́ọ̀dù {wards}.",
     "fewer": "tí ó kéré sí 5",

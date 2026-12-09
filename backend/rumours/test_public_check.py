@@ -53,6 +53,7 @@ class PublicRumourCheckTests(TestCase):
             response={
                 "text": "Voting remains on the scheduled date.",
                 "approved_at": "2026-11-25T10:00:00+01:00",
+                "approved_by": "Ngozi Eze",
                 "translations": {"pcm": "Voting still dey on the normal day."},
             },
         )
@@ -77,6 +78,8 @@ class PublicRumourCheckTests(TestCase):
         self.assertEqual(body_pcm["claim_ref"], str(approved.id))
         self.assertEqual(body_pcm["response"]["language"], "pcm")
         self.assertEqual(body_pcm["response"]["text"], "Voting still dey on the normal day.")
+        self.assertEqual(body_pcm["response"]["approved_at"], "2026-11-25T10:00:00+01:00")
+        self.assertNotIn("approved_by", body_pcm["response"])
         self.assertEqual(body_pcm["response"]["observer_support"]["states"], "fewer than 5")
         self.assertEqual(body_pcm["response"]["observer_support"]["wards"], "fewer than 5")
 

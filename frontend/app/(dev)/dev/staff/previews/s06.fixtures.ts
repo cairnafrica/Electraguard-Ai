@@ -75,6 +75,12 @@ export const S06_CLAIMS: Claim[] = [
       metadata: { had_metadata: true, camera_make: "redacted" },
       prompts: ["reverse_search", "check_date_vs_claim", "look_for_edits", "check_source_account"],
       error_level_hint: null,
+      previously_reviewed: {
+        claim_id: "6f1d9f0e-2b7e-4a53-9a4e-0c2f6a1b7d11",
+        reviewed_on: "2026-11-20",
+        answer: "This photo is from an earlier event and does not show voting today.",
+        distance: 4,
+      },
     },
     response: {
       text: "Results from Gwale have not been cancelled.",
@@ -167,6 +173,7 @@ export const S06_CLAIMS: Claim[] = [
       metadata: { had_metadata: false },
       prompts: ["reverse_search", "check_date_vs_claim", "look_for_edits", "check_source_account"],
       error_level_hint: null,
+      previously_reviewed: null,
     },
     response: null,
     created_by: "Amina Yusuf",
