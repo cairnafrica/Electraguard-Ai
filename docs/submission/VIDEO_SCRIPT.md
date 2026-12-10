@@ -2,7 +2,7 @@
 
 **Hackathon Challenge:** #AI4Elections Track 5 — Election Observation and Citizen Accountability  
 **Team:** Cairn  
-**Target duration:** 3 minutes (180 seconds). The recorded video runs 2:51 (171 seconds).  
+**Target duration:** 3 minutes (180 seconds). The recorded video runs 2:59 (179 seconds).  
 **Look of the product:** "Ink and Paper": black ink on warm paper, one sun-yellow accent, hand-drawn illustrations, light mode only. Record the real running app with the synthetic sample data.
 
 > **In plain words:** A timed 180-second walkthrough in six scenes: a citizen reports and checks a rumour, an observer reports with and without network, a reviewer works a case, a coordinator watches operations and approves a safety notice with a second coordinator, the result-sheet check and public results, and a closing statement on privacy and limits. Every number shown on screen must come from the screen being recorded or from `docs/eval/`; do not add figures that are not in the repository.
@@ -11,17 +11,17 @@
 
 ## Timing
 
-The recorded video (`docs/media/electraguard-demo.mp4`, 9 December) plays slow typing and waiting faster, so the clips below are shorter than the real time they took.
+The recorded video (`docs/media/electraguard-demo.mp4`, recorded 9 December; the basic-phone clip was re-recorded on 10 December and put in place of the earlier one) plays slow typing and waiting faster, so the clips below are shorter than the real time they took.
 
 | Scene | Time | Focus and routes |
 |---|---|---|
 | 1 | 0:00 – 0:49 | Citizen: `/`, `/o/new/what?as=citizen`, `/status` (report and withdraw), `/check` (a Hausa question finds the approved Kano answer, the verification card, the Listen button; a question about Lagos is "not checked yet") |
-| 1b | 0:49 – 0:56 | `/phone` simulator |
-| 2 | 0:56 – 1:20 | Observer: `/o/start`, `/o/new/...`, outbox, `/o/messages` |
-| 3 | 1:20 – 1:36 | Reviewer: `/s/queue`, `/s/cases/<reference>` |
-| 4 | 1:36 – 2:12 | Coordinator: `/s/ops`, safety notice approval, rumour desk, and the recycled-photo check at `/s/rumours` |
-| 5 | 2:12 – 2:35 | Result-sheet check (`/o/checklist/results/sheet`), reviewer flag and public `/results` |
-| 6 | 2:35 – 2:51 | Privacy, languages, limits |
+| 1b | 0:49 – 1:03 | `/phone` simulator: a whole USSD report, the receipt code on screen and by SMS, and the trips over the network |
+| 2 | 1:03 – 1:27 | Observer: `/o/start`, `/o/new/...`, outbox, `/o/messages` |
+| 3 | 1:27 – 1:44 | Reviewer: `/s/queue`, `/s/cases/<reference>` |
+| 4 | 1:44 – 2:19 | Coordinator: `/s/ops`, safety notice approval, rumour desk, and the recycled-photo check at `/s/rumours` |
+| 5 | 2:19 – 2:42 | Result-sheet check (`/o/checklist/results/sheet`), reviewer flag and public `/results` |
+| 6 | 2:42 – 2:59 | Privacy, languages, limits |
 
 The Guides and Ask clip (`01d-guides-ask`) is still recorded by `frontend/e2e/demo/record.mjs` but is left out of the cut to keep the video under three minutes.
 
@@ -37,7 +37,7 @@ The Guides and Ask clip (`01d-guides-ask`) is still recorded by `frontend/e2e/de
   3. Show the receipt code, which looks like `EG-4H7Q-92KD`.
   4. Open `/status`, enter the code, and show the status.
   5. Open `/check`, type the Hausa question "An daga zabe zuwa ranar Asabar a Kano?" and show the approved Kano answer in a verification card (what you asked, the approved answer, reviewed on, reviewed by). Press **Listen** to play the answer. Then ask "Voting has been moved to Saturday in Lagos" and show "We have not checked this yet" (a different place is not the same claim).
-  6. Show the SMS and USSD simulator at `/phone`, with the banner that says it is simulated.
+  6. On the simulator at `/phone` (banner: simulated), dial `*347*88#` and answer the menus: English, queues, no one in danger, state, LGA, what happened, send. Show the receipt code beside the phone, the same code arriving by SMS, and the list of what the phone network carried.
 * **On-screen text:** "No account. No name. Five languages." and "SMS 20384 and USSD *347*88# are test values on a simulator."
 * **Voiceover:** "Voters see what happens at polling units, but their reports often vanish into chat groups. With ElectraGuard a citizen can report without an account or a name, get a receipt code, follow the report, and check a rumour against answers that reviewers have approved. The phone channels you see here run on a simulator in this prototype."
 

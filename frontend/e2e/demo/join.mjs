@@ -10,7 +10,7 @@ import { CLIPS, OUT } from "./recorder.mjs";
 const TITLES = [
   ["01a-citizen-phone", "Citizen: report without an account or a name", true, [[0, 4, 1], [4, 12.3, 3], [12.3, 45.5, 4], [45.5, 60.5, 2.2], [60.5, 70, 2.5]]],
   ["01b-check-rumour", "Citizen: ask in Hausa, hear the approved Kano answer", false, [[0, 9, 1.5], [9, 16.8, 1], [16.8, 28, 1.2, "A different place is not the same claim: not checked yet"]]],
-  ["01c-phone-simulator", "SMS and USSD on a simulator (test numbers)", false, [[0, 19, 2.5]]],
+  ["01c-phone-simulator", "Basic phone: USSD report, receipt code by SMS (simulated)", false, [[0, 40, 2.6]]],
   ["02-observer-phone", "Observer: works offline, sends itself on reconnect", true, [[0, 10, 3], [10, 42.3, 4], [42.3, 56, 1.8], [56, 68, 3.5]]],
   ["03-reviewer", "Reviewer: AI suggests, a person decides", false, [[0, 12, 2.2], [12, 27, 2.6], [27, 42.6, 2.6]]],
   ["04a-coordinator", "Coordinator: surges and check-ins", false, [[0, 8.4, 1.8], [8.4, 22.8, 3], [22.8, 28.8, 1.8]]],
@@ -22,6 +22,7 @@ const TITLES = [
   ["06-privacy-languages", "Five languages. Synthetic data only. Prototype.", true, [[0, 20.8, 4], [20.8, 30.7, 3]]],
 ];
 // Bold font for the scene titles. The Windows default is found by running ffmpeg inside the Windows fonts folder.
+// On Linux set EG_FONT to a bold TrueType file, for example /usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf.
 const font = process.env.EG_FONT ?? "arialbd.ttf";
 const fontDir = process.env.EG_FONT ? undefined : "C:/Windows/Fonts";
 const tmp = join(OUT, "joined-parts");
