@@ -147,6 +147,19 @@ Ordered by impact relative to effort.
 
 **Avoid in the pitch:** download or usage numbers for competitors (none were verifiable), any suggestion of INEC endorsement, and claims that competitors "lack" a feature unless the evidence above shows it. Say "not documented" instead.
 
+### (d) Where each gap in (a) stands (10 December 2026)
+
+| Gap in (a) | Where it stands | Notes |
+|---|---|---|
+| 1. Real deployment and partnerships | Not taken on | Needs a real election and partners. Out of scope for a synthetic-data demo |
+| 2. Structured observer workflows | Already there | Accredited observers sign in with a code, run the polling-day checklist (O-15) and work by polling unit. Party-agent roles are not added: ElectraGuard is nonpartisan |
+| 3. Results capture | Already there | Result-sheet photo, OCR read-back and checks (O-16). Results are never projected or published |
+| 4. GPS tagging and polling-unit picking | Done | State, LGA, ward and unit picker already existed. "Find polling units near me" was added, and the position stays on the phone (PR 68) |
+| 5. Photo and media evidence | Done | Photos, video and voice notes, with location stripped and faces blurred, already existed for observers. Citizen uploads were broken and are fixed (PR 69). A place and time check tells reviewers whether a photo was taken near the unit on the day, without storing any position (PR 68) |
+| 6. Offline capture with later sync | Already there | Drafts and the outbox live in IndexedDB on the phone and send when the network returns |
+| 7. Official escalation path | Not taken on | Only INEC can offer one. ElectraGuard is independent and says so on the first screen |
+| 8. Whole-cycle categories (registration, campaign) | Planned, not built | The SMS and USSD menus use the single digits 0–9, and all ten are taken. Adding a category means a two-level phone menu, new public-total columns and new pictograms. Pre-election incidents are also outside the polling-day scope. If taken on after Demo Day, start with one polling-day category, ballot box snatching or stuffing, behind a two-level USSD menu |
+
 ## Sources
 
 1. iReport INEC official site (seen via search snippet only) — https://ireportinec.org/
