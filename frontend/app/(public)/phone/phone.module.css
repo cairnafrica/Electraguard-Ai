@@ -594,3 +594,62 @@
     transition: none;
   }
 }
+
+/* After a report: the receipt code, large enough to read from the back of a room. */
+.receipt {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-3);
+  padding: var(--s-5);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--paper-raised);
+}
+
+.receipt p {
+  margin: 0;
+  font: var(--t-body);
+}
+
+.receipt .receiptCode {
+  font: var(--t-title);
+  letter-spacing: 0.04em;
+}
+
+/* What the phone network carried, one trip per item, newest last. */
+.log {
+  display: grid;
+  gap: var(--s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.logItem {
+  display: grid;
+  gap: var(--s-1);
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--rule);
+}
+
+.logItem p {
+  display: grid;
+  grid-template-columns: minmax(8rem, auto) 1fr;
+  gap: var(--s-3);
+  margin: 0;
+  font: var(--t-small);
+}
+
+.logWho {
+  color: var(--ink-2);
+}
+
+.logSent {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.logAnswer {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}

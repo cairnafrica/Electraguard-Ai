@@ -2709,6 +2709,22 @@
     "disabled": {
       "title": "An kashe wayar gwaji.",
       "body": "Ƙungiyar sa ido ta kashe ta a yanzu. Har yanzu za ka iya kai rahoto a wannan shafin."
+    },
+    "receipt": {
+      "title": "Lambar shaida",
+      "body": "Wannan lambar za ta zo ta SMS. Ajiye ta don ka duba abin da ya faru da rahoton.",
+      "review": "Masu dubawa za su ga rahoton da alamar Na gwaji. Ba a taɓa ƙidaya shi a sakamakon jama'a ba.",
+      "check": "Duba ta SMS"
+    },
+    "log": {
+      "title": "Abin da hanyar sadarwar waya ta ɗauka",
+      "note": "Kowace amsa tana tafiya a matsayin gajeren saƙon USSD ko SMS zuwa ga masu sarrafawa iri ɗaya da ainihin ƙofar sadarwa ke kira.",
+      "sent": "Waya ta aika",
+      "smsSent": "SMS da aka aika",
+      "con": "ElectraGuard ya tambaya",
+      "end": "ElectraGuard ya kammala",
+      "smsReply": "Amsar SMS",
+      "none": "Babu amsa"
     }
   },
   "sys": {

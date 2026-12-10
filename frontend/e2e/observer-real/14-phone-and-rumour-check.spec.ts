@@ -124,6 +124,20 @@ test("on-screen phone simulator handles SMS report, receipt code status check, a
 
   // USSD ends with confirmation screen
   await expect(page.getByTestId("phone-ussd-end")).toBeVisible({ timeout: 15_000 });
+  const ussdCode = (await page.getByTestId("phone-ussd-end").innerText()).match(/EG-[A-Z0-9]{4}-[A-Z0-9]{4}/)?.[0];
+  expect(ussdCode).toBeTruthy();
+
+  // The page beside the phone shows the receipt code and every trip over the network.
+  await expect(page.getByTestId("phone-receipt-code")).toHaveText(ussdCode!);
+  await expect(page.getByTestId("phone-log")).toContainText("*347*88#");
+  await expect(page.getByTestId("phone-log")).toContainText("Ballot boxes arrived without official seals");
+  await expect(page.getByTestId("phone-soft-right")).toHaveText("Messages (1)", { timeout: 15_000 });
+
+  // Check it by SMS fills STATUS and the code; the reply comes back to the inbox.
+  await page.getByTestId("phone-receipt-status").click();
+  await expect(page.getByTestId("phone-sms")).toHaveValue(`STATUS ${ussdCode}`);
+  await page.getByTestId("phone-soft-left").click();
+  await expect(page.getByTestId("phone-inbox")).toContainText(`${ussdCode}: received`, { timeout: 15_000 });
 
   // 6. The simulated SMS report is marked as simulated for staff and never reaches the public results.
   const reviewer = newReviewer("Ngozi Phone Desk");
