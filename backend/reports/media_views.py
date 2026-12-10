@@ -32,6 +32,7 @@ from .media_storage import (
 from .models import Evidence, MediaAccess, MediaItem, Report, ReviewEvent, UploadSession
 from .photo_checks import PLACE_CHECKS, TIME_CHECKS, Place, Time, check_photo
 from .photo_processing import UnsupportedPhoto, clean_photo, review_copy
+from .citizen_views import secret_hash
 from .v1_views import missing, owned, observer_required
 from .workflow import record_change
 
@@ -172,8 +173,38 @@ def capacity(request, report, size, *, reserve=None):
         return error(409, "media_limit_reached", "This report already has 6 attachments or 60 MiB.")
 
 
+def citizen_digest(request):
+    """The receipt-secret digest of a citizen caller (MED-01..03 with X-Receipt-Secret), else None."""
+    if request.user.is_authenticated:
+        return None
+    return secret_hash(request.headers.get("X-Receipt-Secret"))
+
+
+def media_caller(request):
+    """None when the caller may use the upload endpoints: a signed-in observer, or a citizen with a receipt secret."""
+    if not request.user.is_authenticated and "X-Receipt-Secret" in request.headers:
+        if citizen_digest(request) is None:
+            return error(401, "receipt_secret_invalid", "The receipt secret does not match.")
+        return None
+    return observer_required(request)
+
+
+def owned_reports(request):
+    """Reports the caller may attach media to: the observer's own, or the citizen report the secret proves."""
+    digest = citizen_digest(request)
+    if digest is None:
+        return owned(request)
+    return org_scope(request, Report, public=True).filter(
+        observer__isnull=True, receipt_code__isnull=False, receipt_secret_digest=digest,
+    )
+
+
+def actor(request):
+    return request.user if request.user.is_authenticated else None
+
+
 def start_upload(request, reference, data):
-    report = owned(request).select_for_update(no_key=True).filter(pk=reference).first()
+    report = owned_reports(request).select_for_update(no_key=True).filter(pk=reference).first()
     if report is None:
         return missing()
     problem = unavailable(report)
@@ -200,7 +231,8 @@ def start_upload(request, reference, data):
     problem = capacity(request, report, fields["size_bytes"])
     if problem is not None:
         return problem
-    retry = rate_limit("new-media-upload", str(request.user.public_id), 30, 3600)
+    caller = str(request.user.public_id) if request.user.is_authenticated else f"citizen:{report.pk}"
+    retry = rate_limit("new-media-upload", caller, 30, 3600)
     if retry is not None:
         return error(429, "rate_limited", "Too many uploads. Try again later.", retry=retry)
     upload = sessions.create(report=report, organisation_id=report.organisation_id, expires_at=now + UPLOAD_LIFE, **fields)
@@ -210,7 +242,7 @@ def start_upload(request, reference, data):
 @endpoint("POST", max_body_bytes=65536)
 @storage_errors
 def start(request, data, reference):
-    blocked = observer_required(request)
+    blocked = media_caller(request)
     if blocked is not None:
         return blocked
 
@@ -224,13 +256,17 @@ def start(request, data, reference):
             return missing()
         return start_upload(request, reference, data)
 
-    return idempotent(request, "MED-01", data, lambda: start_upload(request, reference, data), replay=replay)
+    return idempotent(
+        request, "MED-01", data, lambda: start_upload(request, reference, data), replay=replay,
+        citizen_digest=citizen_digest(request),
+    )
 
 
 def locked_upload(request, reference):
-    sessions = org_scope(request, UploadSession).filter(pk=reference, report__observer=request.user)
+    reports = owned_reports(request)
+    sessions = org_scope(request, UploadSession).filter(pk=reference, report__in=reports.values("pk"))
     report_id = sessions.values_list("report_id", flat=True).first()
-    report = owned(request).select_for_update(no_key=True).filter(pk=report_id).first() if report_id else None
+    report = reports.select_for_update(no_key=True).filter(pk=report_id).first() if report_id else None
     if report is None:
         return None, None
     return sessions.first(), report
@@ -290,7 +326,7 @@ def upload_endpoint(request, reference):
         response = error(405, "method_not_allowed", "This method is not available.")
         response["Allow"] = "GET, PATCH, DELETE"
         return response
-    blocked = observer_required(request)
+    blocked = media_caller(request)
     return blocked if blocked is not None else upload_request(request, reference)
 
 
@@ -420,7 +456,7 @@ def finish_recording(request, upload, report):
 @endpoint("POST", max_body_bytes=65536)
 @storage_errors
 def complete(request, data, reference):
-    blocked = observer_required(request)
+    blocked = media_caller(request)
     if blocked is not None:
         return blocked
 
@@ -433,7 +469,10 @@ def complete(request, data, reference):
             return missing()
         return 200, {"media": describe_media(photo), "client_media_id": upload.client_attachment_id}, report
 
-    return idempotent(request, "MED-03", data, lambda: finish_upload(request, reference), replay=replay)
+    return idempotent(
+        request, "MED-03", data, lambda: finish_upload(request, reference), replay=replay,
+        citizen_digest=citizen_digest(request),
+    )
 
 
 def removal_error(report, purpose):
@@ -450,7 +489,7 @@ def cancel(request, report, upload):
     if upload.status == Status.COMPLETED:
         return error(409, "upload_completed", "This upload is already complete.")
     retire_upload(upload, Status.CANCELLED)
-    record_change(report, request.user, ReviewEvent.Action.REMOVE_MEDIA, {"sha256": upload.sha256})
+    record_change(report, actor(request), ReviewEvent.Action.REMOVE_MEDIA, {"sha256": upload.sha256})
     return HttpResponse(status=204)
 
 
@@ -462,10 +501,10 @@ def remove(request, reference, media_id):
         response = error(405, "method_not_allowed", "This method is not available.")
         response["Allow"] = "DELETE"
         return response
-    blocked = observer_required(request)
+    blocked = media_caller(request)
     if blocked is not None:
         return blocked
-    report = owned(request).select_for_update(no_key=True).filter(pk=reference).first()
+    report = owned_reports(request).select_for_update(no_key=True).filter(pk=reference).first()
     if report is None:
         return missing()
     photo = org_scope(request, MediaItem).filter(report=report, pk=media_id).first()
@@ -476,7 +515,7 @@ def remove(request, reference, media_id):
         return problem
     digest = photo.sha256
     remove_media(photo)
-    record_change(report, request.user, ReviewEvent.Action.REMOVE_MEDIA, {"sha256": digest})
+    record_change(report, actor(request), ReviewEvent.Action.REMOVE_MEDIA, {"sha256": digest})
     return HttpResponse(status=204)
 
 
