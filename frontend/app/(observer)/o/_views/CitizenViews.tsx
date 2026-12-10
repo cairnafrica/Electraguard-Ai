@@ -123,7 +123,11 @@ export type StatusResult = {
   has_open_question: boolean;
   received_on: string;
   updated_on: string;
+  public_totals?: "counted" | "next" | "not_counted" | null;
+  public_totals_on?: string | null;
 };
+
+const TOTALS_KEY = { counted: "p01.totals.counted", next: "p01.totals.next", not_counted: "p01.totals.notCounted" } as const;
 
 export type StatusError = null | "format" | "not_found" | "too_many" | "offline" | "server";
 
@@ -186,6 +190,17 @@ function StatusJourney({ result }: { result: StatusResult }) {
   ];
   const currentStatus: ServerStatus = result.has_open_question ? "question" : result.status;
   const current = steps.findIndex((step) => step.status === currentStatus);
+  // The last step closes the loop: the report inside the published reviewed totals.
+  const totals = result.public_totals === "counted" || result.public_totals === "next" ? result.public_totals : null;
+  const totalsStep = (
+    <li key="inTotals" className={s.journeyStep} data-state={totals === "counted" ? "done" : "later"} data-testid="p01-in-totals">
+      <span className={s.journeyDot} aria-hidden="true">
+        {totals === "counted" ? <CheckIcon size={14} strokeWidth={3} /> : null}
+      </span>
+      <span className={s.journeyLabel}>{t("common.status.inTotals")}</span>
+      {totals === "counted" && result.public_totals_on ? <span className={`${s.journeyDate} eg-tnum`}>{day(result.public_totals_on, locale)}</span> : null}
+    </li>
+  );
   return (
     <ol className={s.journey} aria-label={t("common.status.label")} data-testid="p01-journey">
       {steps.map((step, index) => {
@@ -201,6 +216,7 @@ function StatusJourney({ result }: { result: StatusResult }) {
           </li>
         );
       })}
+      {result.status === "withdrawn" ? null : totalsStep}
     </ol>
   );
 }
@@ -295,6 +311,9 @@ export function StatusView(props: StatusViewProps) {
                     <div className={s.outcomeText}>
                       <h3 className={s.outcomeTitle}>{t(OUTCOME_KEY[result.outcome])}</h3>
                       <p>{t(`o14.outcomeWhy.${OUTCOME_KEY[result.outcome].split(".").pop()}`)}</p>
+                      {result.public_totals ? (
+                        <p data-testid="p01-totals">{t(TOTALS_KEY[result.public_totals], { date: result.public_totals_on ? day(result.public_totals_on, locale) : "" })}</p>
+                      ) : null}
                     </div>
                   </section>
                 ) : (

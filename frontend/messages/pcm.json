@@ -172,7 +172,8 @@
       "waitingCode": "E dey wait for new code",
       "needsAttention": "E need your attention",
       "needsAttentionHint": "We no fit accept am yet. Open am, fix wetin dem mark, then send am again.",
-      "label": "How the report dey go"
+      "label": "How the report dey go",
+      "inTotals": "Dey inside public totals"
     },
     "statusShort": {
       "received": "Received",
@@ -1010,7 +1011,12 @@
       "withdrawn": "This report don withdraw."
     },
     "sms": "You no get smartphone? Send STATUS and your code go {shortCode}.",
-    "checkCode": "Check {code}"
+    "checkCode": "Check {code}",
+    "totals": {
+      "counted": "We don count am inside the checked totals wey we publish on {date}. We dey hold small changes back until reports plenty reach, so nobody fit know which one be your own.",
+      "next": "Checking don finish. E go enter the next totals wey we go publish.",
+      "notCounted": "Checking don finish. This report no dey inside the public totals."
+    }
   },
   "staff": {
     "nav": {

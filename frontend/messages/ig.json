@@ -172,7 +172,8 @@
       "waitingCode": "Ọ na-eche koodu ọhụrụ",
       "needsAttention": "Ọ chọrọ nlebara anya gị",
       "needsAttentionHint": "Anyị enweghị ike ịnabata ya ugbu a. Meghee ya, mezie ihe e depụtara, ziga ya ọzọ.",
-      "label": "Ọganihu akụkọ"
+      "label": "Ọganihu akụkọ",
+      "inTotals": "Nọ na ngụkọta ọha"
     },
     "statusShort": {
       "received": "Anatala ya",
@@ -1010,7 +1011,12 @@
       "withdrawn": "E wepụla akụkọ a."
     },
     "sms": "Enweghị smartphone? Ziga STATUS na koodu gị gaa na {shortCode}.",
-    "checkCode": "Lelee {code}"
+    "checkCode": "Lelee {code}",
+    "totals": {
+      "counted": "Agụnyela ya na ngụkọta enyochara e bipụtara na {date}. A na-ejide obere mgbanwe ruo mgbe akụkọ zuru ezu, ka onye ọ bụla ghara ịmata akụkọ gị.",
+      "next": "Nyocha agwụla. A ga-agụnye ya na ngụkọta a ga-ebipụta ọzọ.",
+      "notCounted": "Nyocha agwụla. Akụkọ a esoghị na ngụkọta ọha."
+    }
   },
   "staff": {
     "nav": {

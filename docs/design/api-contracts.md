@@ -694,9 +694,10 @@ Result sheet (`kind: "result_sheet"`):
 - `GET /api/v1/public/receipts/{receipt_code}`
 - **200:**
   ```json
-  { "receipt_code": "EG-4H7Q-92KD", "status": "closed", "outcome": "insufficient_evidence", "has_open_question": false, "received_on": "2026-12-05", "updated_on": "2026-12-06" }
+  { "receipt_code": "EG-4H7Q-92KD", "status": "closed", "outcome": "insufficient_evidence", "has_open_question": false, "received_on": "2026-12-05", "updated_on": "2026-12-06", "public_totals": "counted", "public_totals_on": "2026-12-06" }
   ```
 - Dates only, no times; no category, place, text, channel, media or organisation, because anyone who sees a code (a screenshot, a shoulder) can look it up.
+- `public_totals` closes the loop for the person who reported: `null` while the report is open or withdrawn; `"not_counted"` when it is closed but outside what the public totals count (not an incident, simulated, no state, or no outcome); `"next"` when it qualifies but the published release was built before it was closed or has an earlier cutoff; `"counted"` when the published release includes it. `public_totals_on` is the date that release was published, otherwise `null`. It says nothing about which state, category or hour the report sits in, and small changes stay hidden on `/results` by the usual rules.
 - **Errors:**
   - `422`:
     ```json

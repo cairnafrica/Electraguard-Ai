@@ -24,6 +24,7 @@ from uuid import uuid4
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
+from django.db.models import DateTimeField, OuterRef, Subquery
 from django.utils import timezone
 
 from accounts.models import INITIAL_ORGANISATION, ObserverCode, Organisation, StaffCredential, User
@@ -172,6 +173,7 @@ class Command(BaseCommand):
         self.step("check-ins", self.checkins)
         self.step("rumour claims", self.rumours)
         self.step("public snapshot", self.snapshot)
+        self.step("citizen receipts", self.loop_receipts)
         self.finish(options["quiet"])
 
     def step(self, name, run):
@@ -747,6 +749,27 @@ class Command(BaseCommand):
         shown = "hidden (under 5)" if total["suppressed"] else total["count"]
         hidden = sum(1 for state in snapshot.preview["by_state"] for cell in state["by_category"].values() if cell["suppressed"])
         self.summary["public snapshot"] = f"published, total {shown}, {hidden} category cells hidden because they are under 5"
+
+    def loop_receipts(self):
+        """Pick citizen receipt codes that show each end of the report-to-totals loop on /status."""
+        from publicdata.aggregate import public_totals_state
+        from reports.models import Report, ReviewEvent
+
+        closing = ReviewEvent.objects.filter(report=OuterRef("pk"), action=ReviewEvent.Action.CLOSE).order_by("-version")
+        citizens = Report.objects.filter(organisation_id=INITIAL_ORGANISATION, observer__isnull=True).annotate(
+            outcome=Subquery(closing.values("change__outcome")[:1]),
+            closed_at=Subquery(closing.values("created_at")[:1], output_field=DateTimeField()),
+        ).order_by("created_at")
+        picks = {}
+        for report in citizens:
+            totals, _ = public_totals_state(report, report.outcome, report.closed_at)
+            label = {"counted": "counted in the public totals", "next": "reviewed, waiting for the next totals"}.get(
+                totals, "being reviewed" if report.status in (Report.Status.SUBMITTED, Report.Status.IN_REVIEW) else None,
+            )
+            if label and label not in picks:
+                picks[label] = report.receipt_code
+        self.loop = picks
+        self.summary["citizen receipts for the loop"] = ", ".join(f"{code} ({label})" for label, code in picks.items()) or None
 
     def finish(self, quiet):
         from staff.models import AuditEvent

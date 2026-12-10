@@ -83,6 +83,45 @@ class CitizenReportTests(TestCase):
         self.assertEqual(wrong_kind.json()["error"]["fields"]["kind"]["code"], "not_allowed_for_kind")
         self.assertFalse(Report.objects.exists())
 
+    def test_status_says_when_a_closed_report_is_in_published_totals(self):
+        from datetime import timedelta
+
+        from publicdata.views import create_snapshot, publish
+
+        self.body["occurred_at"] = (timezone.now() - timedelta(hours=2)).isoformat()
+        self.body["category_observer"] = "late_materials"
+        counted = self.submit()
+        other = self.post(f"{PUBLIC}/reports", self.body).json()
+        simulated = Report.objects.get(pk=other["id"])
+        simulated.incident_details = {**simulated.incident_details, "simulated": True}
+        simulated.save(update_fields=["incident_details"])
+
+        def close(created):
+            report = Report.objects.get(pk=created["id"])
+            report.status = Report.Status.CLOSED
+            report.save(update_fields=["status"])
+            ReviewEvent.objects.create(
+                report=report, actor=self.reviewer, action=ReviewEvent.Action.CLOSE, version=1,
+                change={"outcome": "corroborated"},
+            )
+
+        def state(created):
+            body = self.client.get(f"{PUBLIC}/receipts/{created['receipt_code']}").json()
+            return body["public_totals"], body["public_totals_on"]
+
+        self.assertEqual(state(counted), (None, None))
+        close(counted)
+        close(other)
+        self.assertEqual(state(counted), ("next", None))
+        self.assertEqual(state(other), ("not_counted", None))
+        organisation = Organisation.objects.get(pk=INITIAL_ORGANISATION)
+        snapshot = create_snapshot(organisation, self.reviewer, timezone.now() - timedelta(minutes=60))
+        publish(snapshot, self.reviewer)
+        totals, on = state(counted)
+        self.assertEqual(totals, "counted")
+        self.assertRegex(on, r"^\d{4}-\d{2}-\d{2}$")
+        self.assertEqual(state(other), ("not_counted", None))
+
     def test_status_is_minimal_and_conversation_requires_proof(self):
         created = self.submit()
         path = f"{PUBLIC}/receipts/{created['receipt_code']}"
@@ -90,7 +129,9 @@ class CitizenReportTests(TestCase):
         self.assertEqual(status.status_code, 200)
         self.assertEqual(set(status.json()), {
             "receipt_code", "status", "outcome", "has_open_question", "received_on", "updated_on",
+            "public_totals", "public_totals_on",
         })
+        self.assertIsNone(status.json()["public_totals"])
         self.assertEqual(status.json()["status"], "received")
         self.assertIn("no-store", status["Cache-Control"])
         self.assertEqual(self.client.get(f"{PUBLIC}/receipts/not-a-code").status_code, 422)

@@ -593,7 +593,13 @@ export interface ReceiptStatusResponse {
   has_open_question: boolean;
   received_on: DateString;
   updated_on: DateString;
+  /** Closed reports only: in the published reviewed totals, waiting for the next release, or outside what they count. */
+  public_totals?: PublicTotalsState | null;
+  /** Date the release that counts this report was published (dates only, like the rest of REP-06). */
+  public_totals_on?: DateString | null;
 }
+
+export type PublicTotalsState = "counted" | "next" | "not_counted";
 
 // ---------------------------------------------------------------------------
 // MSG
