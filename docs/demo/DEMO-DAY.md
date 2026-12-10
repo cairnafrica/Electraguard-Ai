@@ -40,6 +40,14 @@ Use this in place of the opening's last sentence, or straight after the observer
 | Point at the receipt code on the right and the phone's "Messages (1)" key. Press Messages. | "The session ends with a receipt code, and the same code arrives by SMS, so the person keeps it even after the screen closes." |
 | Point at "What the phone network carried". Then press "Check it by SMS" and Send. | "Every trip over the network is listed here. STATUS and the code tells the person where their report is, by SMS, with no app and no account. This phone is simulated: its reports are marked Simulated for reviewers and never counted in public totals." |
 
+## Optional moment: evidence without exposing the reporter (about 30 seconds)
+
+Use it inside the reviewer scene when a judge asks about photos, or when the run is ahead of time. The observer report in scene 2 already has a photo.
+
+| Do | Say |
+|---|---|
+| In Amina's case, find a photo in the evidence list and point at its "What the photo file says" block. (Check before you go on stage which seeded case has one.) | "The photo's location and hidden data were removed on the phone before it was sent, and faces can be blurred. What the reviewer gets is two answers, such as 'taken within a kilometre of the polling unit' and 'taken on the report's day', or 'the file had no position'. The position itself never left the phone. And it is labelled as a hint, because whoever sends a file controls it." |
+
 ## If a step fails
 
 - **Any scene fails:** say "I'll show you this step in the recording", play the matching part of the video, and go back to the live run for the next scene. Do not debug on stage.
@@ -69,6 +77,7 @@ Use this in place of the opening's last sentence, or straight after the observer
 
 **Inclusion and multilingual (15)**
 - *Which languages?* English, Pidgin, Hausa, Yoruba and Igbo throughout the interface, and in rumour matching. Native-speaker review is planned with the kits in [`docs/field-kits/`](../field-kits/) and has not happened yet.
+- *Will you share data with Situation Room, Yiaga or fact-checkers?* There is no partnership and we have not contacted them. The reviewed totals are already public as JSON, so any group could read them; report text and anything finer than a state are never shared.
 - *What about people without smartphones?* SMS and USSD menus in five languages (shown through the on-screen phone in this prototype; see the optional scene above). The receipt code comes back on screen and by SMS.
 - *Accessibility?* Zero axe findings under WCAG 2.2 AA on the public, observer and sign-in pages at phone and desktop widths. No test with a screen-reader user yet; the TalkBack checklist is ready.
 
