@@ -321,7 +321,7 @@ export function ReportDetailScreen() {
         if (!serverId) return;
         setBanner(null);
         setAdding({ name: file.name || t("o10.itemName", { kind: "photo", n: d.media.length + 1 }), kind: file.type.startsWith("video") ? "video" : file.type.startsWith("audio") ? "audio" : "photo", size: file.size });
-        const result = await prepareAndUpload(serverId, file, "evidence");
+        const result = await prepareAndUpload(serverId, file, "evidence", { state_code: area?.state_code ?? null, polling_unit_code: area?.polling_unit_code ?? null, occurred_at: d.occurred_at });
         setAdding(null);
         if (result.kind === "saved") detail.reload();
         else setBanner({ tone: "attn", key: result.kind === "retry" ? "o14.media.failed" : refusalKey(result.code) });
@@ -391,7 +391,7 @@ export function ReportDetailScreen() {
       onAttach={async (file) => {
         if (!serverId) return;
         setAttaching(true);
-        const result = await prepareAndUpload(serverId, file, "message");
+        const result = await prepareAndUpload(serverId, file, "message", { state_code: area?.state_code ?? null, polling_unit_code: area?.polling_unit_code ?? null, occurred_at: d.occurred_at });
         setAttaching(false);
         if (result.kind === "saved") setAttached({ id: result.media.id, name: file.name || t("o10.itemName", { kind: result.media.kind, n: 1 }) });
         else setMessageError(t(result.kind === "retry" ? "o14.media.failed" : refusalKey(result.code)));

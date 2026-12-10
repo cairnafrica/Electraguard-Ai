@@ -20,28 +20,14 @@ import {
   prepareVideo,
   type Prepared,
 } from "../../../../../ui/MediaCapture/process";
-import { photoCheck, readPhotoMetadata, unitPosition, type PhotoCheck } from "../../../../../lib/geo";
 import { EvidenceView, type EvidenceItem, type EvidenceViewProps, MAX_ITEMS } from "../../_views/IncidentViews";
-import { cachedState } from "../../_lib/reference";
+import { readPhotoCheck } from "../../_lib/photoCheck";
 
 /** Server limits per report (MED): 6 items, 60 MiB. */
 const MAX_REPORT_BYTES = 60 * 1024 * 1024;
 const MAX_LABEL: Record<MediaKind, string> = { photo: "2 MB", video: "25 MB", audio: "4 MB" };
 
 type Notice = EvidenceViewProps["notices"][number];
-
-/**
- * How far from the chosen unit, and on which day, the original photo says it was taken. Reads only the
- * start of the file, where cameras put the metadata. The position is used here and then dropped.
- */
-async function readPhotoCheck(file: Blob, stateCode: string | null, unit: string | null): Promise<PhotoCheck | null> {
-  try {
-    const meta = readPhotoMetadata(await file.slice(0, 256 * 1024).arrayBuffer());
-    return photoCheck(meta, unit, unitPosition(await cachedState(stateCode), unit));
-  } catch {
-    return null;
-  }
-}
 
 /** Object URLs for photo previews, made from the stored (location-free) blobs. */
 export function useMediaPreviews(media: DraftMedia[]): Record<string, string> {

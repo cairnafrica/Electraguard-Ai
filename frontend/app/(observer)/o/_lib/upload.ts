@@ -8,7 +8,7 @@
  */
 
 import { api, apiWithTimeout, retryDelay } from "../../../../lib/api/client";
-import type { MediaKind, MediaPurpose, MediaSummary } from "../../../../lib/api/types";
+import type { MediaKind, MediaPurpose, MediaSummary, UploadStartRequest } from "../../../../lib/api/types";
 
 export type UploadResult =
   | { kind: "saved"; media: MediaSummary }
@@ -27,6 +27,8 @@ export async function uploadPhoto(input: {
   purpose?: MediaPurpose;
   duration_ms?: number | null;
   attempt?: number;
+  /** Photo only: the MED-01 place and time answers worked out on the phone. */
+  checks?: Pick<UploadStartRequest, "place_check" | "time_check">;
 }): Promise<UploadResult> {
   const kind = input.kind ?? "photo";
   const retry = (): UploadResult => ({ kind: "retry", delayMs: retryDelay(input.attempt ?? 0) });
@@ -39,7 +41,7 @@ export async function uploadPhoto(input: {
       size_bytes: input.size_bytes,
       sha256: input.sha256,
       duration_ms: input.duration_ms ?? null,
-      ...(kind === "photo" ? { blur_faces: false } : {}),
+      ...(kind === "photo" ? { blur_faces: false, ...input.checks } : {}),
       client_media_id: input.upload_key,
     },
     idempotency_key: input.upload_key,
