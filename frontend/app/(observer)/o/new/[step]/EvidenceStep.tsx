@@ -20,13 +20,28 @@ import {
   prepareVideo,
   type Prepared,
 } from "../../../../../ui/MediaCapture/process";
+import { photoCheck, readPhotoMetadata, unitPosition, type PhotoCheck } from "../../../../../lib/geo";
 import { EvidenceView, type EvidenceItem, type EvidenceViewProps, MAX_ITEMS } from "../../_views/IncidentViews";
+import { cachedState } from "../../_lib/reference";
 
 /** Server limits per report (MED): 6 items, 60 MiB. */
 const MAX_REPORT_BYTES = 60 * 1024 * 1024;
 const MAX_LABEL: Record<MediaKind, string> = { photo: "2 MB", video: "25 MB", audio: "4 MB" };
 
 type Notice = EvidenceViewProps["notices"][number];
+
+/**
+ * How far from the chosen unit, and on which day, the original photo says it was taken. Reads only the
+ * start of the file, where cameras put the metadata. The position is used here and then dropped.
+ */
+async function readPhotoCheck(file: Blob, stateCode: string | null, unit: string | null): Promise<PhotoCheck | null> {
+  try {
+    const meta = readPhotoMetadata(await file.slice(0, 256 * 1024).arrayBuffer());
+    return photoCheck(meta, unit, unitPosition(await cachedState(stateCode), unit));
+  } catch {
+    return null;
+  }
+}
 
 /** Object URLs for photo previews, made from the stored (location-free) blobs. */
 export function useMediaPreviews(media: DraftMedia[]): Record<string, string> {
@@ -119,6 +134,8 @@ export function EvidenceStep({ handle, nav, shell, offline }: Props) {
     setProcessing((list) => [...list, { id, kind }]);
     try {
       let prepared: Prepared & { blurredOnPhone?: boolean };
+      // Read the photo's own position and day before its metadata is removed; keep only the answer.
+      const check = kind === "photo" ? await readPhotoCheck(file, draft?.place.state_code ?? null, draft?.place.polling_unit_code ?? null) : null;
       if (kind === "photo") prepared = await preparePhoto(file);
       else if (kind === "video") prepared = await prepareVideo(file);
       else prepared = await prepareAudio(file, knownDuration);
@@ -141,6 +158,7 @@ export function EvidenceStep({ handle, nav, shell, offline }: Props) {
         blur_faces: previous?.blur_faces ?? false,
         blob_key: blobKey,
         name: t("o10.itemName", { kind, n: number }),
+        ...(check ? { photo_check: check } : {}),
       };
       handle.update((current) => ({
         media: previous ? current.media.map((item) => (item.client_media_id === id ? entry : item)) : [...current.media, entry],

@@ -17,6 +17,8 @@ import type { AccessBarrierDetail, Category, ChecklistQuestionId, Language, Medi
 import { atomically, del, get, idbAvailable, put } from "./db";
 
 import type { StepId } from "./steps";
+import type { PhotoCheck } from "../geo";
+
 export { STEPS, type StepId } from "./steps";
 
 export type WhenMode = "now" | "today" | "day";
@@ -39,6 +41,8 @@ export type DraftMedia = {
   blurred_on_phone?: boolean;
   /** The unblurred (but already location-free) copy, kept while blur is on so it can be switched off. */
   plain_blob_key?: string;
+  /** Photos: the answer read from the photo's metadata before it was removed (never a position). */
+  photo_check?: PhotoCheck;
 };
 
 export type DraftPlace = {

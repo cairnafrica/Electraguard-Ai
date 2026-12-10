@@ -432,14 +432,25 @@
     "listMissing": "Àkójọ àwọn ibùdó ìdìbò kò tíì sí lórí fóònù yìí. So mọ́ nẹ́tíwọ̀ọ̀kì lẹ́ẹ̀kan láti gbà á sílẹ̀.",
     "listDownloading": "À ń gba àkójọ àwọn ibùdó ìdìbò sílẹ̀ ({percent}%)",
     "error": "Yan ibùdó ìdìbò kan, tàbí yan wọ́ọ̀dù kan kí o sì tẹ \"Mi ò mọ ibùdó ìdìbò náà\".",
-    "noGps": "A kì í lo ibi tí fóònù rẹ wà láé.",
+    "noGps": "A kì í fi ibi tí o wà ránṣẹ́ tàbí tọ́jú rẹ̀ láé.",
     "searchNeedsState": "Kọ́kọ́ yan ìpínlẹ̀ rẹ nísàlẹ̀. Lẹ́yìn náà o lè wá àwọn ibùdó ìdìbò rẹ̀.",
     "listDownloadingNoPercent": "À ń gba àkójọ àwọn ibùdó ìdìbò sílẹ̀",
     "listMissingKept": "A ti pa ohun tí o kọ mọ́. Padà wá nígbà tí o bá ní nẹ́tíwọ̀ọ̀kì.",
     "unknownUnitNeedsList": "O lè lò ó lẹ́yìn tí àkójọ náà bá ti gbà sílẹ̀.",
     "todayTitle": "Ibùdó ìdìbò rẹ ti òní",
     "byArea": "Yàn án nípa ìpínlẹ̀, ìjọba ìbílẹ̀ àti wọ́ọ̀dù",
-    "stateFirst": "Kọ́kọ́ yan ìpínlẹ̀ rẹ. Lẹ́yìn náà o lè wá àwọn ibùdó ìdìbò rẹ̀."
+    "stateFirst": "Kọ́kọ́ yan ìpínlẹ̀ rẹ. Lẹ́yìn náà o lè wá àwọn ibùdó ìdìbò rẹ̀.",
+    "near": {
+      "title": "Àwọn ibùdó ìdìbò tó súnmọ́ ọ",
+      "find": "Wá àwọn ibùdó ìdìbò tó súnmọ́ mi",
+      "finding": "À ń wá àwọn ibùdó ìdìbò tó súnmọ́ ọ…",
+      "hint": "Fóònù rẹ yóò lo ibi tí ó wà lẹ́ẹ̀kan láti dábàá àwọn ibùdó. A kì í fi ránṣẹ́, a kì í sì í tọ́jú rẹ̀.",
+      "denied": "Ibi tí o wà ti wà ní pípa fún ojú-òpó yìí. Wá tàbí yan ibùdó ìdìbò rẹ nísàlẹ̀.",
+      "unavailable": "A kò lè rí ibi tí o wà. Wá tàbí yan ibùdó ìdìbò rẹ nísàlẹ̀.",
+      "none": "Kò sí ibùdó ìdìbò kankan nínú àkójọ wa tó súnmọ́ ọ. Wá tàbí yan nísàlẹ̀.",
+      "metres": "nǹkan bí {n} m",
+      "km": "nǹkan bí {n} km"
+    }
   },
   "o08": {
     "title": "Ìgbà wo ló ṣẹlẹ̀?",
@@ -1315,6 +1326,19 @@
         "photo": "Fọ́tò",
         "video": "Fídíò",
         "audio": "Ohùn tí a gbà sílẹ̀"
+      },
+      "fileSays": "Ohun tí fáìlì fọ́tò náà sọ",
+      "fileSaysNote": "A kà á láti inú ìsọfúnni fọ́tò náà fúnra rẹ̀ kí a tó yọ ibi tí ó wà kúrò. Àwọn ìdáhùn wọ̀nyí nìkan ni a tọ́jú. Ẹni tó fi ránṣẹ́ ló ń darí fáìlì náà, nítorí náà kà á sí àmì, kì í ṣe ẹ̀rí.",
+      "place": {
+        "at_unit": "A yà á láàrin km 1 sí ibùdó ìdìbò náà",
+        "nearby": "A yà á ní km 1 sí 5 sí ibùdó ìdìbò náà",
+        "far": "A yà á ní ibi tó ju km 5 lọ sí ibùdó ìdìbò náà",
+        "no_location": "Fọ́tò náà kò sọ ibi tí a ti yà á"
+      },
+      "time": {
+        "same_day": "A yà á ní ọjọ́ ìròyìn náà",
+        "other_day": "A yà á ní ọjọ́ mìíràn yàtọ̀ sí ọjọ́ ìròyìn náà",
+        "no_time": "Fọ́tò náà kò sọ ìgbà tí a yà á"
       }
     },
     "suggestions": {
@@ -2553,13 +2577,13 @@
     },
     "never": {
       "1": "Orúkọ rẹ. Àwọn ọmọ ìlú àti olùwòye kì í fún wa ní orúkọ.",
-      "2": "Ibi tí o wà láti GPS. Áàpù náà kì í kà á láé.",
+      "2": "Ibi tí o wà. Tí o bá tẹ \"Wá àwọn ibùdó ìdìbò tó súnmọ́ mi\", fóònù rẹ yóò lò ó lẹ́ẹ̀kan láti dábàá àwọn ibùdó. A kì í fi ránṣẹ́ tàbí tọ́jú rẹ̀ láé.",
       "3": "Nọ́ńbà fóònù rẹ bí ó ṣe rí. Fún SMS àti USSD, a ń tọ́jú nọ́ńbà náà gẹ́gẹ́ bí kóòdù tí a dàrú nìkan, a sì ń pa nọ́ńbà gidi rẹ́ ní kété tí a bá fi èsì wa ránṣẹ́.",
       "h": "Ohun tí a kì í gbà láé"
     },
     "keep": {
       "1": "Ohun tí o fi ránṣẹ́: ohun tó ṣẹlẹ̀, ibi (kò sún mọ́ ju ibùdó ìdìbò tí o yàn lọ), ìgbà, àti ohun tí o kọ.",
-      "2": "Fọ́tò, fídíò àti ohùn tí o fi kún un. A ń yọ ìsọfúnni ibi kúrò nínú fọ́tò lórí fóònù rẹ àti lórí sáfà wa pẹ̀lú. A ń bo ojú tí a lè rí.",
+      "2": "Àwọn fọ́tò, fídíò àti ohùn tí o fi kún un. A ń yọ ìsọfúnni ibi kúrò nínú fọ́tò lórí fóònù rẹ àti lẹ́ẹ̀kan sí i lórí olùpín wa. Kí ó tó yọ ọ́, fóònù náà kàn ń kọ sílẹ̀ bóyá a ya fọ́tò náà láàrin km 1 tàbí km 5 sí ibùdó ìdìbò tí o yàn, àti bóyá ní ọjọ́ kan náà. A ń bo àwọn ojú tí a lè dá mọ̀.",
       "3": "Fún olùwòye: kóòdù olùwòye àti PIN tí a dàrú. Àjọ nìkan ló mọ ẹni tó ní kóòdù, ó sì ń pa àkójọ yẹn mọ́ lóde ElectraGuard.",
       "4": "Àkọsílẹ̀ ààbò díẹ̀, bí ìgbìyànjú ìwọlé tí kò yọrí sí rere, láìsí ohun tó wà nínú ìròyìn kankan.",
       "h": "Ohun tí a ń tọ́jú"
@@ -2932,7 +2956,7 @@
     "title": "Ta ló ń ṣiṣẹ́ rẹ̀, àti ohun tí a ń tọ́jú",
     "lead": "ElectraGuard kì í ṣe INEC, kò sì ní í ṣe pẹ̀lú ẹgbẹ́ òṣèlú tàbí olùdíje kankan.",
     "who": "Àwọn ẹgbẹ́ olùwòye ló ń lò ó, pẹ̀lú sọ́fítíwọ̀ tí Cairn ṣe. Ẹgbẹ́ tó gba ìròyìn rẹ ló ń mójútó rẹ̀.",
-    "never": "Kò sí orúkọ, kò sí àkọọ́lẹ̀, kò sí GPS. Nọ́mbà fóònù SMS ni a ń tọ́jú ní ọ̀nà tí a ti dà rú nìkan.",
+    "never": "Kò sí orúkọ, kò sí àkọọ́lẹ̀, a kì í sì í tọ́jú ibi tí o wà láé. Nọ́mbà fóònù SMS ni a ń tọ́jú ní ọ̀nà tí a ti dà rú nìkan.",
     "keep": "A máa ń pa ìròyìn rẹ́ lẹ́yìn àkókò tí ẹgbẹ́ náà yàn, láàrin ọjọ́ 30 sí ọdún 2. A ń tọ́jú wọn sí Azure ní Johannesburg.",
     "public": "Àpapọ̀ tí a ti yẹ̀wò nìkan ni gbogbo èèyàn ń rí. Wọn kì yóò rí ọ̀rọ̀ rẹ, fọ́tò rẹ, ibùdó ìdìbò rẹ tàbí kóòdù ìwé-ẹ̀rí rẹ.",
     "more": "Ka gbogbo àkíyèsí ìpamọ́"

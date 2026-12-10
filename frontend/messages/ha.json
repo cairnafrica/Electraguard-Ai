@@ -432,14 +432,25 @@
     "listMissing": "Jerin rumfunan zaɓe bai shigo wannan wayar ba tukuna. Ka haɗa da sabis sau ɗaya don sauke shi.",
     "listDownloading": "Ana sauke jerin rumfunan zaɓe ({percent}%)",
     "error": "Zaɓi rumfar zaɓe, ko ka zaɓi mazaɓa sannan ka taɓa \"Ban san rumfar zaɓen ba\".",
-    "noGps": "Ba ma amfani da wurin da wayarka take, ko kaɗan.",
+    "noGps": "Ba ma taɓa aikawa ko ajiye wurin da kake.",
     "searchNeedsState": "Da farko ka zaɓi jiharka a ƙasa. Sai ka nemi rumfunan zaɓenta.",
     "listDownloadingNoPercent": "Ana sauke jerin rumfunan zaɓe",
     "listMissingKept": "An ajiye abin da ka rubuta. Ka dawo idan ka samu sabis.",
     "unknownUnitNeedsList": "Za a iya zaɓa bayan jerin ya sauka.",
     "todayTitle": "Rumfar zaɓenka ta yau",
     "byArea": "Zaɓa ta jiha, ƙaramar hukuma da mazaɓa",
-    "stateFirst": "Da farko ka zaɓi jiharka. Sai ka nemi rumfunan zaɓenta."
+    "stateFirst": "Da farko ka zaɓi jiharka. Sai ka nemi rumfunan zaɓenta.",
+    "near": {
+      "title": "Rumfunan zaɓe da ke kusa da kai",
+      "find": "Nemo rumfunan zaɓe kusa da ni",
+      "finding": "Ana neman rumfunan zaɓe kusa da kai…",
+      "hint": "Wayarka za ta yi amfani da wurinta sau ɗaya don nuna maka rumfuna. Ba a aikawa ko ajiye shi.",
+      "denied": "An kashe wuri ga wannan shafi. Nemi ko zaɓi rumfar zaɓenka a ƙasa.",
+      "unavailable": "Ba mu iya samun wurinka ba. Nemi ko zaɓi rumfar zaɓenka a ƙasa.",
+      "none": "Babu rumfar zaɓe a jerinmu da ke kusa da kai. Nemi ko zaɓi a ƙasa.",
+      "metres": "kimanin m {n}",
+      "km": "kimanin km {n}"
+    }
   },
   "o08": {
     "title": "Yaushe ya faru?",
@@ -1315,6 +1326,19 @@
         "photo": "Hoto",
         "video": "Bidiyo",
         "audio": "Saƙon murya"
+      },
+      "fileSays": "Abin da fayil ɗin hoton ya faɗa",
+      "fileSaysNote": "An karanta daga bayanan hoton kansa kafin a cire wurin. Waɗannan amsoshin kawai ake ajiyewa. Mai aikawa ne ke iko da fayil ɗin, don haka ɗauke shi alama ce, ba hujja ba.",
+      "place": {
+        "at_unit": "An ɗauka cikin km 1 daga rumfar zaɓen",
+        "nearby": "An ɗauka km 1 zuwa 5 daga rumfar zaɓen",
+        "far": "An ɗauka fiye da km 5 daga rumfar zaɓen",
+        "no_location": "Hoton bai faɗi inda aka ɗauke shi ba"
+      },
+      "time": {
+        "same_day": "An ɗauka a ranar rahoton",
+        "other_day": "An ɗauka a wata rana daban da ta rahoton",
+        "no_time": "Hoton bai faɗi lokacin da aka ɗauke shi ba"
       }
     },
     "suggestions": {
@@ -2553,13 +2577,13 @@
     },
     "never": {
       "1": "Sunanka. 'Yan ƙasa da masu sa ido ba sa ba da suna.",
-      "2": "Wurinka daga GPS. Manhajar ba ta taɓa karanta shi.",
+      "2": "Wurin da kake. Idan ka taɓa \"Nemo rumfunan zaɓe kusa da ni\", wayarka za ta yi amfani da shi sau ɗaya don nuna maka rumfuna. Ba a taɓa aikawa ko ajiye shi.",
       "3": "Lambar wayarka a fili. Don SMS da USSD ana adana lambar ne kawai a matsayin lamba da aka gauraya, kuma ana goge ainihin lambar da zarar an aika amsarmu.",
       "h": "Abin da ba mu taɓa tattarawa"
     },
     "keep": {
       "1": "Abin da ka kai rahoto: abin da ya faru, inda (ba fiye da rumfar zaɓen da ka zaɓa ba), lokaci, da abin da ka rubuta.",
-      "2": "Hotuna, bidiyo da saƙonnin murya da ka ƙara. Ana cire bayanin wuri daga hotuna a wayarka da kuma a sabarmu. Ana ɓoye fuskokin da za mu iya gani.",
+      "2": "Hotuna, bidiyo da saƙonnin murya da ka ƙara. Ana cire bayanin wuri daga hotuna a wayarka sannan kuma a sabar mu. Kafin a cire shi, wayar tana lura ne kawai ko an ɗauki hoton cikin km 1 ko km 5 daga rumfar zaɓen da ka zaɓa, da kuma ko a rana ɗaya ne. Ana ɓoye fuskokin da muka iya ganewa.",
       "3": "Ga masu sa ido: lambar mai sa ido da PIN da aka gauraya. Ƙungiya ce kawai ta san wanda ke riƙe da lamba, kuma tana ajiye wannan jerin a wajen ElectraGuard.",
       "4": "Bayanan tsaro na asali, kamar ƙoƙarin shiga da bai yi nasara ba, ba tare da abin da ke cikin kowane rahoto ba.",
       "h": "Abin da muke adanawa"
@@ -2932,7 +2956,7 @@
     "title": "Su waye ke gudanar da shi, da abin da muke ajiyewa",
     "lead": "ElectraGuard ba INEC ba ne, kuma ba shi da alaƙa da wata jam'iyya ko ɗan takara.",
     "who": "Ƙungiyoyin masu sa ido ne ke gudanar da shi, da manhajar da Cairn ta yi. Ƙungiyar da ta karɓi rahotonka ce ke da alhakinsa.",
-    "never": "Babu suna, babu asusu, babu GPS. Ana ajiye lambobin waya na SMS a ɓoye kawai.",
+    "never": "Babu suna, babu asusu, kuma ba a taɓa ajiye wurin da kake. Ana ajiye lambobin waya na SMS a ɓoye kawai.",
     "keep": "Ana share rahotanni bayan lokacin da ƙungiyar ta saita, tsakanin kwanaki 30 zuwa shekaru 2. Ana ajiye su a Azure a Johannesburg.",
     "public": "Jama'a suna ganin jimillar da aka duba kawai. Ba za su taɓa ganin kalmominka, hotunanka, rumfar zaɓenka ko lambar shaidarka ba.",
     "more": "Karanta cikakkiyar sanarwar sirri"

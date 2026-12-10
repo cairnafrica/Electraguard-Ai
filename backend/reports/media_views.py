@@ -30,6 +30,7 @@ from .media_storage import (
     media_key, original_key, photo_key, poster_key, review_key, schedule_delete, staging_key, storage,
 )
 from .models import Evidence, MediaAccess, MediaItem, Report, ReviewEvent, UploadSession
+from .photo_checks import PLACE_CHECKS, TIME_CHECKS, Place, Time, check_photo
 from .photo_processing import UnsupportedPhoto, clean_photo, review_copy
 from .v1_views import missing, owned, observer_required
 from .workflow import record_change
@@ -133,11 +134,24 @@ def start_fields(data):
         errors["duration_ms"] = field("max_value", "This recording is too long.", limit=limit_ms(kind))
     if kind == "audio" and blur is True:
         errors["blur_faces"] = field("not_allowed_for_kind", "Voice notes cannot be blurred.")
+    # The phone may say how far from the unit, and on which day, the photo says it was taken.
+    # It reads the photo's own metadata before removing it and sends only these words.
+    checks = {}
+    for name, allowed in (("place_check", PLACE_CHECKS), ("time_check", TIME_CHECKS)):
+        value = data.get(name)
+        if value is None:
+            checks[name] = ""
+        elif kind != "photo":
+            errors[name] = field("not_allowed_for_kind", "Only photos carry this check.")
+        elif value not in allowed:
+            errors[name] = field("invalid_choice", "Choose one of the listed answers.")
+        else:
+            checks[name] = value
     if errors:
         return validation(errors)
     return {
         "client_attachment_id": client_id, "kind": kind, "content_type": mime, "purpose": purpose,
-        "size_bytes": size, "sha256": digest, "blur_faces": blur, "duration_ms": duration,
+        "size_bytes": size, "sha256": digest, "blur_faces": blur, "duration_ms": duration, **checks,
     }
 
 
@@ -332,6 +346,13 @@ def staged_digest(upload):
 def finish_photo(request, upload, report):
     with storage().read(staging_key(upload)) as staged:
         raw = staged.read(MAX_PHOTO + 1)
+    # A position or time in the file itself wins (an API client may send the photo with its metadata).
+    # The app removes metadata on the phone first, so there the phone's answer, read before removal, is kept.
+    place_check, time_check = check_photo(raw, report.polling_unit_code, report.occurred_at)
+    if place_check in ("", Place.NO_LOCATION) and upload.place_check:
+        place_check = upload.place_check
+    if time_check in ("", Time.NO_TIME) and upload.time_check:
+        time_check = upload.time_check
     try:
         cleaned, blurred = clean_photo(raw, upload.content_type, upload.blur_faces)
         # Reviewers see faces blurred by default; the unblurred photo needs a recorded reason.
@@ -358,6 +379,7 @@ def finish_photo(request, upload, report):
         id=upload.pk, report=report, organisation_id=upload.organisation_id, purpose=upload.purpose,
         size_bytes=len(cleaned), original_sha256=upload.sha256, sha256=sha256(cleaned).hexdigest(),
         blur_requested=upload.blur_faces, blurred=blurred, review_copy=reviewer_copy is not None,
+        place_check=place_check, time_check=time_check,
     )
     return completed(upload, report, photo, 201)
 

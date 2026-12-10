@@ -1,5 +1,6 @@
 import type { Category, IncidentCreateRequest, MediaStatus, ReportStatus } from "../api/types";
 import type { DraftMedia } from "../drafts";
+import type { PlaceCheck, TimeCheck } from "../geo";
 
 /**
  * Outbox item states (contract 2.1 client states, README R1):
@@ -30,6 +31,11 @@ export type OutboxMedia = DraftMedia & {
   hash_retry: boolean;
   /** REP-03 media status after MED-03. */
   server_status: MediaStatus | null;
+  /**
+   * Photos: the MED-01 place_check / time_check, worked out when the report is queued, because the
+   * report's text (with its unit and day) leaves the phone once the server confirms it (R8).
+   */
+  checks?: { place_check?: PlaceCheck; time_check?: TimeCheck };
 };
 
 export type ServerReceipt = {

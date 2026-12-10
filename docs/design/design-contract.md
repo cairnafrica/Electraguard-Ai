@@ -25,7 +25,7 @@ Three tests for every screen:
 5. **Every visible string comes from the message files** (`frontend/messages/{en,pcm,ha,yo,ig}.json`). No hard-coded copy in components.
 6. **No fake data in the app.** Empty states are designed and honest ("No reports yet").
 7. **AI output is always marked** ("Suggested", with Accept / Correct), never presented as a decision.
-8. **No location precision below ward on any shared or public surface. No GPS anywhere.**
+8. **No location precision below ward on any shared or public surface. No reporter position is ever sent or stored.** The phone may use its own position on the device (O-07 near me, O-10 photo check); only a coarse answer leaves it.
 9. **Accessible by construction:** WCAG 2.2 AA minimum, AAA contrast for body text, 48 px targets, visible focus, TalkBack-tested labels, works at 200% text, respects reduced motion.
 10. **Light for 2G:** observer first load ≤ 300 KB compressed (JS + CSS + fonts), no runtime UI library, no icon font, no web-font flash (system fallback until Noto Sans loads, subset per script).
 11. **No AI-tool attribution** in code, comments, commit messages or file names.

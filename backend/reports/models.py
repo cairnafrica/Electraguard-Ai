@@ -200,6 +200,9 @@ class MediaItem(OrganisationOwned):
     # A separate face-blurred copy exists for reviewers; the stored file is unblurred.
     review_copy = models.BooleanField(default=False)
     exif_removed = models.BooleanField(default=True)
+    # Coarse answers read from the photo before cleaning (reports.photo_checks); never a position.
+    place_check = models.CharField(max_length=12, blank=True, default="")
+    time_check = models.CharField(max_length=12, blank=True, default="")
     transcript = models.TextField(null=True)
     transcript_status = models.CharField(max_length=24, blank=True)
     transcript_language = models.CharField(max_length=8, blank=True)
@@ -233,6 +236,8 @@ class UploadSession(OrganisationOwned):
     size_bytes = models.PositiveIntegerField()
     sha256 = models.CharField(max_length=64)
     blur_faces = models.BooleanField(default=False)
+    place_check = models.CharField(max_length=12, blank=True, default="")
+    time_check = models.CharField(max_length=12, blank=True, default="")
     received_bytes = models.PositiveIntegerField(default=0)
     status = models.CharField(max_length=12, choices=Status.choices, default=Status.OPEN)
     staging_id = models.UUIDField(default=uuid.uuid4)

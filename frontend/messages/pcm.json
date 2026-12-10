@@ -432,14 +432,25 @@
     "listMissing": "The polling-unit list never dey this phone. Connect to network one time to download am.",
     "listDownloading": "E dey download the polling-unit list ({percent}%)",
     "error": "Choose polling unit, or choose ward and tap \"I no know the polling unit\".",
-    "noGps": "We no dey use your phone location at all.",
+    "noGps": "We no dey ever send or keep your location.",
     "searchNeedsState": "Choose your state below first. Then you fit search im polling units.",
     "listDownloadingNoPercent": "E dey download the polling-unit list",
     "listMissingKept": "We keep wetin you don write. Come back when network dey.",
     "unknownUnitNeedsList": "You fit use am after the list don download.",
     "todayTitle": "Your polling unit for today",
     "byArea": "Choose am by state, LGA and ward",
-    "stateFirst": "Choose your state first. Then you fit search im polling units."
+    "stateFirst": "Choose your state first. Then you fit search im polling units.",
+    "near": {
+      "title": "Polling units wey dey near you",
+      "find": "Find polling units wey near me",
+      "finding": "We dey find polling units wey near you…",
+      "hint": "Your phone go use im location one time to show you units. We no dey send am or keep am.",
+      "denied": "Location dey off for this site. Search or choose your polling unit for down.",
+      "unavailable": "We no fit get your location. Search or choose your polling unit for down.",
+      "none": "No polling unit for our list dey near you. Search or choose for down.",
+      "metres": "like {n} m",
+      "km": "like {n} km"
+    }
   },
   "o08": {
     "title": "When e happen?",
@@ -1315,6 +1326,19 @@
         "photo": "Photo",
         "video": "Video",
         "audio": "Voice note"
+      },
+      "fileSays": "Wetin the photo file talk",
+      "fileSaysNote": "We read am from the photo own data before we comot the location. Na only these answers we keep. The sender control the file, so take am as hint, no be proof.",
+      "place": {
+        "at_unit": "Dem snap am inside 1 km from the polling unit",
+        "nearby": "Dem snap am 1 to 5 km from the polling unit",
+        "far": "Dem snap am pass 5 km from the polling unit",
+        "no_location": "The photo no talk where dem snap am"
+      },
+      "time": {
+        "same_day": "Dem snap am the same day as the report",
+        "other_day": "Dem snap am for another day, no be the report day",
+        "no_time": "The photo no talk when dem snap am"
       }
     },
     "suggestions": {
@@ -2553,13 +2577,13 @@
     },
     "never": {
       "1": "Your name. Citizens and observers no dey give name.",
-      "2": "Your location from GPS. The app no dey ever read am.",
+      "2": "Your location. If you press \"Find polling units wey near me\", your phone go use am one time to show you units. We no dey ever send am or keep am.",
       "3": "Your phone number as e be. For SMS and USSD, we dey keep the number only as scattered code, and we go delete the real number once our reply don go.",
       "h": "Wetin we no dey ever collect"
     },
     "keep": {
       "1": "Wetin you report: wetin happen, where (no closer pass the polling unit wey you choose), when, and wetin you write.",
-      "2": "Photos, videos and voice notes wey you add. We dey remove location from photos for your phone and again for our server. Faces wey we fit see, we go blur dem.",
+      "2": "Photos, videos and voice notes wey you add. We dey comot location from photos for your phone and again for our server. Before e comot am, the phone go only note whether dem snap the photo inside 1 km or 5 km from the polling unit wey you choose, and whether na the same day. Faces wey we fit see, we dey blur dem.",
       "3": "For observers: the observer code and scattered form of the PIN. Na only the organisation know who get code, and dem dey keep that list outside ElectraGuard.",
       "4": "Small security records, like sign-in wey fail, without wetin dey inside any report.",
       "h": "Wetin we dey keep"
@@ -2932,7 +2956,7 @@
     "title": "Who dey run am, and wetin we dey keep",
     "lead": "ElectraGuard no be INEC, and e no follow any party or candidate.",
     "who": "Na observer groups dey run am, with software wey Cairn make. The group wey receive your report na im dey responsible for am.",
-    "never": "No name, no account, no GPS. Phone numbers from SMS, we dey keep only as scrambled code.",
+    "never": "No name, no account, and we no dey ever keep your location. Phone numbers from SMS, we dey keep only as scrambled code.",
     "keep": "We dey delete reports after the time wey the group set, between 30 days and 2 years. Na for Azure for Johannesburg we dey keep dem.",
     "public": "Public go only see checked totals. Dem no go ever see your words, photos, polling unit or receipt code.",
     "more": "Read the full privacy notice"

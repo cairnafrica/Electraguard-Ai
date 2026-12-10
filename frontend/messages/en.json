@@ -431,14 +431,25 @@
     "listMissing": "The polling-unit list is not on this phone yet. Connect to network once to download it.",
     "listDownloading": "Downloading the polling-unit list ({percent}%)",
     "error": "Choose a polling unit, or choose a ward and tap \"I don't know the polling unit\".",
-    "noGps": "We never use your phone's location.",
+    "noGps": "We never send or save your location.",
     "searchNeedsState": "Choose your state below first. Then you can search its polling units.",
     "listDownloadingNoPercent": "Downloading the polling-unit list",
     "listMissingKept": "Your answers are kept. Come back when you have network.",
     "unknownUnitNeedsList": "Available after the list downloads.",
     "todayTitle": "Your polling unit today",
     "byArea": "Choose by state, LGA and ward",
-    "stateFirst": "Choose your state first. Then you can search its polling units."
+    "stateFirst": "Choose your state first. Then you can search its polling units.",
+    "near": {
+      "title": "Polling units near you",
+      "find": "Find polling units near me",
+      "finding": "Finding polling units near you…",
+      "hint": "Your phone uses its location once to suggest units. It is not sent or saved.",
+      "denied": "Location is off for this site. Search or choose your polling unit below.",
+      "unavailable": "We could not get your location. Search or choose your polling unit below.",
+      "none": "No polling unit on our list is near you. Search or choose below.",
+      "metres": "about {n} m",
+      "km": "about {n} km"
+    }
   },
   "o08": {
     "title": "When did it happen?",
@@ -1314,6 +1325,19 @@
         "photo": "Photo",
         "video": "Video",
         "audio": "Voice note"
+      },
+      "fileSays": "What the photo file says",
+      "fileSaysNote": "Read from the photo's own data before its location was removed. Only these answers are kept. The sender controls the file, so treat this as a hint, not proof.",
+      "place": {
+        "at_unit": "Taken within 1 km of the polling unit",
+        "nearby": "Taken 1 to 5 km from the polling unit",
+        "far": "Taken more than 5 km from the polling unit",
+        "no_location": "The photo does not say where it was taken"
+      },
+      "time": {
+        "same_day": "Taken on the day of the report",
+        "other_day": "Taken on a different day from the report",
+        "no_time": "The photo does not say when it was taken"
       }
     },
     "suggestions": {
@@ -2552,13 +2576,13 @@
     },
     "never": {
       "1": "Your name. Citizens and observers do not give a name.",
-      "2": "Your location from GPS. The app never reads it.",
+      "2": "Your location. If you tap \"Find polling units near me\", your phone uses it once to suggest units. It is never sent or saved.",
       "3": "Your phone number in plain form. For SMS and USSD the number is kept only as a scrambled code, and the plain number is deleted once our reply is sent.",
       "h": "What we never collect"
     },
     "keep": {
       "1": "What you report: what happened, where (no closer than the polling unit you choose), when, and what you wrote.",
-      "2": "Photos, videos and voice notes you add. Location data is removed from photos on your phone and again on our server. Faces we can detect are blurred.",
+      "2": "Photos, videos and voice notes you add. Location data is removed from photos on your phone and again on our server. Before removing it, the phone notes only whether the photo was taken within 1 km or 5 km of the polling unit you chose, and on the same day. Faces we can detect are blurred.",
       "3": "For observers: the observer code and a scrambled form of the PIN. Only the organisation knows who holds a code, and it keeps that list outside ElectraGuard.",
       "4": "Basic security records, such as failed sign-in attempts, without the content of any report.",
       "h": "What we keep"
@@ -2931,7 +2955,7 @@
     "title": "Who runs this, and what we keep",
     "lead": "ElectraGuard is not INEC and is not linked to any party or candidate.",
     "who": "Observer groups run it, using software made by Cairn. The group that receives your report is responsible for it.",
-    "never": "No name, no account and no GPS. Phone numbers from SMS are kept only in scrambled form.",
+    "never": "No name, no account, and your location is never stored. Phone numbers from SMS are kept only in scrambled form.",
     "keep": "Reports are deleted after the period the group sets, between 30 days and 2 years. They are stored in Azure in Johannesburg.",
     "public": "The public sees only reviewed totals. Never your words, photos, polling unit or receipt code.",
     "more": "Read the full privacy notice"

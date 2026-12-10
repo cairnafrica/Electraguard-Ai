@@ -432,14 +432,25 @@
     "listMissing": "Ndepụta ebe ntuli aka adịbeghị na ekwentị a. Jikọọ na netwọk otu ugboro ka ị budata ya.",
     "listDownloading": "A na-ebudata ndepụta ebe ntuli aka ({percent}%)",
     "error": "Họrọ ebe ntuli aka, ma ọ bụ họrọ wọọdụ wee pịa \"Amaghị m ebe ntuli aka ahụ\".",
-    "noGps": "Anyị anaghị eji ozi ebe ekwentị gị nọ.",
+    "noGps": "Anyị anaghị ezipụ ma ọ bụ chekwaa ebe ị nọ mgbe ọ bụla.",
     "searchNeedsState": "Buru ụzọ họrọ steeti gị n'okpuru. Mgbe ahụ ị nwere ike ịchọ ebe ntuli aka ya.",
     "listDownloadingNoPercent": "A na-ebudata ndepụta ebe ntuli aka",
     "listMissingKept": "Echekwara ihe i dere. Laghachi mgbe i nwere netwọk.",
     "unknownUnitNeedsList": "Ọ ga-adị mgbe ndepụta ahụ budatara.",
     "todayTitle": "Ebe ntuli aka gị taa",
     "byArea": "Họrọ site na steeti, ọchịchị ime obodo na wọọdụ",
-    "stateFirst": "Buru ụzọ họrọ steeti gị. Mgbe ahụ ị nwere ike ịchọ ebe ntuli aka ya."
+    "stateFirst": "Buru ụzọ họrọ steeti gị. Mgbe ahụ ị nwere ike ịchọ ebe ntuli aka ya.",
+    "near": {
+      "title": "Ebe ntuli aka dị gị nso",
+      "find": "Chọta ebe ntuli aka dị m nso",
+      "finding": "Anyị na-achọ ebe ntuli aka dị gị nso…",
+      "hint": "Ekwentị gị ga-eji ebe ọ nọ otu ugboro iji tụọ aro ebe ntuli aka. Anaghị ezipụ ya ma ọ bụ chekwaa ya.",
+      "denied": "Ebe ị nọ gbanyụrụ maka saịtị a. Chọọ ma ọ bụ họrọ ebe ntuli aka gị n'okpuru.",
+      "unavailable": "Anyị enweghị ike ịchọta ebe ị nọ. Chọọ ma ọ bụ họrọ ebe ntuli aka gị n'okpuru.",
+      "none": "Ọ dịghị ebe ntuli aka n'ndepụta anyị dị gị nso. Chọọ ma ọ bụ họrọ n'okpuru.",
+      "metres": "ihe dị ka m {n}",
+      "km": "ihe dị ka km {n}"
+    }
   },
   "o08": {
     "title": "Olee mgbe o mere?",
@@ -1315,6 +1326,19 @@
         "photo": "Foto",
         "video": "Vidiyo",
         "audio": "Ozi olu"
+      },
+      "fileSays": "Ihe faịlụ foto ahụ kwuru",
+      "fileSaysNote": "A gụrụ ya site na data foto ahụ n'onwe ya tupu e wepụ ebe ọ dị. Ọ bụ naanị azịza ndị a ka a na-edebe. Onye zitere ya na-achị faịlụ ahụ, ya mere were ya dị ka ihe ngosi, ọ bụghị ihe akaebe.",
+      "place": {
+        "at_unit": "E sere ya n'ime km 1 site na ebe ntuli aka ahụ",
+        "nearby": "E sere ya km 1 ruo 5 site na ebe ntuli aka ahụ",
+        "far": "E sere ya karịa km 5 site na ebe ntuli aka ahụ",
+        "no_location": "Foto ahụ ekwughị ebe e sere ya"
+      },
+      "time": {
+        "same_day": "E sere ya n'ụbọchị akụkọ ahụ",
+        "other_day": "E sere ya n'ụbọchị ọzọ dị iche n'ụbọchị akụkọ ahụ",
+        "no_time": "Foto ahụ ekwughị mgbe e sere ya"
       }
     },
     "suggestions": {
@@ -2553,13 +2577,13 @@
     },
     "never": {
       "1": "Aha gị. Ụmụ amaala na ndị nlebanya anaghị enye aha.",
-      "2": "Ọnọdụ gị site na GPS. Ngwa ahụ anaghị agụ ya mgbe ọ bụla.",
+      "2": "Ebe ị nọ. Ọ bụrụ na ị pịa \"Chọta ebe ntuli aka dị m nso\", ekwentị gị ga-eji ya otu ugboro iji tụọ aro ebe ntuli aka. Anaghị ezipụ ya ma ọ bụ chekwaa ya mgbe ọ bụla.",
       "3": "Nọmba ekwentị gị dịka ọ dị. Maka SMS na USSD, a na-edebe nọmba ahụ naanị dịka koodu a gwakọtara, a na-ehichapụkwa nọmba n'ezie ozugbo e zigara azịza anyị.",
       "h": "Ihe anyị anaghị anakọta mgbe ọ bụla"
     },
     "keep": {
       "1": "Ihe ị kọrọ: ihe mere, ebe (ọ gaghị abịaru nso karịa ebe ntuli aka ị họọrọ), mgbe, na ihe i dere.",
-      "2": "Foto, vidiyo na ozi olu ị tinyere. A na-ewepụ ozi ọnọdụ na foto na ekwentị gị yana na sava anyị. A na-ekpuchi ihu ndị anyị nwere ike ịhụ.",
+      "2": "Foto, vidiyo na ozi olu ị tinyere. A na-ewepụ ozi ebe sitere na foto na ekwentị gị na ọzọ na sava anyị. Tupu e wepụ ya, ekwentị ahụ na-edetu naanị ma e sere foto ahụ n'ime km 1 ma ọ bụ km 5 site na ebe ntuli aka ị họrọ, na ma ọ bụ otu ụbọchị. A na-ekpuchi ihu ndị anyị nwere ike ịmata.",
       "3": "Maka ndị nlebanya: koodu onye nlebanya na PIN a gwakọtara. Naanị otu ahụ maara onye nwere koodu, ọ na-edebekwa ndepụta ahụ n'èzí ElectraGuard.",
       "4": "Ndekọ nchekwa ndị bụ isi, dịka mbọ nbanye na-agaghị nke ọma, na-enweghị ihe dị n'ime akụkọ ọ bụla.",
       "h": "Ihe anyị na-edebe"
@@ -2932,7 +2956,7 @@
     "title": "Onye na-arụ ya, na ihe anyị na-edebe",
     "lead": "ElectraGuard abụghị INEC, ọ nweghịkwa njikọ na otu ndọrọ ndọrọ ọchịchị ma ọ bụ onye na-azọ ọkwa ọ bụla.",
     "who": "Otu ndị na-ekiri ntuli aka na-arụ ya, jiri ngwanrọ Cairn mere. Otu natara akụkọ gị bụ onye ọ dịịrị.",
-    "never": "Enweghị aha, enweghị akaụntụ, enweghị GPS. A na-edebe nọmba ekwentị SMS naanị n'ụdị ezoro ezo.",
+    "never": "Enweghị aha, enweghị akaụntụ, anaghịkwa echekwa ebe ị nọ mgbe ọ bụla. A na-edebe nọmba ekwentị SMS naanị n'ụdị ezoro ezo.",
     "keep": "A na-ehichapụ akụkọ mgbe oge otu ahụ setịpụrụ gachara, n'etiti ụbọchị 30 na afọ 2. A na-echekwa ha na Azure na Johannesburg.",
     "public": "Ọha na-ahụ naanị ngụkọta enyochara. Ha agaghị ahụ okwu gị, foto gị, ebe ntuli aka gị ma ọ bụ koodu nnata gị.",
     "more": "Gụọ ọkwa nzuzo zuru ezu"

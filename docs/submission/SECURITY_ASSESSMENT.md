@@ -127,7 +127,7 @@ Automated scanning (secrets, code, dependencies, container images and a ZAP base
 | Control | Status | Evidence |
 |---|---|---|
 | 14.1.1 Production settings checked at start-up | Met | `validate_production_settings` refuses a weak secret key, missing hosts or a wrong origin ([`backend/config/deployment.py`](../../backend/config/deployment.py), `test_deployment.py`) |
-| 14.4.x Security headers | Partly met | Content-Security-Policy, `frame-ancestors 'none'`, `nosniff`, `Referrer-Policy`, `Permissions-Policy` with geolocation off ([`frontend/next.config.ts`](../../frontend/next.config.ts)). The policy still allows `'unsafe-inline'` scripts, which Next.js needs without nonces |
+| 14.4.x Security headers | Partly met | Content-Security-Policy, `frame-ancestors 'none'`, `nosniff`, `Referrer-Policy`, `Permissions-Policy` with geolocation off everywhere except the report steps (`/o/new/*`), where "Find polling units near me" uses the position on the phone only ([`frontend/next.config.ts`](../../frontend/next.config.ts)). The policy still allows `'unsafe-inline'` scripts, which Next.js needs without nonces |
 
 ## What we would do before a real deployment
 
