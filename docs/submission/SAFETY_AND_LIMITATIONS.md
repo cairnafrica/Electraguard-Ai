@@ -65,6 +65,8 @@ ElectraGuard AI is designed around the principles of the **Nigeria Data Protecti
 3. **No Direct Institutional Interfacing:** ElectraGuard AI cannot verify whether a polling official's physical deployment was delayed by security checkpoints, floods, or vehicle breakdowns, beyond logistics prediction models (A13).
 4. **Hardware and Telecom Gateways:** The SMS number (`20384`) and USSD code (`*347*88#`) are test values for this prototype. The handlers are written for the Africa's Talking callback format and are exercised only through the built-in on-screen simulator; no carrier or sandbox gateway has been connected, and a commercial short code must be leased. In a live production deployment, carrier provisioning across MTN, Airtel, Glo, and 9mobile would be required. Massive regional telecom blackouts would delay report transmission until devices regain GSM/GPRS connectivity.
 
+5. **Photo Place and Time Check Is a Hint, Not Proof:** it reads the position and date the photo file carries, which a sender can edit or remove, and reviewers see it labelled that way. The polling-unit positions it compares against are synthetic in this prototype.
+
 ---
 
 ## 5. Conditions for Further Testing & Deployment
