@@ -58,7 +58,7 @@ A polling day in Kano, anchored to the moment you ran the seed:
 - About 69 reports from observers and citizens across three Kano local government areas and nine wards. Categories and urgency are mixed. 38 are reviewed and closed, 10 are in review, 13 are new, 3 wait for the reporter's answer to a reviewer question, plus result sheets and checklists. One result sheet does not add up on purpose.
 - A published public snapshot, so the home page and `/results` show reviewed totals with numbers under 5 hidden.
 - Four check-ins with observer answers: one that raises a cluster warning for "materials arrived" in the first local government area, and one safety notice waiting for a second coordinator.
-- Eight rumour claims: three with approved answers (English, Pidgin and Hausa), one draft waiting for a second coordinator, three new and one dismissed.
+- Eleven rumour claims: six with approved answers (English, Pidgin and Hausa), one draft waiting for a second coordinator, three new and one dismissed.
 - Reviewer suggestions (category and urgency) with reasons, photos on a few reports, and a chained audit record.
 
 The reports are dated just before the moment you ran the seed. If you seed days before the demo, run **Reset** below on the morning of the demo so times look current.
