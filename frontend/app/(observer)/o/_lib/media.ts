@@ -2,6 +2,7 @@
 
 import { uuidv4 } from "../../../../lib/api/client";
 import { kindOf, MediaError, prepareAudio, preparePhoto, prepareVideo, type Prepared } from "../../../../ui/MediaCapture/process";
+import { photoChecksFor, type CheckContext } from "./photoCheck";
 import { uploadPhoto, type UploadResult } from "./upload";
 
 /** Message key for a file the phone or the server refused (O-10 / O-12 wording). */
@@ -27,9 +28,16 @@ export function refusalKey(code: string): string {
 }
 
 /** Strip location data and size the file on the phone, then send it in one go (online only). */
-export async function prepareAndUpload(reportId: string, file: File, purpose: "evidence" | "message"): Promise<UploadResult | { kind: "phone_refused"; code: string }> {
+export async function prepareAndUpload(
+  reportId: string,
+  file: File,
+  purpose: "evidence" | "message",
+  context?: CheckContext,
+): Promise<UploadResult | { kind: "phone_refused"; code: string }> {
   const kind = kindOf(file.type);
   if (!kind || (purpose === "message" && kind === "video")) return { kind: "phone_refused", code: "wrong_type" };
+  // Read the original's place and day first: preparing the photo removes them.
+  const checks = kind === "photo" ? await photoChecksFor(file, context) : {};
   let prepared: Prepared;
   try {
     prepared = kind === "photo" ? await preparePhoto(file) : kind === "video" ? await prepareVideo(file) : await prepareAudio(file);
@@ -47,5 +55,6 @@ export async function prepareAndUpload(reportId: string, file: File, purpose: "e
     purpose,
     upload_key: uuidv4(),
     complete_key: uuidv4(),
+    checks,
   });
 }

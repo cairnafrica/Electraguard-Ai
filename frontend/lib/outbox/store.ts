@@ -311,6 +311,8 @@ export async function replaceMediaFile(
             next_at: 0,
             hash_retry: false,
             server_status: null,
+            // The answers described the old file; the new one has had its metadata removed already.
+            checks: undefined,
           }
         : m,
     ),
