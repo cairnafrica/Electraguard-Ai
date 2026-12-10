@@ -2708,6 +2708,22 @@
     "disabled": {
       "title": "The phone simulator is switched off.",
       "body": "The observation organisation has turned it off for now. You can still report on this website."
+    },
+    "receipt": {
+      "title": "Receipt code",
+      "body": "The same code arrives by SMS. Keep it to check what happens to the report.",
+      "review": "Reviewers see this report marked Simulated. It is never counted in public results.",
+      "check": "Check it by SMS"
+    },
+    "log": {
+      "title": "What the phone network carried",
+      "note": "Each answer travels as a short USSD or SMS message to the same handlers a real network gateway calls.",
+      "sent": "Phone sent",
+      "smsSent": "SMS sent",
+      "con": "ElectraGuard asked",
+      "end": "ElectraGuard ended",
+      "smsReply": "SMS reply",
+      "none": "No reply"
     }
   },
   "sys": {

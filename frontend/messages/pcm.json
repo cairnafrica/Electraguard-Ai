@@ -2709,6 +2709,22 @@
     "disabled": {
       "title": "Practice phone don off.",
       "body": "The observation organisation don off am for now. You fit still report for this website."
+    },
+    "receipt": {
+      "title": "Receipt code",
+      "body": "Dis same code go come by SMS. Keep am so you fit check wetin happen to di report.",
+      "review": "Reviewers go see dis report as Simulated. E no dey ever count for public results.",
+      "check": "Check am by SMS"
+    },
+    "log": {
+      "title": "Wetin di phone network carry",
+      "note": "Each answer dey travel as short USSD or SMS message go di same handlers wey real network gateway dey call.",
+      "sent": "Phone send",
+      "smsSent": "SMS wey you send",
+      "con": "ElectraGuard ask",
+      "end": "ElectraGuard end am",
+      "smsReply": "SMS reply",
+      "none": "No reply"
     }
   },
   "sys": {

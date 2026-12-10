@@ -2709,6 +2709,22 @@
     "disabled": {
       "title": "A ti pa fóònù ìdánwò.",
       "body": "Àjọ olùwòye ti pa á fún ìgbà díẹ̀. O ṣì lè fi ìròyìn ránṣẹ́ lórí ojú-òpó yìí."
+    },
+    "receipt": {
+      "title": "Kóòdù ìwé-ẹ̀rí",
+      "body": "Kóòdù kan náà yóò dé nípasẹ̀ SMS. Pa á mọ́ láti ṣàyẹ̀wò ohun tó ṣẹlẹ̀ sí ìròyìn náà.",
+      "review": "Àwọn olùyẹ̀wò rí ìròyìn yìí pẹ̀lú àmì Àdánwò. A kì í ka á mọ́ àwọn èsì gbangba.",
+      "check": "Ṣàyẹ̀wò rẹ̀ nípasẹ̀ SMS"
+    },
+    "log": {
+      "title": "Ohun tí nẹ́tíwọ̀ọ̀kì fóònù gbé",
+      "note": "Ìdáhùn kọ̀ọ̀kan ń rìn gẹ́gẹ́ bí ọ̀rọ̀ USSD tàbí SMS kúkúrú sí àwọn olùṣàkóso kan náà tí ẹnu-ọ̀nà nẹ́tíwọ̀ọ̀kì gidi ń pè.",
+      "sent": "Fóònù fi ránṣẹ́",
+      "smsSent": "SMS tí a fi ránṣẹ́",
+      "con": "ElectraGuard béèrè",
+      "end": "ElectraGuard parí rẹ̀",
+      "smsReply": "Ìdáhùn SMS",
+      "none": "Kò sí ìdáhùn"
     }
   },
   "sys": {

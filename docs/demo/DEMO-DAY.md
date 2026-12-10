@@ -15,6 +15,7 @@ This is the order to follow on 15 and 16 December, what to say at each step, wha
    4. `/s/rumours` as Ibrahim (coordinator)
    5. `http://localhost:3382/results` (public)
    6. `http://localhost:3382/status` (citizen receipt check). The seed's summary line "citizen receipts for the loop" gives one code counted in the public totals and one still being reviewed; write both on a card.
+   7. `http://localhost:3382/phone` (on-screen basic phone, for the optional scene below). Open it in a fresh private window: one browser can file at most 10 reports an hour, so rehearsals in the same window can use them up.
 4. Have the recording ready to play full screen: [`docs/media/electraguard-demo.mp4`](../media/electraguard-demo.mp4?raw=true).
 5. Keep `demo-signins.json` closed. Never put it on screen.
 
@@ -29,6 +30,16 @@ This is the order to follow on 15 and 16 December, what to say at each step, wha
 | 3:30 to 4:15 | Coordinator approves | As Ibrahim, approve the "ballot papers" answer Ngozi drafted. | "No rumour answer and no safety notice goes out on one person's word. A second coordinator must approve it." |
 | 4:15 to 5:00 | Public sees reviewed totals, and the loop closes | `/results`, then on `/status` type the "counted" receipt code from your card. | "The public sees totals by state, type and hour, at least an hour old, with any number below 5 hidden so no single report or observer can be picked out. Reviewed observations only, not official results, independent of INEC. And the person who reported can see the end of the road: received, reviewed, closed, and counted in the totals published today. One report never moves a visible number on its own, so nobody can work out which one is theirs." Close: "Tested on synthetic data, with 431 backend tests, 36 browser tests and security scans on every change. Not yet tested with users in the field; that is our next step." |
 
+## Optional scene: a basic phone reports (about 45 seconds)
+
+Use this in place of the opening's last sentence, or straight after the observer scene, when judges ask about people without smartphones or when the run is ahead of time.
+
+| Do | Say |
+|---|---|
+| On `/phone`, type `*347*88#` with the keyboard and press Enter. Answer `1` (English), `3` (queues), `2` (no one in danger), `1` (state), `1` (LGA), type `Long queue, one official checking names`, then `1` to send. | "This is a basic phone with no internet. The menus are USSD in five languages, and each answer is a short message to the same code a real network gateway calls." |
+| Point at the receipt code on the right and the phone's "Messages (1)" key. Press Messages. | "The session ends with a receipt code, and the same code arrives by SMS, so the person keeps it even after the screen closes." |
+| Point at "What the phone network carried". Then press "Check it by SMS" and Send. | "Every trip over the network is listed here. STATUS and the code tells the person where their report is, by SMS, with no app and no account. This phone is simulated: its reports are marked Simulated for reviewers and never counted in public totals." |
+
 ## If a step fails
 
 - **Any scene fails:** say "I'll show you this step in the recording", play the matching part of the video, and go back to the live run for the next scene. Do not debug on stage.
@@ -36,6 +47,7 @@ This is the order to follow on 15 and 16 December, what to say at each step, wha
 - **The observer report stays in the outbox:** the network is still off in the browser tools, or the backend stopped. Show the outbox; that is the offline point anyway.
 - **The six-digit code is rejected:** sign in before you go on stage and keep the tabs open.
 - **The receipt shows "will be counted in the next published totals":** the published release is older than the review. Say so plainly; it is the honest state. The hourly release picks it up.
+- **The on-screen phone says "Too many messages from this phone":** this browser has filed 10 reports in the last hour. Open `/phone` in a new private window, or skip the scene.
 - **No projector or no laptop:** play the recording from a phone and narrate.
 
 ## Answers to likely questions, by criterion
@@ -57,7 +69,7 @@ This is the order to follow on 15 and 16 December, what to say at each step, wha
 
 **Inclusion and multilingual (15)**
 - *Which languages?* English, Pidgin, Hausa, Yoruba and Igbo throughout the interface, and in rumour matching. Native-speaker review is planned with the kits in [`docs/field-kits/`](../field-kits/) and has not happened yet.
-- *What about people without smartphones?* SMS and USSD menus in five languages (shown through the on-screen phone in this prototype).
+- *What about people without smartphones?* SMS and USSD menus in five languages (shown through the on-screen phone in this prototype; see the optional scene above). The receipt code comes back on screen and by SMS.
 - *Accessibility?* Zero axe findings under WCAG 2.2 AA on the public, observer and sign-in pages at phone and desktop widths. No test with a screen-reader user yet; the TalkBack checklist is ready.
 
 **Scalability (15)**

@@ -2709,6 +2709,22 @@
     "disabled": {
       "title": "Agbanyụla ekwentị nnwale.",
       "body": "Otu nlebanya agbanyụla ya ugbu a. Ị ka nwere ike ịkọ akụkọ na weebụsaịtị a."
+    },
+    "receipt": {
+      "title": "Koodu nnata",
+      "body": "Otu koodu a ga-abịa site na SMS. Debe ya ka i nwee ike ịlele ihe mere akụkọ ahụ.",
+      "review": "Ndị nyocha na-ahụ akụkọ a nwere akara Nnwale. A naghị agụta ya na nsonaazụ ọha.",
+      "check": "Lelee ya site na SMS"
+    },
+    "log": {
+      "title": "Ihe netwọk ekwentị bu",
+      "note": "Azịza ọ bụla na-aga dị ka obere ozi USSD ma ọ bụ SMS gaa n'otu ndị njikwa ahụ ọnụ ụzọ netwọk n'ezie na-akpọ.",
+      "sent": "Ekwentị zitere",
+      "smsSent": "SMS e zitere",
+      "con": "ElectraGuard jụrụ",
+      "end": "ElectraGuard kwụsịrị",
+      "smsReply": "Azịza SMS",
+      "none": "Enweghị azịza"
     }
   },
   "sys": {

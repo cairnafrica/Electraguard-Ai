@@ -14,6 +14,23 @@ import styles from "./phone.module.css";
 
 type Message = SimMessage & { from: string; direction: "in" | "out" };
 
+/** One trip over the phone network: what the phone sent and what ElectraGuard answered. */
+type Exchange = { id: string; kind: "ussd" | "sms"; sent: string; answer: string; ends: boolean };
+
+const RECEIPT = /EG-[A-Z0-9]{4}-[A-Z0-9]{4}/;
+const LOG_MAX = 10;
+
+/** A menu is already on the phone screen; the log keeps only its question. */
+function firstLine(text: string): string {
+  const [first, ...rest] = text.split("\n");
+  return rest.length ? `${first} …` : first;
+}
+
+/** The receipt code inside a gateway answer, if there is one. */
+function receiptIn(text: string): string | null {
+  return RECEIPT.exec(text)?.[0] ?? null;
+}
+
 type View =
   | { name: "home" }
   | { name: "ussd"; sessionId: string; text: string }
@@ -63,8 +80,11 @@ export function PhoneSimulator({ seed, start = "home" }: { seed?: PhoneSeed; sta
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(seed?.notice ?? null);
   const [unread, setUnread] = useState(0);
+  const [exchanges, setExchanges] = useState<Exchange[]>([]);
+  const [receipt, setReceipt] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
   const screenRef = useRef<HTMLElement | null>(null);
+  const deviceRef = useRef<HTMLDivElement | null>(null);
   const lastId = useRef<string | undefined>(undefined);
   const timers = useRef<number[]>([]);
 
@@ -88,6 +108,8 @@ export function PhoneSimulator({ seed, start = "home" }: { seed?: PhoneSeed; sta
       else if (!started.current) setStatus("unreachable");
       return;
     }
+    // Messages already on the phone when the page opens are old news, not unread.
+    const opening = !started.current;
     started.current = true;
     setStatus("ready");
     setPhoneLabel(result.data.phone_label);
@@ -95,7 +117,7 @@ export function PhoneSimulator({ seed, start = "home" }: { seed?: PhoneSeed; sta
     if (result.data.messages.length) lastId.current = result.data.messages[result.data.messages.length - 1].id;
     if (fresh.length) {
       fresh.forEach((m) => known.current.add(m.id));
-      setUnread((count) => count + fresh.length);
+      if (!opening) setUnread((count) => count + fresh.length);
       setMessages((current) => [...current, ...fresh.map((m) => ({ ...m, direction: "in" as const }))]);
     }
   }, []);
@@ -125,6 +147,30 @@ export function PhoneSimulator({ seed, start = "home" }: { seed?: PhoneSeed; sta
     else if (changed) screenRef.current?.focus({ preventScroll: true });
   }, [view.name]);
 
+  /**
+   * While the phone waits, the field and keys are disabled or replaced, so focus drops to the page.
+   * Put it back when the answer arrives, unless the person has moved on elsewhere on the page.
+   */
+  const waited = useRef(false);
+  useEffect(() => {
+    if (busy) {
+      waited.current = true;
+      return;
+    }
+    if (!waited.current) return;
+    waited.current = false;
+    const active = document.activeElement;
+    if (active && active !== document.body && !deviceRef.current?.contains(active)) return;
+    if (inputRef.current) inputRef.current.focus({ preventScroll: true });
+    else screenRef.current?.focus({ preventScroll: true });
+  }, [busy]);
+
+  function record(kind: Exchange["kind"], sent: string, answer: string, ends: boolean) {
+    setExchanges((list) => [...list, { id: uuidv4(), kind, sent, answer, ends }].slice(-LOG_MAX));
+    const code = receiptIn(answer);
+    if (code) setReceipt(code);
+  }
+
   function go(next: View) {
     setNotice(null);
     if (next.name === "inbox") setUnread(0);
@@ -142,6 +188,7 @@ export function PhoneSimulator({ seed, start = "home" }: { seed?: PhoneSeed; sta
       return;
     }
     setReply("");
+    record("ussd", input || USSD_SERVICE_CODE, result.data.text, result.data.type === "END");
     if (result.data.type === "END") {
       go({ name: "ussdEnd", text: result.data.text });
       watchInbox();
@@ -173,6 +220,7 @@ export function PhoneSimulator({ seed, start = "home" }: { seed?: PhoneSeed; sta
       { id: `out-${uuidv4()}`, text, received_at: now, from: phoneLabel, direction: "out" as const },
       ...replies.map((m) => ({ ...m, from: "ElectraGuard", direction: "in" as const })),
     ]);
+    record("sms", text, result.data.replies.map((m) => m.text).join("\n"), true);
     const last = result.data.replies[result.data.replies.length - 1];
     if (last) lastId.current = last.id;
     setDraft("");
@@ -193,6 +241,8 @@ export function PhoneSimulator({ seed, start = "home" }: { seed?: PhoneSeed; sta
     known.current = new Set();
     setPhoneLabel(result.data.phone_label);
     setMessages([]);
+    setExchanges([]);
+    setReceipt(null);
     setUnread(0);
     setDial("");
     setDraft("");
@@ -292,7 +342,7 @@ export function PhoneSimulator({ seed, start = "home" }: { seed?: PhoneSeed; sta
       break;
     case "ussdEnd":
       left = { label: t("p07.key.ok"), action: end };
-      right = { label: t("p07.key.messages"), action: () => go({ name: "inbox" }) };
+      right = { label: unread ? t("p07.key.messagesCount", { count: unread }) : t("p07.key.messages"), action: () => go({ name: "inbox" }) };
       break;
     case "compose":
       left = { label: t("p07.key.send"), action: call, disabled: busy };
@@ -437,6 +487,7 @@ export function PhoneSimulator({ seed, start = "home" }: { seed?: PhoneSeed; sta
         <div
           className={styles.device}
           id="eg-phone"
+          ref={deviceRef}
           role="group"
           aria-label={t("p07.deviceLabel")}
           aria-describedby="p07-keyboard"
@@ -504,6 +555,39 @@ export function PhoneSimulator({ seed, start = "home" }: { seed?: PhoneSeed; sta
         </div>
 
         <aside className={styles.guide} aria-labelledby="p07-try">
+          {receipt ? (
+            <section className={styles.receipt} aria-labelledby="p07-receipt" data-testid="phone-receipt">
+              <h2 id="p07-receipt" className={styles.cardTitle}>{t("p07.receipt.title")}</h2>
+              <p className={`${styles.receiptCode} eg-tnum`} data-testid="phone-receipt-code">{receipt}</p>
+              <p>{t("p07.receipt.body")}</p>
+              <p className={styles.small}>{t("p07.receipt.review")}</p>
+              <button type="button" className={styles.example} onClick={() => loadExample(`STATUS ${receipt}`)} disabled={!ready} data-testid="phone-receipt-status">
+                {t("p07.receipt.check")}
+              </button>
+            </section>
+          ) : null}
+          {exchanges.length ? (
+            <section className={styles.card} aria-labelledby="p07-log" data-testid="phone-log">
+              <h2 id="p07-log" className={styles.cardTitle}>{t("p07.log.title")}</h2>
+              <p className={styles.small}>{t("p07.log.note")}</p>
+              <ol className={styles.log}>
+                {exchanges.map((item) => (
+                  <li key={item.id} className={styles.logItem}>
+                    <p>
+                      <span className={styles.logWho}>{t(item.kind === "sms" ? "p07.log.smsSent" : "p07.log.sent")}</span>
+                      <span className={`${styles.logSent} eg-tnum`}>{item.sent}</span>
+                    </p>
+                    <p>
+                      <span className={styles.logWho}>
+                        {t(item.kind === "sms" ? "p07.log.smsReply" : item.ends ? "p07.log.end" : "p07.log.con")}
+                      </span>
+                      <span className={styles.logAnswer}>{item.answer ? (item.ends ? item.answer : firstLine(item.answer)) : t("p07.log.none")}</span>
+                    </p>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ) : null}
           <h2 id="p07-try" className={styles.guideTitle}>{t("p07.how.title")}</h2>
           <p id="p07-keyboard" className={styles.more}>{t("p07.keyboard")}</p>
           <ol className={styles.tries}>
