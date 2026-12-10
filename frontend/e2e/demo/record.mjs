@@ -152,15 +152,31 @@ const clips = {
     });
   },
   async "01c-phone-simulator"() {
+    // A whole USSD report from a basic phone: menus, receipt code on screen and by SMS, and the trips over the network.
     await clip("01c-phone-simulator", {}, async (page) => {
       await page.goto(BASE + "/phone");
       await page.evaluate(() => { document.body.style.zoom = "0.78"; });
+      await page.getByTestId("phone-dial").waitFor();
+      await beat(page, 2500);
+      await page.getByTestId("phone-dial").click();
+      for (const key of "*347*88#") await page.keyboard.type(key, { delay: 110 });
+      await page.keyboard.press("Enter");
+      await page.getByTestId("phone-ussd-text").waitFor();
+      await beat(page, 1600);
+      // English, queues, no one in danger, first state, first LGA, what happened, send.
+      for (const answer of ["1", "3", "2", "1", "1", "Long queue, one official checking names", "1"]) {
+        await page.keyboard.type(answer, { delay: answer.length > 1 ? 45 : 110 });
+        await beat(page, 500);
+        await page.keyboard.press("Enter");
+        await beat(page, 1500);
+      }
+      await page.getByTestId("phone-ussd-end").waitFor();
+      await page.getByTestId("phone-receipt").waitFor();
+      await beat(page, 3000);
+      await page.getByTestId("phone-soft-right").filter({ hasText: "(1)" }).waitFor({ timeout: 15000 });
+      await tap(page, page.getByTestId("phone-soft-right"), { after: 2500 });
+      await page.getByTestId("phone-log").scrollIntoViewIfNeeded();
       await beat(page, 3500);
-      await typeSlowly(page, page.getByTestId("phone-dial"), "*347*88#", 120);
-      await tap(page, page.getByTestId("phone-call"), { after: 3000 });
-      await tap(page, page.getByTestId("phone-end"), { after: 1500 });
-      await tap(page, page.getByTestId("phone-example-report"), { after: 1500 });
-      await tap(page, page.getByTestId("phone-call"), { after: 3500 });
     });
   },
   async "02-observer-phone"() {
