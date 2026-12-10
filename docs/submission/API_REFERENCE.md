@@ -177,7 +177,7 @@ Limits on the phone (plan 4.6): 20 queued reports, 150 MB of media. These are cl
 
 ### 1.8 Privacy defaults
 
-- **No GPS anywhere**, in requests, responses or stored files. The finest location on any shared or public surface is the ward.
+- **No reporter position anywhere**, in requests, responses or stored files. The finest location on any shared or public surface is the ward. The phone may use its own position on the device, and only there: O-07 "Find polling units near me" uses it once to rank units and keeps nothing, and O-10 reads a photo's own position and day before removing them, sending only `place_check` and `time_check` (MED-01). A photo that reaches the server with its metadata is read once for the same two answers before it is cleaned; the position is never stored or logged. Polling units may carry a position in REF-01: that is where a public building is, not where a person is.
 - Observer-facing responses never contain a staff email or name: staff appear as `"Reviewer"`, `"Moderator"` or `"Coordinator"`.
 - Responses about reports carry `Cache-Control: private, no-store`. The app keeps no copy of a received report's text or media on the phone after the server confirms it (plan 2.4), unless the observer turns on "Keep copies on this phone" in O-20 (stored locally, never sent).
 - Logs never contain report text, message text, media, PINs, receipt secrets, phone numbers or observer codes in clear (observer codes are logged as an HMAC).
@@ -430,10 +430,12 @@ Template for each: **Status** · **Screens** · **Auth** · request · responses
     "dataset_version": "2026-11-20.1",
     "source": "synthetic",
     "states": [
-      { "state_code": "KN", "name": "Kano", "lga_count": 44, "unit_count": 412, "version": "2026-11-20.1", "bytes_gzip": 18234 }
+      { "state_code": "KN", "name": "Kano", "lga_count": 44, "unit_count": 412, "version": "2026-11-20.1", "bytes_gzip": 18234,
+        "center": [12.0022, 8.592] }
     ]
   }
   ```
+- `center` (optional) is the middle of the state's unit positions, present when the release gives positions. The phone uses it to choose which state to download for "near me" without downloading every state.
 - **state 200** (arrays keep it small; names are as officially written, not translated):
   ```json
   {
@@ -445,12 +447,14 @@ Template for each: **Status** · **Screens** · **Auth** · request · responses
         "lga_code": "KN-04", "name": "Dala",
         "wards": [
           { "ward_code": "KN-04-07", "name": "Kantudu",
-            "units": [ ["KN-04-07-012", "Kantudu Primary School I"], ["KN-04-07-013", "Kantudu Primary School II"] ] }
+            "units": [ ["KN-04-07-012", "Kantudu Primary School I"], ["KN-04-07-013", "Kantudu Primary School II"] ],
+            "positions": [ [12.0151, 8.5023], [12.0163, 8.5031] ] }
         ]
       }
     ]
   }
   ```
+- `positions` (optional, per ward) gives `[latitude, longitude]` for each unit, in the same order as `units`. Units stay `[code, name]` pairs so older clients are unaffected. The bundled national release has synthetic positions around each state capital; they are for the demo, not for finding a real polling unit.
 - **304** when `If-None-Match` matches. **404 not_found** for an unknown state.
 - **Offline:** the service worker stores the index and the states the observer chose (or the organisation's coverage area from AUTH-07 → ADM-04). The picker searches locally. A report made with an older list version is still accepted if the code exists in any version the server knows; a code unknown to every version gets `unknown_area`.
 - `source` is `"synthetic"` for the hackathon data and is shown as a footnote on S-05.
@@ -684,8 +688,9 @@ Result sheet (`kind: "result_sheet"`):
 - `GET /api/v1/public/receipts/{receipt_code}`
 - **200:**
   ```json
-  { "receipt_code": "EG-4H7Q-92KD", "status": "closed", "outcome": "insufficient_evidence", "has_open_question": false, "received_on": "2026-12-05", "updated_on": "2026-12-06" }
+  { "receipt_code": "EG-4H7Q-92KD", "status": "closed", "outcome": "insufficient_evidence", "has_open_question": false, "received_on": "2026-12-05", "updated_on": "2026-12-06", "public_totals": "counted", "public_totals_on": "2026-12-06" }
   ```
+- `public_totals` closes the loop for the person who reported: `null` while the report is open or withdrawn; `"not_counted"` when it is closed but outside what the public totals count (not an incident, simulated, no state, or no outcome); `"next"` when it qualifies but the published release was built before it was closed or has an earlier cutoff; `"counted"` when the published release includes it. `public_totals_on` is the date that release was published, otherwise `null`. It says nothing about which state, category or hour the report sits in, and small changes stay hidden on `/results` by the usual rules.
 - Dates only, no times; no category, place, text, channel, media or organisation, because anyone who sees a code (a screenshot, a shoulder) can look it up.
 - **Errors:**
   - `422`:
@@ -745,7 +750,11 @@ Originals are deleted after the re-encode. `original_sha256` (what the phone dec
 | `sha256` | string | 64 lower-case hex, of the exact bytes to be sent |
 | `duration_ms` | integer \| null | Required for video and audio; ≤ limit |
 | `blur_faces` | boolean | Photo and video only; default `false` |
+| `place_check` | `"at_unit" \| "nearby" \| "far" \| "no_location"` | Photo only, optional. How far from the report's polling unit the photo's own metadata says it was taken: within 1 km, 1–5 km, more than 5 km, or no position in the file. Worked out on the phone before the metadata is removed |
+| `time_check` | `"same_day" \| "other_day" \| "no_time"` | Photo only, optional. Whether the photo's own date (West Africa Time) is the report's day |
 | `client_media_id` | string | ≤ 64; the outbox's local id, echoed back so the phone matches items |
+
+The server keeps `place_check` and `time_check` on the saved photo and shows them to reviewers only (CASE-01 `media[]`), labelled as read from a file the sender controls. If the uploaded file still has a position or date, the server's own answer for that check replaces the phone's.
 
 - **201 created** (and **200** with the same body on replay, with `received_bytes` showing the current progress, so a lost response loses nothing):
   ```json
@@ -1135,7 +1144,8 @@ Discussion member labels are observer codes only. Posts are text only. No report
     "checklist": null,
     "result_sheet": null,
     "media": [
-      { "id": "c9f1…", "kind": "video", "status": "ready", "size_bytes": 8123456, "duration_ms": 41000, "sha256": "9f2c…", "original_sha256": "4be1…", "integrity_verified": true, "exif_removed": true, "blurred": true, "transcript": null, "created_at": "2026-12-05T09:16:02+01:00" }
+      { "id": "c9f1…", "kind": "video", "status": "ready", "size_bytes": 8123456, "duration_ms": 41000, "sha256": "9f2c…", "original_sha256": "4be1…", "integrity_verified": true, "exif_removed": true, "blurred": true, "transcript": null, "place_check": null, "time_check": null, "created_at": "2026-12-05T09:16:02+01:00" },
+      { "id": "d2a7…", "kind": "photo", "status": "ready", "size_bytes": 412345, "duration_ms": null, "sha256": "7c1e…", "original_sha256": "a90b…", "integrity_verified": true, "exif_removed": true, "blurred": true, "transcript": null, "place_check": "at_unit", "time_check": "same_day", "created_at": "2026-12-05T09:16:40+01:00" }
     ],
     "pending_uploads": [ { "id": "0a7e…", "kind": "audio", "size_bytes": 812345, "received_bytes": 262144 } ],
     "suggestions": {
@@ -1697,6 +1707,114 @@ Gateway: Africa's Talking (sandbox for the hackathon). Callbacks are authenticat
 
 ---
 
+### Community Features (CHK, NOT, AREA)
+
+#### CHK-01 · Public rumour check lookup
+
+- **Status:** NEW. **Screens:** P-08.
+- **Auth:** public, no auth.
+- `GET /api/v1/public/check?q=<query>&lang=<lang>`
+- **Response 200:**
+  ```json
+  {
+    "result": "checked" | "not_checked" | "safety",
+    "response": {
+      "text": "INEC has confirmed voting is proceeding as scheduled.",
+      "approved_at": "2026-11-28T14:00:00+01:00",
+      "language": "en",
+      "observer_support": {
+        "states": 12,
+        "wards": "fewer than 5"
+      }
+    },
+    "claim_ref": "8d0c1a52-4f3e-4b9e-9a51-2f6a0f7c3e11"
+  }
+  ```
+- **Safety signal:** returns `{"result": "safety"}` when text matches emergency or danger patterns.
+- **Red line:** never returns report text, unit codes, or anything finer than state.
+
+#### CHK-02 · Public rumour check submission
+
+- **Status:** NEW. **Screens:** P-08.
+- **Auth:** public, no auth.
+- `POST /api/v1/public/check`
+- **Body:** `{"text": "...", "lang": "en", "device_token": "uuid"}`. `Idempotency-Key` header.
+- **Response 201 / 200 on match:**
+  ```json
+  {
+    "result": "queued" | "matched",
+    "claim_ref": "8d0c1a52-4f3e-4b9e-9a51-2f6a0f7c3e11"
+  }
+  ```
+- Redacted with `redact()` before storage. Matched submissions increment `ask_count` and hourly trend.
+- **Limits:** 10 requests per hour per IP and per device token.
+
+#### NOT-01 · Create ward check-in notice
+
+- **Status:** NEW. **Screens:** S-05.
+- **Auth:** coordinator only.
+- `POST /api/v1/notices`
+- **Body:** `{"scope": {"kind": "ward" | "lga", "code": "SYN-KN-01"}, "type": "safety" | "logistics" | "instruction", "text": "...", "question_id": "materials_arrived", "expires_in_minutes": 360}`.
+- **5D Content Filter:** checks PU codes, phone numbers, emails, links, personal names, and political terms. Blocked notice returns `400 blocked_content` with `{"reasons": [...]}`.
+- Safety notices start as `pending_approval`; others start as `sent`.
+
+#### NOT-02 · Approve or reject notice
+
+- **Status:** NEW. **Screens:** S-05.
+- **Auth:** different coordinator (second-person approval).
+- `POST /api/v1/notices/{id}/approve` and `POST /api/v1/notices/{id}/reject`.
+- Returns `403 same_person_approval` if approver created the notice.
+
+#### NOT-03 · Notices list and ward results
+
+- **Status:** NEW. **Screens:** S-05.
+- **Auth:** coordinator only.
+- `GET /api/v1/notices` and `GET /api/v1/notices/{id}/results`. Results list every ward in the notice's scope, including wards with no answers; `unanswered_units` holds the unit codes in each ward that have no answer yet.
+- Claim detail `checkin_evidence` items carry `area` (the code) and `area_name` (the official name; show this).
+- Results break down answers per ward (`yes`, `no`, `not_seen`) and list unanswered units.
+
+#### NOT-04 · Observer active notices
+
+- **Status:** NEW. **Screens:** O-01 (banner), O-03.
+- **Auth:** signed-in observer only.
+- `GET /api/v1/observer/notices?ward_code=&lga_code=`
+- Returns active notices in the observer's ward/LGA with `my_answer` (`null` if not answered). Observers never see other observers' answers.
+
+#### NOT-05 · Observer answer notice
+
+- **Status:** NEW. **Screens:** O-01, O-03.
+- **Auth:** signed-in observer only.
+- `POST /api/v1/observer/notices/{id}/answer`
+- **Body:** `{"answer": "yes" | "no" | "not_seen", "answered_at": "ISO-8601"}`.
+- Offline queue: accepts `answered_at` up to 24h old. Rejects clock skew > 5 min. Returns `409 notice_expired` if expired. Later answer replaces earlier answer (audited).
+
+#### NOT-06 · Check-in questions list
+
+- **Status:** NEW. **Screens:** S-05.
+- **Auth:** coordinator only.
+- `GET /api/v1/notices/questions`
+- Returns fixed list of questions with translations in all five languages and categories.
+
+#### AREA-01 · Your LGA today
+
+- **Status:** NEW. **Screens:** O-01.
+- **Auth:** signed-in observer only.
+- `GET /api/v1/observer/area-today?lga_code=`
+- **Response 200:**
+  ```json
+  {
+    "lga_code": "SYN-KN-01",
+    "lga_name": "Kano Municipal",
+    "updated_at": "2026-11-28T14:00:00+01:00",
+    "by_category": [
+      { "category": "late_materials", "count": 6 },
+      { "category": "intimidation_violence", "count": "fewer than 5" }
+    ]
+  }
+  ```
+- `lga_name` is the LGA's official name (the code only when the LGA is not in any reference release).
+- Reviewed reports only, 60-minute delay, counts under 5 suppressed to "fewer than 5" with secondary suppression.
+
 ## 5. Permissions matrix
 
 `Y` allowed · `own` only the caller's own · `asg` only cases currently assigned to the caller · `secret` with the receipt secret · `—` refused (`404` for object routes, `403` otherwise). Every allowed cell is further limited to the caller's organisation (section 3). "Gateway" is the SMS/USSD provider with the path secret.
@@ -1732,6 +1850,10 @@ Gateway: Africa's Talking (sandbox for the hackathon). Callbacks are authenticat
 | AUD-01 export | — | — | — | — | — | — | Y | — |
 | AUD-01 verify | — | — | — | — | — | Y | Y | — |
 | SMS-01, USSD-01 | — | — | — | — | — | — | — | Y |
+| CHK-01, CHK-02 | Y | Y | Y | Y | Y | Y | Y | — |
+| NOT-01, 02, 03, 06 | — | — | — | — | — | Y | — | — |
+| NOT-04, NOT-05 | — | — | Y | — | — | — | — | — |
+| AREA-01 | — | — | Y | — | — | — | — | — |
 | SIM-01 | Y | Y | Y | Y | Y | Y | Y | — |
 
 A staff account with several roles has the union of their rows, except that `org_admin` cannot be combined with any other role.
@@ -1763,6 +1885,7 @@ Limits are per organisation where an actor exists, otherwise per IP or per phone
 | ADM-01 | 2,000 codes per day per organisation |
 | AUD-01 export | 10 per hour per organisation |
 | SMS-01, USSD-01 | 10 reports and 30 commands per hour per phone |
+| CHK-02 | 10 per hour per IP and per device token |
 | SIM-01 | 60 requests per 10 min, 10 reports per hour per browser session |
 | All other staff reads | 600/min per user |
 
@@ -1854,4 +1977,5 @@ The session and role rules still apply. Unsafe session requests require the CSRF
 
 ## Changelog
 
+- 2026-12-10. Added polling-unit positions (REF-01), photo place and time checks (MED-01, CASE-01), the receipt's public-totals answer (REP-06), the reporter-position red line, and the rumour check, notice and area routes.
 - 2026-11-24. Initial submission reference. Labels reflect the base and open pull requests listed above.

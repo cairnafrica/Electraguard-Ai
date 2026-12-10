@@ -66,7 +66,7 @@ Released with the repository under its MIT licence (`LICENSE`).
 # Dataset 3: Reference Areas (900 units)
 
 ## Composition
-`data/reference/official-synthetic-areas.json` holds the same 900 synthetic polling units grouped as 20 states, 3 LGAs per state, wards and units. It is loaded into the reference tables by `python backend/manage.py load_reference_areas` and used for place search, validation, check-ins and coverage. `data/reference/synthetic-areas.json` is a smaller fixture for tests. The bundled data has no coordinates.
+`data/reference/official-synthetic-areas.json` holds the same 900 synthetic polling units grouped as 20 states, 3 LGAs per state, wards and units. It is loaded into the reference tables by `python backend/manage.py load_reference_areas` and used for place search, validation, check-ins and coverage. `data/reference/synthetic-areas.json` is a smaller fixture for tests. Since release 2026-12-10.1 each polling unit also has a synthetic position, placed in rings around the real capital of its state (seed 20261210). They exist so the demo can show "polling units near me" and the photo place check; they are not where any real polling unit is. A polling-unit position is a public building, never a person.
 
 State names are real; LGA and ward names are invented labels (`data/synthetic/DATA_DICTIONARY.md`). The national totals quoted elsewhere (774 LGAs, 176,846 polling units) are INEC's and are not part of this data.
 
