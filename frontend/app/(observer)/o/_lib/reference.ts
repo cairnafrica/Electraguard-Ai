@@ -11,6 +11,7 @@ import { api, downloadJson, getWithRetry } from "../../../../lib/api/client";
 import type { AreaIndexResponse, StateAreasResponse } from "../../../../lib/api/types";
 import { get, idbAvailable, put } from "../../../../lib/drafts/db";
 import type { StateListStatus } from "../../../../ui";
+import { nearestState, nearestUnits, SUGGEST_LIMIT_KM, type NearbyUnit, type Point } from "../../../../lib/geo";
 
 type Cached<T> = { key: string; etag: string | null; data: T; saved_at: number };
 
@@ -21,6 +22,12 @@ async function cached<T>(key: string): Promise<Cached<T> | undefined> {
   } catch {
     return undefined;
   }
+}
+
+/** One state's list as stored on this phone, without touching the network. */
+export async function cachedState(stateCode: string | null): Promise<StateAreasResponse | undefined> {
+  if (!stateCode) return undefined;
+  return (await cached<StateAreasResponse>(`state:${stateCode}`))?.data;
 }
 
 export async function loadIndex(): Promise<AreaIndexResponse | null> {
@@ -69,6 +76,21 @@ async function storeState(stateCode: string, version: string | undefined): Promi
     return true;
   }
   return Boolean(stored);
+}
+
+/**
+ * Polling units near a position, for the "near me" button. The position is used here and dropped:
+ * it is not stored, logged or sent. Downloads the nearest state's list if the phone does not have it.
+ */
+export async function unitsNear(point: Point): Promise<{ state: StateAreasResponse; units: NearbyUnit[] } | null> {
+  const index = await loadIndex();
+  const nearest = index ? nearestState(index.states, point) : null;
+  if (!nearest) return null;
+  if (!(await storeState(nearest.state_code, nearest.version).catch(() => false))) return null;
+  rememberState(nearest.state_code);
+  const state = await cachedState(nearest.state_code);
+  if (!state) return null;
+  return { state, units: nearestUnits(state, point).filter((unit) => unit.km <= SUGGEST_LIMIT_KM) };
 }
 
 let prefetching: Promise<void> | null = null;

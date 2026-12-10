@@ -176,6 +176,39 @@ class PhotoUploadTests(TestCase):
         detail = self.client.get(self.report_path).json()
         self.assertEqual(detail["media"], [info])
 
+    def test_photo_position_becomes_a_coarse_answer_and_is_not_kept(self):
+        from reference.models import KnownPollingUnit
+
+        from .test_photo_checks import photo
+
+        KnownPollingUnit.objects.create(code="SIM-MEDIA-1", latitude=12.0022, longitude=8.5920)
+        Report.objects.filter(pk=self.report.pk).update(polling_unit_code="SIM-MEDIA-1")
+        taken = timezone.localtime(self.report.occurred_at, timezone.get_fixed_timezone(60))
+        self.raw = photo((12.004, 8.594), taken.strftime("%Y:%m:%d %H:%M:%S"))
+        url = self.upload_url()
+        self.assertEqual(self.upload(url).status_code, 200)
+        self.assertEqual(self.complete(url).status_code, 201)
+        item = MediaItem.objects.get()
+        self.assertEqual((item.place_check, item.time_check), ("at_unit", "same_day"))
+        # Only the band is stored: no field of the item holds the position.
+        stored = " ".join(str(getattr(item, f.attname)) for f in MediaItem._meta.concrete_fields)
+        self.assertNotIn("12.004", stored)
+        self.assertNotIn("8.594", stored)
+        # The citizen-facing description does not carry the check; the reviewer's case does.
+        self.assertNotIn("place_check", self.client.get(self.report_path).json()["media"][0])
+
+    def test_phone_answer_is_kept_when_the_photo_has_no_metadata(self):
+        clean = BytesIO()
+        Image.new("RGB", (6, 6), "red").save(clean, format="JPEG")
+        self.raw = clean.getvalue()
+        self.assertEqual(self.start(place_check="near_enough").status_code, 422)
+        self.assertEqual(self.start(time_check=7).status_code, 422)
+        url = self.upload_url(place_check="nearby", time_check="other_day")
+        self.assertEqual(self.upload(url).status_code, 200)
+        self.assertEqual(self.complete(url).status_code, 201)
+        item = MediaItem.objects.get()
+        self.assertEqual((item.place_check, item.time_check), ("nearby", "other_day"))
+
     def test_png_reencoding_and_hash_dedupe(self):
         raw = BytesIO()
         metadata = PngImagePlugin.PngInfo()

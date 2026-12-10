@@ -1359,6 +1359,37 @@
   margin-top: calc(var(--s-3) * -1);
 }
 
+/* Polling units near the phone: worked out on the phone, nothing sent. */
+.nearMe {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.nearHint {
+  margin: 0;
+  color: var(--ink-2);
+  font: var(--t-small);
+  font-size: max(0.875rem, calc(var(--t-base-size) - 0.125rem));
+  line-height: 1.45;
+}
+
+.nearList {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nearKm {
+  flex: none;
+  color: var(--ink-2);
+  font: var(--t-small);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 /* Today's unit from the Arrival stage: one tap fills the place. */
 .todayCard {
   display: flex;

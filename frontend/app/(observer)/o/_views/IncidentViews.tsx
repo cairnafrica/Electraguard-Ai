@@ -309,10 +309,74 @@ export type WhereViewProps = Common & {
   error: boolean;
   /** The unit the Arrival stage recorded today, pinned above the search. */
   useToday?: { label: string; code: string; selected: boolean; onUse: () => void } | null;
+  /** Polling units near the phone's position, worked out on the phone. Absent where the browser has no location. */
+  nearMe?: NearMe | null;
   onContinue: () => void;
 };
 
-export function WhereView({ picker, summary, error, useToday, onContinue, ...shell }: WhereViewProps) {
+export type NearMeState = "idle" | "finding" | "found" | "none" | "denied" | "unavailable";
+export type NearMe = {
+  state: NearMeState;
+  units: Array<{ code: string; name: string; area: string; km: number }>;
+  selectedCode: string | null;
+  onFind: () => void;
+  onPick: (code: string) => void;
+};
+
+function distanceLabel(km: number, t: ReturnType<typeof useT>): string {
+  if (km < 1) return t("o07.near.metres", { n: Math.max(50, Math.round((km * 1000) / 50) * 50) });
+  return t("o07.near.km", { n: km < 10 ? Math.round(km * 10) / 10 : Math.round(km) });
+}
+
+function NearMePanel({ nearMe }: { nearMe: NearMe }) {
+  const t = useT();
+  const { state, units } = nearMe;
+  return (
+    <section className={styles.nearMe} aria-label={t("o07.near.title")} data-testid="o07-near">
+      {state !== "found" ? (
+        <Button variant="secondary" block onClick={nearMe.onFind} disabled={state === "finding"} data-testid="o07-near-find">
+          <PlaceIcon size={20} aria-hidden="true" />
+          {state === "finding" ? t("o07.near.finding") : t("o07.near.find")}
+        </Button>
+      ) : null}
+      <p className={styles.nearHint} role={state === "idle" || state === "finding" || state === "found" ? undefined : "status"}>
+        {state === "denied"
+          ? t("o07.near.denied")
+          : state === "unavailable"
+            ? t("o07.near.unavailable")
+            : state === "none"
+              ? t("o07.near.none")
+              : t("o07.near.hint")}
+      </p>
+      {state === "found" ? (
+        <ul className={styles.nearList} aria-label={t("o07.near.title")} data-testid="o07-near-list">
+          {units.map((unit) => (
+            <li key={unit.code}>
+              <button
+                type="button"
+                className={styles.todayCard}
+                aria-pressed={nearMe.selectedCode === unit.code}
+                onClick={() => nearMe.onPick(unit.code)}
+                data-testid="o07-near-unit"
+              >
+                <span className={styles.todayText}>
+                  <span className={styles.todayName}>{unit.name}</span>
+                  <span className={styles.todayCode}>{unit.area} · {unit.code}</span>
+                </span>
+                <span className={styles.nearKm}>{distanceLabel(unit.km, t)}</span>
+                <span className={styles.todayTick} aria-hidden="true">
+                  {nearMe.selectedCode === unit.code ? <CheckIcon size={18} /> : null}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </section>
+  );
+}
+
+export function WhereView({ picker, summary, error, useToday, nearMe, onContinue, ...shell }: WhereViewProps) {
   const t = useT();
   return (
     <StepShell
@@ -351,6 +415,7 @@ export function WhereView({ picker, summary, error, useToday, onContinue, ...she
           </span>
         </button>
       ) : null}
+      {nearMe ? <NearMePanel nearMe={nearMe} /> : null}
       <PollingUnitPicker {...picker} error={error ? t("o07.error") : undefined} selected={summary ? t("o07.selected", { place: summary }) : ""} />
     </StepShell>
   );

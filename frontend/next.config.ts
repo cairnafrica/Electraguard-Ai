@@ -24,6 +24,12 @@ const config: NextConfig = {
         headers: SECURITY_HEADERS,
       },
       {
+        // The Where step's "Find polling units near me" asks for the phone's position, used on the phone only.
+        // Location stays off on every other page. A later rule with the same key replaces the one above.
+        source: "/o/new/:path*",
+        headers: [{ key: "Permissions-Policy", value: "camera=(self), geolocation=(self)" }],
+      },
+      {
         source: "/workspace/:path*",
         headers: [{ key: "Cache-Control", value: "private, no-store" }],
       },

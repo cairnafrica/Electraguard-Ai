@@ -344,6 +344,7 @@ async function sendMedia(itemId: string, mediaId: string) {
         sha256: media.sha256,
         duration_ms: media.duration_ms,
         ...(media.kind === "audio" ? {} : { blur_faces: media.blur_faces }),
+        ...(media.kind === "photo" ? (media.checks ?? {}) : {}),
         client_media_id: media.client_media_id,
       },
       idempotency_key: media.start_key,

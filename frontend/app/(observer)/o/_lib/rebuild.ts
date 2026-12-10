@@ -46,6 +46,7 @@ export function itemToDraft(item: OutboxItem): IncidentDraft | null {
       blob_key: media.blob_key,
       name: media.name,
       blurred_on_phone: media.blurred_on_phone,
+      ...(media.photo_check ? { photo_check: media.photo_check } : {}),
     })),
     ...(item.receipt_secret ? { receipt_secret: item.receipt_secret } : {}),
     related_report_id: body.related_report_id ?? null,

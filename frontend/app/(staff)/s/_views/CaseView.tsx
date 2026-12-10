@@ -473,6 +473,26 @@ function EvidenceItem({ media, onViewUnblurred }: { media: CaseMedia; onViewUnbl
             </li>
           ))}
         </ul>
+        {media.kind === "photo" && (media.place_check || media.time_check) ? (
+          <div className={styles.transcript} data-testid={`s03-photo-check-${media.id}`}>
+            <p className={styles.evidenceKind}>{t("s03.evidence.fileSays")}</p>
+            <ul className={styles.checks}>
+              {media.place_check ? (
+                <li data-ok={media.place_check === "at_unit" ? "" : undefined}>
+                  {media.place_check === "at_unit" ? <CheckIcon size={16} /> : <StatusShape tone="attn" size={14} />}
+                  <span>{t(`s03.evidence.place.${media.place_check}`)}</span>
+                </li>
+              ) : null}
+              {media.time_check ? (
+                <li data-ok={media.time_check === "same_day" ? "" : undefined}>
+                  {media.time_check === "same_day" ? <CheckIcon size={16} /> : <StatusShape tone="attn" size={14} />}
+                  <span>{t(`s03.evidence.time.${media.time_check}`)}</span>
+                </li>
+              ) : null}
+            </ul>
+            <p>{t("s03.evidence.fileSaysNote")}</p>
+          </div>
+        ) : null}
         {media.transcript ? (
           <div className={styles.transcript}>
             <p className={styles.evidenceKind}>{t("s03.evidence.transcript")}</p>

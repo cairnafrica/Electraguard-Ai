@@ -191,7 +191,7 @@ Limits on the phone (plan 4.6): 20 queued reports, 150 MB of media. These are cl
 
 ### 1.8 Privacy defaults
 
-- **No GPS anywhere**, in requests, responses or stored files. The finest location on any shared or public surface is the ward.
+- **No reporter position anywhere**, in requests, responses or stored files. The finest location on any shared or public surface is the ward. The phone may use its own position on the device, and only there: O-07 "Find polling units near me" uses it once to rank units and keeps nothing, and O-10 reads a photo's own position and day before removing them, sending only `place_check` and `time_check` (MED-01). A photo that reaches the server with its metadata is read once for the same two answers before it is cleaned; the position is never stored or logged. Polling units may carry a position in REF-01: that is where a public building is, not where a person is.
 - Observer-facing responses never contain a staff email or name: staff appear as `"Reviewer"`, `"Moderator"` or `"Coordinator"`.
 - Responses about reports carry `Cache-Control: private, no-store`. The app keeps no copy of a received report's text or media on the phone after the server confirms it (plan 2.4), unless the observer turns on "Keep copies on this phone" in O-20 (stored locally, never sent).
 - Logs never contain report text, message text, media, PINs, receipt secrets, phone numbers or observer codes in clear (observer codes are logged as an HMAC).
@@ -444,10 +444,12 @@ Template for each: **Status** · **Screens** · **Auth** · request · responses
     "dataset_version": "2026-11-20.1",
     "source": "synthetic",
     "states": [
-      { "state_code": "KN", "name": "Kano", "lga_count": 44, "unit_count": 412, "version": "2026-11-20.1", "bytes_gzip": 18234 }
+      { "state_code": "KN", "name": "Kano", "lga_count": 44, "unit_count": 412, "version": "2026-11-20.1", "bytes_gzip": 18234,
+        "center": [12.0022, 8.592] }
     ]
   }
   ```
+- `center` (optional) is the middle of the state's unit positions, present when the release gives positions. The phone uses it to choose which state to download for "near me" without downloading every state.
 - **state 200** (arrays keep it small; names are as officially written, not translated):
   ```json
   {
@@ -459,12 +461,14 @@ Template for each: **Status** · **Screens** · **Auth** · request · responses
         "lga_code": "KN-04", "name": "Dala",
         "wards": [
           { "ward_code": "KN-04-07", "name": "Kantudu",
-            "units": [ ["KN-04-07-012", "Kantudu Primary School I"], ["KN-04-07-013", "Kantudu Primary School II"] ] }
+            "units": [ ["KN-04-07-012", "Kantudu Primary School I"], ["KN-04-07-013", "Kantudu Primary School II"] ],
+            "positions": [ [12.0151, 8.5023], [12.0163, 8.5031] ] }
         ]
       }
     ]
   }
   ```
+- `positions` (optional, per ward) gives `[latitude, longitude]` for each unit, in the same order as `units`. Units stay `[code, name]` pairs so older clients are unaffected. The bundled national release has synthetic positions around each state capital; they are for the demo, not for finding a real polling unit.
 - **304** when `If-None-Match` matches. **404 not_found** for an unknown state.
 - **Offline:** the service worker stores the index and the states the observer chose (or the organisation's coverage area from AUTH-07 → ADM-04). The picker searches locally. A report made with an older list version is still accepted if the code exists in any version the server knows; a code unknown to every version gets `unknown_area`.
 - `source` is `"synthetic"` for the hackathon data and is shown as a footnote on S-05.
@@ -754,7 +758,11 @@ Originals are deleted after the re-encode. `original_sha256` (what the phone dec
 | `sha256` | string | 64 lower-case hex, of the exact bytes to be sent |
 | `duration_ms` | integer \| null | Required for video and audio; ≤ limit |
 | `blur_faces` | boolean | Photo and video only; default `false` |
+| `place_check` | `"at_unit" \| "nearby" \| "far" \| "no_location"` | Photo only, optional. How far from the report's polling unit the photo's own metadata says it was taken: within 1 km, 1–5 km, more than 5 km, or no position in the file. Worked out on the phone before the metadata is removed |
+| `time_check` | `"same_day" \| "other_day" \| "no_time"` | Photo only, optional. Whether the photo's own date (West Africa Time) is the report's day |
 | `client_media_id` | string | ≤ 64; the outbox's local id, echoed back so the phone matches items |
+
+The server keeps `place_check` and `time_check` on the saved photo and shows them to reviewers only (CASE-01 `media[]`), labelled as read from a file the sender controls. If the uploaded file still has a position or date, the server's own answer for that check replaces the phone's.
 
 - **201 created** (and **200** with the same body on replay, with `received_bytes` showing the current progress, so a lost response loses nothing):
   ```json
@@ -1144,7 +1152,8 @@ Discussion member labels are observer codes only. Posts are text only. No report
     "checklist": null,
     "result_sheet": null,
     "media": [
-      { "id": "c9f1…", "kind": "video", "status": "ready", "size_bytes": 8123456, "duration_ms": 41000, "sha256": "9f2c…", "original_sha256": "4be1…", "integrity_verified": true, "exif_removed": true, "blurred": true, "transcript": null, "created_at": "2026-12-05T09:16:02+01:00" }
+      { "id": "c9f1…", "kind": "video", "status": "ready", "size_bytes": 8123456, "duration_ms": 41000, "sha256": "9f2c…", "original_sha256": "4be1…", "integrity_verified": true, "exif_removed": true, "blurred": true, "transcript": null, "place_check": null, "time_check": null, "created_at": "2026-12-05T09:16:02+01:00" },
+      { "id": "d2a7…", "kind": "photo", "status": "ready", "size_bytes": 412345, "duration_ms": null, "sha256": "7c1e…", "original_sha256": "a90b…", "integrity_verified": true, "exif_removed": true, "blurred": true, "transcript": null, "place_check": "at_unit", "time_check": "same_day", "created_at": "2026-12-05T09:16:40+01:00" }
     ],
     "pending_uploads": [ { "id": "0a7e…", "kind": "audio", "size_bytes": 812345, "received_bytes": 262144 } ],
     "suggestions": {

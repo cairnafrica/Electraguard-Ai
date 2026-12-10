@@ -31,6 +31,12 @@ class SeedDemoDayTests(TestCase):
             call_command("seed_demo_day", signins_file=signins, quiet=True, stdout=out)
             self.assertIn("(counted in the public totals)", out.getvalue())
             self.assertIn("(being reviewed)", out.getvalue())
+            # Seeded photos carry camera metadata, so reviewers see the photo check; the cleaned files have none.
+            from reports.models import MediaItem
+
+            checks = set(MediaItem.objects.values_list("place_check", flat=True))
+            self.assertIn("at_unit", checks)
+            self.assertFalse(MediaItem.objects.filter(place_check="").exists())
             data = json.loads(signins.read_text())
             self.assertEqual(len(data["staff"]), 6)
             self.assertEqual(len(data["observers"]), 12)

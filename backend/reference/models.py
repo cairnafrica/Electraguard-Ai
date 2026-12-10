@@ -19,6 +19,10 @@ class AreaDataset(models.Model):
 
 class KnownPollingUnit(models.Model):
     code = models.CharField(max_length=128, primary_key=True)
+    # Where the unit is, from the newest release that gives a position. Used only to check how far a
+    # photo was taken from the unit; a reporter's own position is never stored.
+    latitude = models.FloatField(null=True)
+    longitude = models.FloatField(null=True)
 
 
 def polling_unit_exists(code):

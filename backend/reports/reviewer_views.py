@@ -319,6 +319,7 @@ def describe_case_media(request, report):
         media.append({
             **describe_media(item), "sha256": item.sha256 or None, "original_sha256": item.original_sha256,
             "integrity_verified": True, "transcript": describe_transcript(item),
+            "place_check": item.place_check or None, "time_check": item.time_check or None,
         })
     return media
 

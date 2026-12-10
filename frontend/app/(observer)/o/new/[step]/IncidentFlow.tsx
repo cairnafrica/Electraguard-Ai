@@ -7,7 +7,7 @@
  */
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { isoWithOffset } from "../../../../../lib/api/client";
 import { STEPS, useDraft, type DraftHandle, type IncidentDraft, type StepId } from "../../../../../lib/drafts";
 import { useLocale, useT } from "../../../../../lib/i18n/client";
@@ -28,7 +28,8 @@ import { useFocusTitle, useNetwork } from "../../_lib/network";
 import { looksLikeName, textHash } from "../../_lib/name-check";
 import { itemToDraft } from "../../_lib/rebuild";
 import { useChecklistDay, watDay } from "../../_lib/checklist";
-import { useReference } from "../../_lib/reference";
+import { unitsNear, useReference } from "../../_lib/reference";
+import type { NearbyUnit } from "../../../../../lib/geo";
 import { CitizenIntroView } from "../../_views/StartViews";
 import { correctedNow, useObserverSession, usingNetworkTime } from "../../_lib/session";
 import {
@@ -42,6 +43,7 @@ import {
   type CheckStatus,
   type DescribeError,
   DescribeView,
+  type NearMeState,
 } from "../../_views/IncidentViews";
 import { EvidenceStep, useMediaPreviews } from "./EvidenceStep";
 
@@ -315,6 +317,39 @@ function DangerStep({ handle, nav, shell }: StepProps) {
 
 /* ---------- O-07 ---------- */
 
+/**
+ * "Find polling units near me": asks the browser for one position, finds the nearest units on the phone and
+ * forgets the position. Nothing about it is written to the draft except the unit the person then picks.
+ */
+const noSubscribe = () => () => undefined;
+
+function useNearMe() {
+  const [state, setState] = useState<NearMeState>("idle");
+  const [units, setUnits] = useState<NearbyUnit[]>([]);
+  // Known only in the browser; the server render (and hydration) shows no button.
+  const supported = useSyncExternalStore(
+    noSubscribe,
+    () => "geolocation" in navigator,
+    () => false,
+  );
+  const find = useCallback(() => {
+    if (!supported) return;
+    setState("finding");
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const point = [position.coords.latitude, position.coords.longitude] as const;
+        void unitsNear(point).then((found) => {
+          setUnits(found?.units ?? []);
+          setState(found && found.units.length ? "found" : "none");
+        }, () => setState("unavailable"));
+      },
+      (failure) => setState(failure.code === failure.PERMISSION_DENIED ? "denied" : "unavailable"),
+      { enableHighAccuracy: false, timeout: 15_000, maximumAge: 60_000 },
+    );
+  }, [supported]);
+  return { supported, state, units, find };
+}
+
 function WhereStep({ handle, nav, shell, observer }: StepProps & { observer: string | null }) {
   const draft = handle.draft;
   const place = draft?.place;
@@ -330,6 +365,7 @@ function WhereStep({ handle, nav, shell, observer }: StepProps & { observer: str
     unknown_unit: Boolean(place?.unknown_unit),
   };
   const complete = Boolean(value.polling_unit_code || (value.ward_code && value.unknown_unit));
+  const near = useNearMe();
   return (
     <WhereView
       {...shell}
@@ -356,6 +392,32 @@ function WhereStep({ handle, nav, shell, observer }: StepProps & { observer: str
       }}
       summary={complete ? (place?.label ?? null) : null}
       error={error}
+      nearMe={
+        near.supported
+          ? {
+              state: near.state,
+              units: near.units.map((unit) => ({ code: unit.code, name: unit.name, area: `${unit.ward_name}, ${unit.lga_name}`, km: unit.km })),
+              selectedCode: value.polling_unit_code,
+              onFind: near.find,
+              onPick: (code) => {
+                const unit = near.units.find((u) => u.code === code);
+                if (!unit) return;
+                setError(false);
+                handle.update({
+                  place: {
+                    state_code: unit.state_code,
+                    lga_code: unit.lga_code,
+                    ward_code: unit.ward_code,
+                    polling_unit_code: unit.code,
+                    unknown_unit: false,
+                    label: `${unit.name}, ${unit.ward_name}, ${unit.lga_name}`,
+                    ward_name: unit.ward_name,
+                  },
+                });
+              },
+            }
+          : null
+      }
       useToday={
         todayUnit
           ? {

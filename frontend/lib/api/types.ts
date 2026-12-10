@@ -338,6 +338,8 @@ export interface AreaIndexResponse {
     unit_count: number;
     version: string;
     bytes_gzip: number;
+    /** Middle of the state's units, when the release gives positions; lets the phone pick a state from GPS. */
+    center?: [number, number];
   }>;
 }
 
@@ -357,7 +359,8 @@ export interface StateAreasResponse {
   lgas: Array<{
     lga_code: LgaCode;
     name: string;
-    wards: Array<{ ward_code: WardCode; name: string; units: PollingUnitTuple[] }>;
+    /** positions: optional [latitude, longitude] per unit, in the same order as units. */
+    wards: Array<{ ward_code: WardCode; name: string; units: PollingUnitTuple[]; positions?: Array<[number, number]> }>;
   }>;
 }
 
@@ -676,6 +679,9 @@ export interface UploadStartRequest {
   sha256: Sha256Hex;
   duration_ms: number | null;
   blur_faces?: boolean;
+  /** Photos only: worked out on the phone from the photo's own metadata, which is then removed. */
+  place_check?: "at_unit" | "nearby" | "far" | "no_location";
+  time_check?: "same_day" | "other_day" | "no_time";
   client_media_id: string;
 }
 
@@ -1026,6 +1032,9 @@ export interface CaseMedia extends MediaSummary {
   original_sha256: Sha256Hex;
   integrity_verified: boolean;
   transcript: { text: string; language: Language | null; method: string } | null;
+  /** Photos: how far from the chosen unit, and on which day, the photo says it was taken. Never a position. */
+  place_check?: "at_unit" | "nearby" | "far" | "no_location" | null;
+  time_check?: "same_day" | "other_day" | "no_time" | null;
 }
 
 export interface PendingUpload {

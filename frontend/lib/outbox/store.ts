@@ -7,6 +7,7 @@ import { uuidv4 } from "../api/client";
 import type { IncidentCreateRequest } from "../api/types";
 import { atomically, getAll, idbAvailable, put } from "../drafts/db";
 import type { IncidentDraft } from "../drafts";
+import { photoCheckFields } from "../geo";
 import type { OutboxItem, OutboxMedia, OutboxSnapshot, PauseReason, ReceivedEntry } from "./types";
 
 /** Phone limits (plan 4.6, contract 1.7). */
@@ -204,6 +205,7 @@ export async function enqueueDraft(draft: IncidentDraft, deviceSavedAt: string):
       next_at: 0,
       hash_retry: false,
       server_status: null,
+      ...(media.kind === "photo" ? { checks: photoCheckFields(media.photo_check, draft.place.polling_unit_code, draft.occurred_at) } : {}),
     })),
     summary: {
       category_observer: draft.category_observer,

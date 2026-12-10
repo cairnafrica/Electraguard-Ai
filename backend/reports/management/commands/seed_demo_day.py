@@ -144,6 +144,36 @@ def draw_photo(seed):
     return buffer.getvalue()
 
 
+def camera_metadata(raw, report, seed):
+    """Give a synthetic photo the position and time a phone camera would write, so the photo check has
+    something to read. Most are taken at the unit; a few a little away, or with no position at all."""
+    from io import BytesIO
+
+    from PIL import Image
+
+    from reports.photo_checks import WAT, unit_position
+
+    unit = unit_position(report.polling_unit_code)
+    exif = Image.Exif()
+    kind = seed % 7
+    if unit is not None and kind != 6:
+        shift = 0.002 if kind < 5 else 0.025  # about 250 m, or about 3 km
+        lat, lng = unit[0] + shift, unit[1] - shift / 2
+
+        def dms(value):
+            value = abs(value)
+            degrees, minutes = int(value), int((abs(value) - int(value)) * 60)
+            return (float(degrees), float(minutes), round(((value - degrees) * 60 - minutes) * 60, 3))
+
+        exif[0x8825] = {1: "N" if lat >= 0 else "S", 2: dms(lat), 3: "E" if lng >= 0 else "W", 4: dms(lng)}
+    if report.occurred_at is not None:
+        exif[0x8769] = {0x9003: report.occurred_at.astimezone(WAT).strftime("%Y:%m:%d %H:%M:%S")}
+    with Image.open(BytesIO(raw)) as image:
+        out = BytesIO()
+        image.save(out, format="JPEG", quality=90, exif=exif)
+    return out.getvalue()
+
+
 class Command(BaseCommand):
     help = "Seed a full synthetic polling-day story in Kano for demonstrations (idempotent)."
 
@@ -422,6 +452,7 @@ class Command(BaseCommand):
     def create_report(self, spec):
         from reports.models import MediaItem, Report, ReviewEvent
         from reports.media_storage import photo_key, storage
+        from reports.photo_checks import check_photo
         from reports.photo_processing import clean_photo
         from reports.result_checks import check_result_sheet
         from reports.v1_views import persist_report
@@ -509,11 +540,13 @@ class Command(BaseCommand):
             clock.due_at = sent + timedelta(minutes=clock.target_minutes)
             clock.save(update_fields=["started_at", "due_at"])
         if spec.get("photo"):
-            raw = draw_photo(report.pk.int)
+            raw = camera_metadata(draw_photo(report.pk.int), report, report.pk.int)
+            place_check, time_check = check_photo(raw, report.polling_unit_code, report.occurred_at)
             cleaned, blurred = clean_photo(raw, "image/jpeg", True)
             media = MediaItem.objects.create(
                 report=report, organisation_id=INITIAL_ORGANISATION, purpose="evidence", size_bytes=len(cleaned),
                 original_sha256=sha256(raw).hexdigest(), sha256=sha256(cleaned).hexdigest(), blurred=blurred,
+                place_check=place_check, time_check=time_check,
             )
             storage().write(photo_key(INITIAL_ORGANISATION, media.pk), cleaned)
         report.refresh_from_db()
