@@ -22,6 +22,7 @@ from .models import CitizenReply, Report, ReviewEvent
 from .v1_views import STATES, missing, persist_report, question_id, withdraw_report
 from .workflow import record_change
 from privacy.redactor import redact, safe_text
+from publicdata.aggregate import public_totals_state
 
 Status = Report.Status
 Action = ReviewEvent.Action
@@ -128,16 +129,19 @@ def receipt_status(request, receipt_code):
     report = public_reports(request).filter(receipt_code=code, observer__isnull=True).annotate(
         last_change=Coalesce(Subquery(events.values("created_at")[:1], output_field=DateTimeField()), "created_at"),
         outcome=Subquery(closed.values("change__outcome")[:1]),
+        closed_at=Subquery(closed.values("created_at")[:1], output_field=DateTimeField()),
     ).first()
     if report is None:
         if limit("enumeration-misses", 999, 3600) is not None and limit("enumeration-alert", 1, 3600) is None:
             LOG.warning("receipt_enumeration")
         return missing()
+    totals, published_at = public_totals_state(report, report.outcome, report.closed_at)
     return JsonResponse({
         "receipt_code": code, "status": STATES[report.status],
         "outcome": report.outcome if report.status == Status.CLOSED else None,
         "has_open_question": report.status == Status.NEEDS_CLARIFICATION,
         "received_on": wat(report.created_at)[:10], "updated_on": wat(report.last_change)[:10],
+        "public_totals": totals, "public_totals_on": wat(published_at)[:10] if published_at else None,
     })
 
 

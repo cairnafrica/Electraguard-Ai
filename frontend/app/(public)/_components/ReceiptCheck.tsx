@@ -11,6 +11,8 @@ import { StatusBadge } from "../../../ui/StatusBadge/StatusBadge";
 import { formatWatDate, normaliseReceiptCode, RECEIPT_CODE_PATTERN, OUTCOME_KEYS, STATUS_EXPLAIN_KEYS } from "../_lib/public";
 import styles from "./receipt.module.css";
 
+const TOTALS = { counted: "p01.totals.counted", next: "p01.totals.next", not_counted: "p01.totals.notCounted" } as const;
+
 export type CheckState =
   | { kind: "idle" }
   | { kind: "checking" }
@@ -105,6 +107,11 @@ export function ReceiptCheck({
             <p className={styles.explain}>{t(STATUS_EXPLAIN_KEYS[state.data.status])}</p>
             {state.data.status === "closed" && state.data.outcome ? (
               <p className={styles.outcome}>{t("p02.check.outcome", { outcome: t(OUTCOME_KEYS[state.data.outcome]) })}</p>
+            ) : null}
+            {state.data.status === "closed" && state.data.public_totals ? (
+              <p className={styles.outcome} data-testid="receipt-totals">
+                {t(TOTALS[state.data.public_totals], { date: state.data.public_totals_on ? formatWatDate(state.data.public_totals_on, tag) : "" })}
+              </p>
             ) : null}
             {state.data.has_open_question ? <p className={styles.question}>{t("p02.check.question")}</p> : null}
             <dl className={styles.dates}>

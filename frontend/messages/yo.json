@@ -172,7 +172,8 @@
       "waitingCode": "Ó ń dúró de kóòdù tuntun",
       "needsAttention": "Ó nílò àfiyèsí rẹ",
       "needsAttentionHint": "A kò tíì lè gbà á. Ṣí i, tún ohun tí a fi àmì sí ṣe, kí o sì tún fi ránṣẹ́.",
-      "label": "Ìtẹ̀síwájú ìròyìn"
+      "label": "Ìtẹ̀síwájú ìròyìn",
+      "inTotals": "Wà nínú àpapọ̀ gbangba"
     },
     "statusShort": {
       "received": "A ti gbà á",
@@ -1010,7 +1011,12 @@
       "withdrawn": "A ti fà ìròyìn yìí sẹ́yìn."
     },
     "sms": "O kò ní fóònù olóye? Fi STATUS àti kóòdù rẹ ránṣẹ́ sí {shortCode}.",
-    "checkCode": "Ṣàyẹ̀wò {code}"
+    "checkCode": "Ṣàyẹ̀wò {code}",
+    "totals": {
+      "counted": "A ti kà á mọ́ àpapọ̀ tí a yẹ̀wò tí a tẹ̀jáde ní {date}. A máa ń dá àyípadà kékeré dúró títí ìròyìn yóò fi pọ̀ tó, kí ẹnikẹ́ni má baà mọ ìròyìn rẹ.",
+      "next": "Àyẹ̀wò ti parí. A ó kà á mọ́ àpapọ̀ tí a ó tẹ̀jáde tókàn.",
+      "notCounted": "Àyẹ̀wò ti parí. Ìròyìn yìí kò sí lára àpapọ̀ gbangba."
+    }
   },
   "staff": {
     "nav": {

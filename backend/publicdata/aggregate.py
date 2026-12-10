@@ -309,3 +309,42 @@ def combined(snapshots):
             for hour in sorted(set().union(*timelines))
         ],
     }
+
+
+def counts_toward_totals(report, outcome):
+    """Whether a closed report meets the same rules build() uses to count it."""
+    details = report.incident_details or {}
+    return (
+        report.status == Report.Status.CLOSED
+        and outcome in Report.Outcome.values
+        and not details.get("simulated")
+        and is_incident(details, getattr(report, "kind", "incident"))
+        and observed_category(details) in CATEGORIES
+        and bool((details.get("area") or {}).get("state_code"))
+        and report.occurred_at is not None
+    )
+
+
+def public_totals_state(report, outcome, closed_at):
+    """REP-06: is this report in the published reviewed totals?
+
+    Returns (state, published_at) where state is None while the report is open or
+    withdrawn, "not_counted" when it is closed but outside what the totals count,
+    "next" when it qualifies but the published release predates it, and "counted"
+    when the published release includes it.
+    """
+    from .models import Snapshot
+
+    if report.status != Report.Status.CLOSED:
+        return None, None
+    if not counts_toward_totals(report, outcome):
+        return "not_counted", None
+    published = Snapshot.objects.filter(
+        organisation_id=report.organisation_id, status=Snapshot.Status.PUBLISHED,
+    ).only("cutoff", "created_at", "published_at").first()
+    if (
+        published is not None and closed_at is not None
+        and report.occurred_at < published.cutoff and closed_at <= published.created_at
+    ):
+        return "counted", published.published_at
+    return "next", None

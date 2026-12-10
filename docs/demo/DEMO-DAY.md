@@ -2,7 +2,7 @@
 
 This is the order to follow on 15 and 16 December, what to say at each step, what to do if a step fails, and short answers to the questions judges are likely to ask. Start the stack with [RUN-THE-DEMO.md](RUN-THE-DEMO.md) first and go through its pre-demo checklist. Everything shown is synthetic.
 
-> **In plain words:** five scenes, one minute each. A citizen checks a rumour, an observer reports offline, a reviewer decides, a coordinator approves, and the public sees reviewed totals only. If anything breaks, play the recording and keep talking.
+> **In plain words:** five scenes, one minute each. A citizen checks a rumour, an observer reports offline, a reviewer decides, a coordinator approves, and the public sees reviewed totals only. The last scene closes the loop: a citizen's receipt code shows the report counted in those totals. If anything breaks, play the recording and keep talking.
 
 ## Before you go on (morning of the demo)
 
@@ -14,6 +14,7 @@ This is the order to follow on 15 and 16 December, what to say at each step, wha
    3. `/s/queue` as Amina (reviewer)
    4. `/s/rumours` as Ibrahim (coordinator)
    5. `http://localhost:3382/results` (public)
+   6. `http://localhost:3382/status` (citizen receipt check). The seed's summary line "citizen receipts for the loop" gives one code counted in the public totals and one still being reviewed; write both on a card.
 4. Have the recording ready to play full screen: [`docs/media/electraguard-demo.mp4`](../media/electraguard-demo.mp4?raw=true).
 5. Keep `demo-signins.json` closed. Never put it on screen.
 
@@ -26,7 +27,7 @@ This is the order to follow on 15 and 16 December, what to say at each step, wha
 | 1:30 to 2:30 | Observer reports offline | In the observer window turn the network off (browser tools), file a short report with a photo, show it waiting in the outbox, turn the network on, show it sent. | "Observers sign in with a code and PIN, not a name. The report is saved on the phone and sent once there is signal. A retry can never create a second copy." |
 | 2:30 to 3:30 | Reviewer decides | Open Amina's showcase case. Point at the tokens where the name and phone number were. Accept or correct the suggested category. | "The reviewer never sees the name or number; they were replaced before the case reached the queue. The category is a suggestion with its reasons; the reviewer accepts or corrects it, and every decision is in a hash-chained audit record." |
 | 3:30 to 4:15 | Coordinator approves | As Ibrahim, approve the "ballot papers" answer Ngozi drafted. | "No rumour answer and no safety notice goes out on one person's word. A second coordinator must approve it." |
-| 4:15 to 5:00 | Public sees reviewed totals | `/results` | "The public sees totals by state, type and hour, at least an hour old, with any number below 5 hidden so no single report or observer can be picked out. Reviewed observations only, not official results, independent of INEC." Close: "Tested on synthetic data, with 431 backend tests, 36 browser tests and security scans on every change. Not yet tested with users in the field; that is our next step." |
+| 4:15 to 5:00 | Public sees reviewed totals, and the loop closes | `/results`, then on `/status` type the "counted" receipt code from your card. | "The public sees totals by state, type and hour, at least an hour old, with any number below 5 hidden so no single report or observer can be picked out. Reviewed observations only, not official results, independent of INEC. And the person who reported can see the end of the road: received, reviewed, closed, and counted in the totals published today. One report never moves a visible number on its own, so nobody can work out which one is theirs." Close: "Tested on synthetic data, with 431 backend tests, 36 browser tests and security scans on every change. Not yet tested with users in the field; that is our next step." |
 
 ## If a step fails
 
@@ -34,6 +35,7 @@ This is the order to follow on 15 and 16 December, what to say at each step, wha
 - **The check gives "not checked yet" for the Hausa question:** the model folder is not set. Type the English claim `Voting has been moved to Saturday in Kano` instead and say the five-language matching needs the model download.
 - **The observer report stays in the outbox:** the network is still off in the browser tools, or the backend stopped. Show the outbox; that is the offline point anyway.
 - **The six-digit code is rejected:** sign in before you go on stage and keep the tabs open.
+- **The receipt shows "will be counted in the next published totals":** the published release is older than the review. Say so plainly; it is the honest state. The hourly release picks it up.
 - **No projector or no laptop:** play the recording from a phone and narrate.
 
 ## Answers to likely questions, by criterion

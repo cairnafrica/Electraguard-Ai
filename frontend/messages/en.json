@@ -171,7 +171,8 @@
       "waitingCode": "Waiting for a new code",
       "needsAttention": "Needs your attention",
       "needsAttentionHint": "We could not accept it yet. Open it, fix what is marked, and send again.",
-      "label": "Report progress"
+      "label": "Report progress",
+      "inTotals": "In public totals"
     },
     "statusShort": {
       "received": "Received",
@@ -1009,7 +1010,12 @@
       "withdrawn": "This report was withdrawn."
     },
     "sms": "No smartphone? Send STATUS and your code to {shortCode}.",
-    "checkCode": "Check {code}"
+    "checkCode": "Check {code}",
+    "totals": {
+      "counted": "Counted in the reviewed totals published on {date}. Small changes are held back until there are enough reports, so no one can pick out your report.",
+      "next": "Review is finished. It will be counted in the next published totals.",
+      "notCounted": "Review is finished. This report is not part of the public totals."
+    }
   },
   "staff": {
     "nav": {

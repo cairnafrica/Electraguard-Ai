@@ -172,7 +172,8 @@
       "waitingCode": "Ana jiran sabuwar lamba",
       "needsAttention": "Yana buƙatar hankalinka",
       "needsAttentionHint": "Ba mu iya karɓa ba tukuna. Ka buɗe shi, ka gyara abin da aka yi wa alama, sannan ka sake aikawa.",
-      "label": "Ci gaban rahoto"
+      "label": "Ci gaban rahoto",
+      "inTotals": "Cikin jimillar jama'a"
     },
     "statusShort": {
       "received": "An karɓa",
@@ -1010,7 +1011,12 @@
       "withdrawn": "An janye wannan rahoton."
     },
     "sms": "Ba ka da wayar zamani? Aika STATUS da lambarka zuwa {shortCode}.",
-    "checkCode": "Duba {code}"
+    "checkCode": "Duba {code}",
+    "totals": {
+      "counted": "An ƙidaya shi a cikin jimillar da aka duba wadda aka wallafa a ranar {date}. Ana riƙe ƙananan sauye-sauye har sai rahotanni sun isa, don kada wani ya gane rahotonka.",
+      "next": "An gama dubawa. Za a ƙidaya shi a jimillar da za a wallafa ta gaba.",
+      "notCounted": "An gama dubawa. Wannan rahoton ba ya cikin jimillar jama'a."
+    }
   },
   "staff": {
     "nav": {
