@@ -87,6 +87,10 @@ These are options the operator or its partners could consider. None is committed
 
 Any funding should be compatible with the design rules of the project: citizens are not charged, report data is not sold or shared, results are never projected or declared, and the human review steps in [`SAFETY_AND_LIMITATIONS.md`](SAFETY_AND_LIMITATIONS.md) stay in place.
 
+### Sharing reviewed totals with other groups (an idea, not a partnership)
+
+The reviewed, delayed public totals are already published as JSON at `GET /api/v1/public/results` (state, category and hour, at least 60 minutes old, any count below 5 hidden). Groups that already publish election-day statements, such as civil society situation rooms, observer coalitions and fact-checkers, could read those totals next to their own data, or link to the public rumour answers. Only what is already public would be shared: never report text, places finer than a state, or anything about a reporter. **No partnership exists, none is claimed, and none of these groups has been contacted.** Any such arrangement would be the operator's to agree, under its own data protection review.
+
 ## 7. Risks to sustainability
 
 - **No operator takes it on.** The code stays open, but nothing runs. A pilot with one organisation is the next step.
