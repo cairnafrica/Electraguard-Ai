@@ -1,0 +1,728 @@
+/* One polling day, across Nigeria. Ink and paper, one sun accent. The figures and scenes sit on a
+   fixed paper panel in both themes: the renders are inked for a light ground. */
+
+.page {
+  /* The renders' own paper: the page itself in the light theme, a light panel in the dark one. */
+  --nig-ground: #faf8f3;
+  display: grid;
+  gap: var(--s-8);
+  padding-block: var(--s-6) var(--s-8);
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.eyebrow {
+  margin: 0;
+  font: var(--t-eyebrow);
+  letter-spacing: var(--t-eyebrow-tracking);
+  text-transform: uppercase;
+  color: var(--sun-ink);
+}
+
+.title {
+  margin: 0;
+  font: var(--t-display);
+  font-size: clamp(2.5rem, 1.6rem + 4.5vw, 5.25rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  max-width: 14ch;
+  text-wrap: balance;
+}
+
+.lead {
+  margin: 0;
+  max-width: 62ch;
+  font: var(--t-body-lg);
+  color: var(--ink-2);
+}
+
+.small {
+  margin: 0;
+  max-width: 70ch;
+  font: var(--t-small);
+  color: var(--ink-2);
+}
+
+/* Hero */
+.hero {
+  display: grid;
+  gap: var(--s-4);
+}
+
+.line {
+  display: flex;
+  align-items: flex-end;
+  overflow-x: auto;
+  margin-top: var(--s-4);
+  padding: var(--s-4) var(--s-3) 0;
+  background: var(--nig-ground);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  border-bottom: 2px solid var(--fixed-ink);
+  scrollbar-width: thin;
+}
+
+.line img {
+  flex: 0 0 auto;
+  width: clamp(64px, 9vw, 100px);
+  height: auto;
+}
+
+.stops ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stops a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  min-height: 44px;
+  padding: 0 var(--s-3);
+  border: 1px solid var(--rule-control);
+  border-radius: var(--radius-pill);
+  color: var(--ink);
+  font: var(--t-label);
+  text-decoration: none;
+}
+
+.stops a:hover {
+  border-color: var(--ink);
+}
+
+.stopTime {
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+
+.stops a:focus-visible,
+.person:focus-visible,
+.langButton:focus-visible,
+.cta:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: var(--focus-offset);
+  box-shadow: var(--focus-halo);
+}
+
+/* Split-flap clock */
+.clock {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+}
+
+.flap {
+  display: inline-grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 3.5rem;
+  border-radius: 4px;
+  background: var(--slab);
+  color: var(--on-slab);
+  font: var(--t-count);
+  font-size: 2rem;
+  font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 -1.75rem 0 rgb(255 255 255 / 0.06);
+}
+
+.colon {
+  display: inline-grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 3.5rem;
+  font: var(--t-count);
+  font-size: 2rem;
+}
+
+.clock[data-dark] .flap {
+  background: var(--fixed-paper);
+  color: var(--fixed-ink);
+}
+
+/* A stop */
+.stop {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  gap: var(--s-6);
+  padding-top: var(--s-6);
+  border-top: 1px solid var(--rule);
+  scroll-margin-top: 5rem;
+}
+
+.text {
+  position: sticky;
+  top: 6rem;
+  align-self: start;
+  display: grid;
+  gap: var(--s-3);
+}
+
+.place {
+  margin: var(--s-2) 0 0;
+  font: var(--t-display);
+  font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.25rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.peoples {
+  margin: 0;
+  font: var(--t-eyebrow);
+  letter-spacing: var(--t-eyebrow-tracking);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.story {
+  margin: 0;
+  font: var(--t-body-lg);
+  color: var(--ink-2);
+}
+
+.art {
+  display: grid;
+  gap: var(--s-3);
+  align-content: start;
+}
+
+.scene {
+  display: block;
+  width: 100%;
+  height: 120px;
+  background: var(--nig-ground);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  border-bottom: 2px solid var(--fixed-ink);
+  margin-bottom: calc(-1 * var(--s-3));
+}
+
+.ink,
+.soft,
+.dash,
+.river {
+  fill: none;
+  stroke: var(--fixed-ink);
+  stroke-width: 2;
+}
+
+.soft {
+  stroke: #7d6f5c;
+  stroke-width: 2.5;
+}
+
+.dash {
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  opacity: 0.6;
+}
+
+.river {
+  stroke-dasharray: 6 6;
+  opacity: 0.7;
+}
+
+.fill,
+.rock {
+  fill: #ece7dc;
+  stroke: var(--fixed-ink);
+  stroke-width: 2;
+}
+
+.canoe {
+  fill: #45413a;
+  stroke: var(--fixed-ink);
+  stroke-width: 2;
+}
+
+
+/* The queue */
+.picker {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.queue {
+  order: -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3) var(--s-1);
+  margin: 0;
+  padding: var(--s-4) var(--s-2) var(--s-3);
+  list-style: none;
+  background: var(--nig-ground);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+}
+
+.person {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-2);
+  width: 88px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--fixed-ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.figure {
+  display: block;
+  width: 88px;
+  height: 190px;
+  object-fit: contain;
+}
+
+.tag {
+  padding: 4px 10px;
+  border: 1px solid var(--fixed-ink);
+  border-radius: var(--radius-pill);
+  font: var(--t-label);
+  font-size: 0.8125rem;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.person[aria-pressed="true"] .tag {
+  background: var(--fixed-ink);
+  color: var(--nig-ground);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .figure {
+    transition: transform var(--dur-step) var(--ease-out);
+  }
+  .person:hover .figure,
+  .person:focus-visible .figure,
+  .person[aria-pressed="true"] .figure {
+    transform: translateY(-6px);
+  }
+}
+
+.picked {
+  min-height: 4.5rem;
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--radius);
+  background: var(--paper-sunk);
+}
+
+.pickedWho {
+  margin: 0 0 var(--s-1);
+  font: var(--t-label);
+}
+
+.pickedWear {
+  margin: 0;
+  font: var(--t-body);
+  color: var(--ink-2);
+}
+
+.hint {
+  margin: 0;
+  font: var(--t-small);
+  color: var(--ink-2);
+}
+
+/* 15:00, the rumour */
+.rumour {
+  display: grid;
+  gap: var(--s-4);
+  padding: clamp(var(--s-6), 6vw, var(--s-8));
+  border-radius: var(--radius-xl);
+  background: var(--fixed-ink);
+  color: var(--fixed-paper);
+}
+
+.rumourTitle {
+  margin: var(--s-3) 0 0;
+  max-width: 20ch;
+  font: var(--t-display);
+  font-size: clamp(2rem, 1.4rem + 2.6vw, 3.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.rumourLead {
+  margin: 0;
+  max-width: 60ch;
+  font: var(--t-body-lg);
+  color: #d6d0c5;
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--s-4);
+  margin: var(--s-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  padding: var(--s-5);
+  border-radius: var(--radius-lg);
+  background: var(--fixed-paper);
+  color: var(--fixed-ink);
+}
+
+.step[data-answer] {
+  background: var(--sun);
+}
+
+.stepLabel {
+  margin: 0;
+  font: var(--t-eyebrow);
+  letter-spacing: var(--t-eyebrow-tracking);
+  text-transform: uppercase;
+}
+
+.stepTitle {
+  margin: var(--s-3) 0 var(--s-2);
+  font: var(--t-heading);
+}
+
+.stepBody {
+  margin: 0;
+  font: var(--t-body);
+}
+
+.cta {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 48px;
+  padding: 0 var(--s-5);
+  border-radius: var(--radius-pill);
+  background: var(--sun);
+  color: var(--fixed-ink);
+  font: var(--t-label);
+  font-size: 1.0625rem;
+  text-decoration: none;
+}
+
+/* Languages, the table, not drawn */
+.block {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.blockTitle {
+  margin: 0;
+  font: var(--t-display);
+  font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem);
+  letter-spacing: -0.02em;
+}
+
+.langs {
+  display: grid;
+  gap: var(--s-4);
+  margin-top: var(--s-2);
+}
+
+.langButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+.langButton {
+  min-height: 44px;
+  padding: 0 var(--s-4);
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-pill);
+  background: var(--paper);
+  color: var(--ink);
+  font: var(--t-label);
+  cursor: pointer;
+}
+
+.langButton[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.langCard {
+  max-width: 48rem;
+  padding: var(--s-6);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-xl);
+  background: var(--paper-raised);
+}
+
+.langTitle {
+  margin: var(--s-3) 0 var(--s-2);
+  font: var(--t-title);
+}
+
+.langBody {
+  margin: 0 0 var(--s-4);
+  font: var(--t-body-lg);
+  color: var(--ink-2);
+}
+
+.langNotice {
+  margin: 0;
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--rule);
+  font: var(--t-small);
+  color: var(--ink-2);
+}
+
+@media (max-width: 860px) {
+  .stop {
+    grid-template-columns: 1fr;
+    gap: var(--s-4);
+  }
+  .text {
+    position: static;
+  }
+}
+
+/* ---------- The day in motion. Everything below runs only while DayStage has pinned the stage
+   ([data-pin]: full motion, a tall enough window). Without it the stops above stay stacked. ---------- */
+
+.day {
+  display: grid;
+}
+
+.stage {
+  display: grid;
+  gap: var(--s-8);
+}
+
+.sky {
+  display: none;
+}
+
+.day[data-pin] {
+  /* One screen of scroll for each stop. */
+  height: calc(9 * 100svh);
+}
+
+.day[data-pin] .stage {
+  position: sticky;
+  top: var(--head-h, 64px);
+  height: calc(100svh - var(--head-h, 64px));
+  display: block;
+  overflow: hidden;
+}
+
+.day[data-pin] .sky {
+  display: block;
+  position: absolute;
+  /* Over the picture column only, so the sun never passes behind the words. */
+  inset: 0 0 auto 40%;
+  height: 40%;
+  pointer-events: none;
+}
+
+/* The sun rises in the east over Kano and is past noon by the creeks: an arc from left to right. */
+.day[data-pin] .sun {
+  position: absolute;
+  left: calc(4% + var(--g, 0) * 88%);
+  top: calc(12% + (1 - 4 * var(--g, 0) * (1 - var(--g, 0))) * 46%);
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--sun);
+  opacity: 0.55;
+  translate: -50% 0;
+}
+
+.day[data-pin] .stop {
+  position: absolute;
+  inset: 0;
+  align-content: center;
+  padding-top: 0;
+  border-top: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.45s var(--ease-out), visibility 0s linear 0.45s;
+}
+
+.day[data-pin] .stop[data-active] {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.45s var(--ease-out), visibility 0s;
+}
+
+.day[data-pin] .text {
+  position: static;
+}
+
+.day[data-pin] .art {
+  min-width: 0;
+}
+
+
+
+/* The text comes up as its stop arrives. */
+.day[data-pin] .text > * {
+  translate: 0 12px;
+  opacity: 0;
+  transition: translate 0.5s var(--ease-out), opacity 0.5s var(--ease-out);
+}
+
+.day[data-pin] .stop[data-active] .text > * {
+  translate: 0 0;
+  opacity: 1;
+}
+
+.day[data-pin] .stop[data-active] .text > :nth-child(2) { transition-delay: 0.06s; }
+.day[data-pin] .stop[data-active] .text > :nth-child(3) { transition-delay: 0.12s; }
+.day[data-pin] .stop[data-active] .text > :nth-child(4) { transition-delay: 0.18s; }
+
+/* Split-flap: each digit flips as its stop takes the stage. */
+.day[data-pin] .stop[data-active] .flap {
+  animation: flip 0.5s var(--ease-out) both;
+}
+
+.day[data-pin] .stop[data-active] .flap:nth-of-type(3) { animation-delay: 0.05s; }
+.day[data-pin] .stop[data-active] .flap:nth-of-type(4) { animation-delay: 0.1s; }
+.day[data-pin] .stop[data-active] .flap:nth-of-type(5) { animation-delay: 0.15s; }
+
+@keyframes flip {
+  from {
+    transform: perspective(240px) rotateX(-90deg);
+  }
+  to {
+    transform: perspective(240px) rotateX(0);
+  }
+}
+
+/* The scene and its people are transparent here: the sky shows through. */
+.day[data-pin] .scene,
+.day[data-pin] .queue {
+  background: transparent;
+}
+
+.day[data-pin] .queue {
+  flex-wrap: nowrap;
+  overflow: visible;
+}
+
+/*
+ * The queue walks in. Person k arrives over 18% of the stop, starting at 6% + k x 7%: --e goes 0 to 1.
+ * At the end of the stop (--p past 88%) the whole line walks on, out to the left: --x goes 0 to 1.
+ * A small bob while walking; standing still, no bob.
+ */
+.day[data-pin] .queue > li {
+  --e: clamp(0, (var(--p, 0) - 0.06 - var(--k, 0) * 0.07) / 0.18, 1);
+  --x: clamp(0, (var(--p, 0) - 0.88) / 0.12, 1);
+  translate: calc((1 - var(--e)) * 70vw - var(--x) * 90vw) calc(abs(sin(var(--e) * 12.57rad)) * -7px * (1 - var(--e)));
+  opacity: calc(var(--e) - var(--x));
+  will-change: translate, opacity;
+}
+
+.day[data-pin] .picked {
+  opacity: clamp(0, (var(--p, 0) - 0.12) * 6, 1);
+}
+
+.day[data-pin] .hint {
+  display: none;
+}
+
+/* The hero queue steps in on first view. */
+@media (prefers-reduced-motion: no-preference) {
+  .line img {
+    animation: arrive 0.7s var(--ease-out) both;
+  }
+  .line img:nth-child(2) { animation-delay: 0.08s; }
+  .line img:nth-child(3) { animation-delay: 0.16s; }
+  .line img:nth-child(4) { animation-delay: 0.24s; }
+  .line img:nth-child(5) { animation-delay: 0.32s; }
+  .line img:nth-child(6) { animation-delay: 0.4s; }
+  .line img:nth-child(7) { animation-delay: 0.48s; }
+  .line img:nth-child(8) { animation-delay: 0.56s; }
+  .line img:nth-child(9) { animation-delay: 0.64s; }
+}
+
+@keyframes arrive {
+  from {
+    translate: 48px 0;
+    opacity: 0;
+  }
+}
+
+/* The four steps of the rumour rise one after another when they come into view. */
+.stepsWrap[data-motion="full"] .step {
+  translate: 0 32px;
+  opacity: 0;
+  transition: translate 0.6s var(--ease-out), opacity 0.6s var(--ease-out);
+}
+
+.stepsWrap[data-motion="full"][data-in] .step {
+  translate: 0 0;
+  opacity: 1;
+}
+
+.stepsWrap[data-motion="full"][data-in] .step:nth-child(2) { transition-delay: 0.12s; }
+.stepsWrap[data-motion="full"][data-in] .step:nth-child(3) { transition-delay: 0.24s; }
+.stepsWrap[data-motion="full"][data-in] .step:nth-child(4) { transition-delay: 0.36s; }
+
+/* Phones: the stage stacks, the queue wraps, the figures shrink. Last, so it wins over the rules above. */
+@media (max-width: 860px) {
+  /* The sun arcs over the clock row, to the right of the digits. */
+  .day[data-pin] .sky {
+    inset: 0 0 auto 52%;
+    height: 11%;
+  }
+  .day[data-pin] .sun {
+    width: 36px;
+    height: 36px;
+  }
+  .day[data-pin] .place {
+    font-size: 1.5rem;
+  }
+  .day[data-pin] .stop {
+    align-content: start;
+    gap: var(--s-3);
+    padding-top: var(--s-4);
+  }
+  .day[data-pin] .story {
+    font: var(--t-body);
+  }
+  .day[data-pin] .scene {
+    height: 56px;
+  }
+  .day[data-pin] .queue {
+    flex-wrap: wrap;
+    gap: var(--s-2) 0;
+    padding-top: var(--s-2);
+  }
+  .day[data-pin] .person {
+    width: 74px;
+  }
+  .day[data-pin] .figure {
+    width: 56px;
+    height: 120px;
+  }
+  .day[data-pin] .picked {
+    min-height: 0;
+    padding: var(--s-2) var(--s-3);
+  }
+  .day[data-pin] .flap {
+    width: 2rem;
+    height: 2.75rem;
+    font-size: 1.5rem;
+  }
+  .day[data-pin] .colon {
+    height: 2.75rem;
+    font-size: 1.5rem;
+  }
+}

@@ -113,6 +113,88 @@ def toon(lit, shadow=None, alpha=1.0):
     return m
 
 
+def woven(base, a, b=None, kind="stripe", scale=14.0, width=0.28):
+    """Woven cloth, two-step toon like toon(): vertical stripes (aso oke), horizontal bands (a'nger)
+    or a madras-style check (Kalabari and Ijaw wrappers). The pattern follows each part's own
+    object coordinates, so it moves with the figure in the walk sprites."""
+    if MOOD["warm"]:
+        base, a = mix(base, HEX["sun"], MOOD["warm"]), mix(a, HEX["sun"], MOOD["warm"])
+        b = mix(b, HEX["sun"], MOOD["warm"]) if b else None
+    key = ("woven", base, a, b, kind, scale, width, MOOD["shadow"])
+    if key in _materials:
+        return _materials[key]
+    m = bpy.data.materials.new(f"woven_{kind}_{base}")
+    nt = m.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    diffuse = nt.nodes.new("ShaderNodeBsdfDiffuse")
+    to_rgb = nt.nodes.new("ShaderNodeShaderToRGB")
+    nt.links.new(diffuse.outputs[0], to_rgb.inputs[0])
+
+    def shaded(col):
+        r = nt.nodes.new("ShaderNodeValToRGB")
+        r.color_ramp.interpolation = "CONSTANT"
+        r.color_ramp.elements[0].color = srgb(shade(col, MOOD["shadow"]))
+        r.color_ramp.elements[1].position = 0.22
+        r.color_ramp.elements[1].color = srgb(col)
+        nt.links.new(to_rgb.outputs[0], r.inputs[0])
+        return r.outputs[0]
+
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+
+    def bands(axis, sc, w):
+        sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+        nt.links.new(tc.outputs["Object"], sep.inputs[0])
+        mul = nt.nodes.new("ShaderNodeMath")
+        mul.operation = "MULTIPLY"
+        mul.inputs[1].default_value = sc
+        nt.links.new(sep.outputs[axis], mul.inputs[0])
+        fr = nt.nodes.new("ShaderNodeMath")
+        fr.operation = "FRACT"
+        nt.links.new(mul.outputs[0], fr.inputs[0])
+        lt = nt.nodes.new("ShaderNodeMath")
+        lt.operation = "LESS_THAN"
+        lt.inputs[1].default_value = w
+        nt.links.new(fr.outputs[0], lt.inputs[0])
+        return lt.outputs[0]
+
+    def blend(fac, ca, cb):
+        mx = nt.nodes.new("ShaderNodeMix")
+        mx.data_type = "RGBA"
+        nt.links.new(fac, mx.inputs["Factor"])
+        nt.links.new(ca, mx.inputs["A"])
+        nt.links.new(cb, mx.inputs["B"])
+        return mx.outputs["Result"]
+
+    c_base, c_a = shaded(base), shaded(a)
+    if kind == "stripe":
+        col = blend(bands("X", scale, width), c_base, c_a)
+    elif kind == "band":
+        col = blend(bands("Z", scale, width), c_base, c_a)
+    else:  # check: warp and weft crossing, the crossing in the third colour
+        u, v = bands("X", scale, width), bands("Z", scale, width)
+        col = blend(u, c_base, c_a)
+        col = blend(v, col, c_a)
+        both = nt.nodes.new("ShaderNodeMath")
+        both.operation = "MULTIPLY"
+        nt.links.new(u, both.inputs[0])
+        nt.links.new(v, both.inputs[1])
+        col = blend(both.outputs[0], col, shaded(b or a))
+    emit = nt.nodes.new("ShaderNodeEmission")
+    nt.links.new(col, emit.inputs[0])
+    nt.links.new(emit.outputs[0], out.inputs[0])
+    _materials[key] = m
+    return m
+
+
+def cloth(v):
+    """A colour key or hex gives a plain toon material; a tuple (kind, base, a, b, scale, width) gives woven cloth."""
+    if isinstance(v, tuple):
+        kind, base, a, b, sc, w = v
+        return woven(C(base), C(a), C(b) if b else None, kind, sc, w)
+    return toon(C(v))
+
+
 def flat(colour):
     colour = C(colour)
     key = ("flat", colour)
@@ -316,16 +398,15 @@ def person(name, H=1.72, skin="skin2", outfit=None, pose=None, loc=(0, 0, 0), ya
              shoes="ink2", short_sleeve=False, accent=None)
     o.update(outfit or {})
     p = dict(lhand=None, rhand=None, seated=False, seat=0.27, tilt=0.0, turn=0.0, step=0.0, stance=0.05,
-             hold=None, stick=False, bag=None, baby=False, phone=None, card=None, lean=0.0)
+             hold=None, stick=False, bag=None, baby=False, phone=None, card=None, lean=0.0, anger=None, netbag=False)
     p.update(pose or {})
     g = Group(name)
     k = H
     skin_c = C(skin)
     sk = toon(skin_c, shade(skin_c, 0.78))
-    top_c = C(o["top"])
-    top = toon(top_c)
-    bottom = toon(C(o["bottom"]))
-    sleeve = toon(C(o["sleeve"] or o["top"]))
+    top = cloth(o["top"])
+    bottom = cloth(o["bottom"])
+    sleeve = cloth(o["sleeve"] or o["top"])
     shoes = toon(C(o["shoes"]))
     seated = p["seated"]
     drop = (0.49 - p["seat"]) if seated else 0.0  # upper body lowered when seated
@@ -368,7 +449,7 @@ def person(name, H=1.72, skin="skin2", outfit=None, pose=None, loc=(0, 0, 0), ya
         sphere(f"{name}_shoulder{s}", 0.04 * k, S[s], top, segments=14)
     seg(f"{name}_pelvis", L(0, 0, hipz + 0.07), L(0, 0, hipz - 0.05), 0.097 * k, 0.093 * k, bottom, sy=0.64)
 
-    robe_c = toon(C(o["robe"] or o["top"]))
+    robe_c = cloth(o["robe"] or o["top"])
     if t in ("kaftan", "agbada", "senator", "gown", "longshirt"):
         hem = {"kaftan": 0.16, "agbada": 0.16, "senator": 0.36, "gown": 0.03, "longshirt": 0.4}[t]
         r1 = {"kaftan": 0.14, "agbada": 0.14, "senator": 0.112, "gown": 0.15, "longshirt": 0.115}[t]
@@ -388,7 +469,7 @@ def person(name, H=1.72, skin="skin2", outfit=None, pose=None, loc=(0, 0, 0), ya
             seg(f"{name}_agbada", U(0, 0, 0.822), L(0, 0, 0.2), 0.13 * k, 0.37 * k, ag, sy=0.42, verts=32)
         sphere(f"{name}_embroid", 0.03 * k, U(0, -0.045, 0.75), toon(C("sunStrong")), scale=(1.0, 0.35, 1.5), segments=12)
     if t in ("buba", "wrapper_shirt"):
-        wrap = toon(C(o["robe"] or o["bottom"]))
+        wrap = cloth(o["robe"] or o["bottom"])
         blouse_len = 0.47 if t == "buba" else 0.44
         seg(f"{name}_blouse", U(0, 0, 0.815), U(0, 0, blouse_len), 0.095 * k, 0.122 * k, top, sy=0.62)
         if seated:
@@ -414,7 +495,7 @@ def person(name, H=1.72, skin="skin2", outfit=None, pose=None, loc=(0, 0, 0), ya
     head_objs.append(sphere(f"{name}_ear", 0.012 * k, hc + Vector((0.057 * k, 0.004 * k, -0.004 * k)), sk, segments=8))
     head_objs.append(sphere(f"{name}_ear2", 0.012 * k, hc + Vector((-0.057 * k, 0.004 * k, -0.004 * k)), sk, segments=8))
     hd = o["head"]
-    hcol = toon(C(o["headc"]))
+    hcol = cloth(o["headc"])
     if hd in ("hair", "kufi", "fila", "tallcap", "bowler", None, "bun", "puff"):
         hair = toon(C("ink2"), C("ink"))
         head_objs.append(sphere(f"{name}_hair", 0.07 * k, hc + Vector((0, 0.016 * k, 0.02 * k)), hair, scale=(0.84, 0.88, 0.86), segments=20))
@@ -448,7 +529,7 @@ def person(name, H=1.72, skin="skin2", outfit=None, pose=None, loc=(0, 0, 0), ya
     # ---- arms (two-bone IK to the hand targets) ----
     sleeve_full = t not in ("vest",) and not o["short_sleeve"]
     if t == "vest":
-        sleeve = toon(C(o["sleeve"] or "paper"))
+        sleeve = cloth(o["sleeve"] or "paper")
         sleeve_full = True
     if t == "buba":
         sleeve_full = False
@@ -483,6 +564,17 @@ def person(name, H=1.72, skin="skin2", outfit=None, pose=None, loc=(0, 0, 0), ya
             box(f"{name}_bag", (0.11 * k, 0.04 * k, 0.085 * k), hand_c + Vector((0, 0, -0.09 * k)), bc)
             seg(f"{name}_strap", hand_c + Vector((-0.03 * k, 0, -0.045 * k)), hand_c + Vector((0.03 * k, 0, -0.045 * k)), 0.006 * k, 0.006 * k, bc)
 
+    if p["anger"]:
+        # a striped a'nger cloth worn over the left shoulder and across the chest to the right hip
+        an = cloth(p["anger"])
+        seg(f"{name}_anger", U(0.09, -0.05, 0.82), U(-0.1, -0.075, 0.56), 0.03 * k, 0.034 * k, an, sy=0.45)
+        seg(f"{name}_angerback", U(0.09, 0.04, 0.82), U(-0.08, 0.06, 0.58), 0.03 * k, 0.032 * k, an, sy=0.45)
+        seg(f"{name}_angerfall", U(0.1, -0.01, 0.83), U(0.115, -0.02, 0.6), 0.034 * k, 0.04 * k, an, sy=0.4)
+    if p["netbag"]:
+        # a fishing-net bag on a cord from the right shoulder, hanging at the left hip
+        cord = toon(C("ink2"))
+        seg(f"{name}_cord", U(-0.09, -0.06, 0.8), U(0.11, -0.04, 0.5), 0.005 * k, 0.005 * k, cord)
+        sphere(f"{name}_net", 0.06 * k, U(0.13, -0.03, 0.46), cloth(("check", "fill", "line", None, 90.0, 0.25)), scale=(0.9, 0.55, 1.1), segments=16)
     if p["baby"]:
         # a baby carried on the back in a wrapper (oja), head peeking over the shoulder
         wrap = toon(C(p["baby"]))
@@ -870,28 +962,42 @@ def bush_line(name, y, x0, x1, seed=5, hmin=1.2, hmax=3.2, ink=False):
 
 
 # ---------- characters: the cast ----------
+# The queue is drawn from across Nigeria (see NIGERIA-CAST.md). The keys are the motion sets' names
+# (hero-motion/choreography.json), so they stay; the people and their everyday dress are:
+#   elder Fulani elder, plain gown, white cap, stick      gele Yoruba woman, aso oke iro and buba, gele
+#   agbada Hausa man, white babban riga and cap            youngw Kalabari woman, madras double wrapper, white head-tie
+#   mother Tiv mother, a'nger-trimmed blouse, baby on back son her son
+#   senator Igbo man, dark shirt, striped cap worn simply  george Ijaw man, madras wrapper, white shirt, bowler
+#   youngm Tiv young man, white shirt, a'nger cloth        hijab Kanuri woman, green gown and hijab
+#   chair_voter Igbo woman, wine wrapper and ichafu        observer, official_m, official_f: the observer and two officials
+MADRAS_W = ("check", "#efe6d6", "#8c4a3a", "#2f3a52", 9.0, 0.34)
+MADRAS_M = ("check", "#2f3a52", "#efe6d6", "#8c4a3a", 9.0, 0.3)
+AS_OKE = ("stripe", "#e3d8c4", "#c98f2e", None, 26.0, 0.3)
+ANGER = ("band", "#efe9dd", "#2a2622", None, 30.0, 0.45)
+ANGER_TRIM = ("band", "#e3d8c4", "#2a2622", None, 20.0, 0.2)
+STRIPED_CAP = ("band", "#e3d8c4", "#2a2622", None, 40.0, 0.4)
 CAST = {
-    "elder": dict(H=1.74, skin="skin3", outfit=dict(type="kaftan", top="paper", robe="paper", bottom="paper2", head="tallcap", headc="sunTint", shoes="ink2"),
+    "elder": dict(H=1.74, skin="skin3", outfit=dict(type="kaftan", top="#e3d8c4", robe="#e3d8c4", bottom="#efe9dd", head="kufi", headc="#efe9dd", shoes="ink2"),
                   pose=dict(stick=True, lhand=(0.16, -0.12, 0.5), tilt=4)),
-    "gele": dict(H=1.66, skin="skin2", female=True, outfit=dict(type="buba", top="sunTint", robe="sunStrong", bottom="sunStrong", head="gele", headc="sun", shoes="ink2"),
+    "gele": dict(H=1.66, skin="skin2", female=True, outfit=dict(type="buba", top="paper2", robe=AS_OKE, bottom=AS_OKE, head="gele", headc=AS_OKE, shoes="ink2"),
                  pose=dict(bag="ink3", lhand=(0.15, 0.02, 0.47))),
-    "mother": dict(H=1.64, skin="skin1", female=True, outfit=dict(type="buba", top="fill", robe="ink3", bottom="ink3", head="wrap", headc="sunStrong"),
+    "mother": dict(H=1.64, skin="skin1", female=True, outfit=dict(type="buba", top=ANGER_TRIM, robe="#8c4a3a", bottom="#8c4a3a", head="wrap", headc="#8c4a3a"),
                    pose=dict(baby="sun", rhand=(-0.1, -0.06, 0.5), lhand=(0.12, -0.02, 0.48))),
     "son": dict(H=1.12, skin="skin1", outfit=dict(type="shirt", top="sunTint", bottom="ink3", short_sleeve=True, head="hair"),
                 pose=dict(lhand=(0.15, -0.02, 0.6), tilt=-6)),
-    "hijab": dict(H=1.68, skin="skin2", female=True, outfit=dict(type="gown", top="ink3", robe="ink3", bottom="ink3", head="hijab", headc="fill"),
+    "hijab": dict(H=1.68, skin="skin2", female=True, outfit=dict(type="gown", top="#4f5a45", robe="#4f5a45", bottom="#4f5a45", head="hijab", headc="#d9c9a8"),
                   pose=dict(rhand=(-0.05, -0.1, 0.55), lhand=(0.05, -0.1, 0.55))),
-    "agbada": dict(H=1.8, skin="skin2", outfit=dict(type="agbada", top="paper", robe="paper", accent="fill", bottom="paper2", head="fila", headc="ink2"),
+    "agbada": dict(H=1.8, skin="skin2", outfit=dict(type="agbada", top="#efe9dd", robe="#efe9dd", accent="#efe9dd", bottom="#e5ddd0", head="kufi", headc="#efe9dd"),
                    pose=dict(rhand=(-0.1, -0.1, 0.56), lhand=(0.1, -0.1, 0.56))),
-    "youngw": dict(H=1.65, skin="skin3", female=True, outfit=dict(type="shirt", top="paper", bottom="ink2", head="puff", short_sleeve=False),
+    "youngw": dict(H=1.65, skin="skin3", female=True, outfit=dict(type="buba", top="#efe9dd", robe=MADRAS_W, bottom=MADRAS_W, head="wrap", headc="#efe9dd"),
                    pose=dict(card=True, rhand=(-0.08, -0.16, 0.62), tilt=8)),
-    "youngm": dict(H=1.78, skin="skin2", outfit=dict(type="shirt", top="fill", bottom="ink3", short_sleeve=True, head="hair", shoes="paper"),
-                   pose=dict(lhand=(0.14, 0.03, 0.46), turn=-18)),
-    "george": dict(H=1.76, skin="skin3", outfit=dict(type="wrapper_shirt", top="paper", robe="ink3", bottom="ink3", head="bowler", headc="ink2"),
+    "youngm": dict(H=1.78, skin="skin2", outfit=dict(type="shirt", top="#efe9dd", bottom="ink2", short_sleeve=True, head="hair", shoes="paper"),
+                   pose=dict(lhand=(0.14, 0.03, 0.46), turn=-18, anger=ANGER)),
+    "george": dict(H=1.76, skin="skin3", outfit=dict(type="wrapper_shirt", top="#efe9dd", robe=MADRAS_M, bottom=MADRAS_M, head="bowler", headc="ink2"),
                    pose=dict(stick=False)),
-    "senator": dict(H=1.75, skin="skin1", outfit=dict(type="senator", top="ink2", robe="ink2", bottom="ink2", head="kufi", headc="sunStrong", shoes="ink2"),
+    "senator": dict(H=1.75, skin="skin1", outfit=dict(type="senator", top="ink2", robe="ink2", bottom="ink2", head="kufi", headc=STRIPED_CAP, shoes="ink2"),
                     pose=dict(rhand=(-0.04, 0.12, 0.5), lhand=(0.04, 0.12, 0.5))),
-    "chair_voter": dict(H=1.62, skin="skin1", female=True, outfit=dict(type="buba", top="sunTint", robe="ink3", bottom="ink3", head="wrap", headc="ink2"),
+    "chair_voter": dict(H=1.62, skin="skin1", female=True, outfit=dict(type="buba", top="paper2", robe="#5a2f3a", bottom="#5a2f3a", head="wrap", headc="#5a2f3a"),
                         pose=dict(seated=True, seat=0.31, rhand=(-0.1, -0.2, 0.36), lhand=(0.1, -0.2, 0.36), card=True)),
     "observer": dict(H=1.68, skin="skin2", female=True, outfit=dict(type="vest", top="paper", sleeve="paper", bottom="ink2", head="bun", accent="sun"),
                      pose=dict(phone=-35, rhand=(-0.02, -0.2, 0.68), lhand=(0.06, -0.17, 0.62), tilt=24)),

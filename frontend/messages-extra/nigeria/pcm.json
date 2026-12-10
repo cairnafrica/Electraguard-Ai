@@ -1,0 +1,216 @@
+{
+  "nig": {
+    "meta": {
+      "title": "One voting day, for everywhere for Naija",
+      "description": "Follow one voting day from Kano reach Buguma: twenty peoples, one line for every stop, and how rumour come turn answer wey dem don check."
+    },
+    "eyebrow": "Voting day · 06:00 reach 18:00",
+    "title": "One voting day. Every Naija person.",
+    "lead": "Follow the sun from harmattan haze for Kano reach waterside for Buguma. Twenty peoples, one line for every stop, one question for every polling unit: wetin I just hear, e true?",
+    "queueNote": "From North go South, one person from every stop. Scroll make you meet dem.",
+    "nav": "Stops for the day",
+    "pick": "Choose one person make you read wetin dem wear.",
+    "chapters": {
+      "kano": {
+        "short": "Kano",
+        "place": "Kano and Maiduguri",
+        "peoples": "Hausa · Fulani · Kanuri",
+        "story": "Harmattan haze dey cover the flat-roof tubali wall dem. The line start early for under acacia tree, before sun begin hot."
+      },
+      "jos": {
+        "short": "Jos",
+        "place": "Jos Plateau",
+        "peoples": "Berom",
+        "story": "High ground, big stone and cactus fence. E cold well-well for eight o’clock, so person fit wear sweater."
+      },
+      "benue": {
+        "short": "Benue",
+        "place": "Makurdi, Otukpo, Idah and Bida",
+        "peoples": "Tiv · Idoma · Igala · Nupe",
+        "story": "Yam heap and red laterite road go down reach where River Niger and River Benue meet. Farmer dem go vote before dem go farm."
+      },
+      "ibadan": {
+        "short": "Ibadan",
+        "place": "Ibadan and Lagos",
+        "peoples": "Yoruba",
+        "story": "School compound under zinc roof. Christian, Muslim and people wey dey follow traditional religion, all of dem dey the same line."
+      },
+      "owerri": {
+        "short": "Owerri",
+        "place": "Owerri and Enugu",
+        "peoples": "Igbo",
+        "story": "Palm tree, mango tree and zinc roof. The line full commot from one church hall, for one of the places wey people full pass for Africa."
+      },
+      "benin": {
+        "short": "Benin",
+        "place": "Benin City and Warri",
+        "peoples": "Edo · Urhobo",
+        "story": "Red earth, old wall and rain cloud dey gather for top of the forest. One school polling unit for Benin City."
+      },
+      "calabar": {
+        "short": "Calabar",
+        "place": "Calabar and Uyo",
+        "peoples": "Efik · Ibibio",
+        "story": "Old colonial brick building near Cross River, red-earth road and raffia fence as you dey go Uyo."
+      },
+      "rivers-islands": {
+        "short": "Buguma · Bonny",
+        "place": "Buguma, Bonny and Andoni",
+        "peoples": "Kalabari · Ibani · Obolo (Andoni)",
+        "story": "Na boat dem take go polling point. Waterside for Buguma, church hall for Bonny Island, school near creek for Andoni where dem pack canoe for land."
+      },
+      "rivers-city": {
+        "short": "Port Harcourt",
+        "place": "Port Harcourt and the creeks",
+        "peoples": "Ijaw · Ikwerre · Ogoni",
+        "story": "From canoe landing reach busy city road reach village square under tree. The last voters before dem start to count."
+      }
+    },
+    "people": {
+      "hausa-m": "Light gown wey get small embroidery for neck, and plain hula cap. E hold him voter card.",
+      "hausa-f": "Zani wrapper with blouse wey match, kallabi head-tie and gyale shawl. She dey show her finger wey get ink.",
+      "fulani-f": "Teacher wey wear print wrapper, blouse and gyale, e dey line with her neighbours.",
+      "fulani-m": "Old man for plain gown and white cap, with walking stick.",
+      "kanuri-f": "Young woman for long green gown and hijab, e dey go classroom wey be polling point.",
+      "kanuri-m": "Man for clean indigo gown and cap.",
+      "berom-m": "Stripe sweater and dark cap because of the plateau cold.",
+      "berom-f": "Wrapper and blouse with headscarf, she fold hand because of cold.",
+      "berom-y": "Student for jeans and sweater, na him first time to vote.",
+      "tiv-m": "Clean shirt and trouser, with stripe a’nger cloth for shoulder because of the day.",
+      "tiv-f": "Young mama for print wrapper and blouse wey get stripe for edge.",
+      "idoma-y": "First-time voter for jeans and T-shirt.",
+      "idoma-f": "Wrapper and blouse with red-and-black stripe head-tie.",
+      "igala-m": "Old man for white kaftan and cap, for one veranda wey get shade for Idah.",
+      "nupe-m": "Bida trader for plain robe and cap, for the line for market square.",
+      "nupe-f": "Wrapper, blouse and head-tie, with her pikin for back.",
+      "yoruba-f": "Iro wrapper and buba blouse for aso oke stripe, with small folded gele.",
+      "yoruba-m": "Buba and sokoto with soft fila cap wey e fold for one side.",
+      "yoruba-w": "Office worker for modern dress, e come vote before work.",
+      "yoruba-h": "Muslim woman for long gown and hijab.",
+      "igbo-f": "George wrapper with lace blouse and folded ichafu head-tie.",
+      "igbo-m": "Plain dark shirt and trouser with stripe cap, e wear am simple.",
+      "igbo-y": "Trader wey come house for the vote, e wear print shirt.",
+      "igbo-e": "Grandma with walking stick, for wrapper and headscarf.",
+      "edo-m": "White shirt with small stripe wrapper for waist.",
+      "edo-f": "Velvet wrapper and blouse with head-tie.",
+      "urhobo-f": "Print wrapper and blouse, e dey wait for one area for Warri.",
+      "urhobo-m": "Plain shirt and trouser.",
+      "efik-f": "Simple modern dress wey get the shape of ọnyọnyọ gown.",
+      "efik-m": "White shirt and trouser.",
+      "ibibio-f": "Young woman for modern dress for one school for Uyo.",
+      "ibibio-m": "Button shirt and trouser.",
+      "kalabari-f": "Double wrapper wey fit well, for check madras cloth, with plain head-tie.",
+      "kalabari-m": "Shirt and trouser wey tailor sew, for Buguma waterside.",
+      "ibani-f": "George wrapper, blouse and headscarf for church hall near water for Bonny Island.",
+      "ibani-m": "Shirt and trouser.",
+      "obolo-f": "Wrapper and blouse for polling point near creek for Andoni.",
+      "obolo-m": "Shirt and trouser with fishing-net bag.",
+      "ijaw-m": "Fisherman for short-sleeve shirt, e just comot from canoe.",
+      "ijaw-f": "Print wrapper and blouse.",
+      "ikwerre-m": "Port Harcourt office worker for short-sleeve shirt.",
+      "ikwerre-f": "Trader for wrapper and blouse.",
+      "ogoni-m": "Young teacher for print shirt.",
+      "ogoni-f": "Farmer for wrapper and blouse, with walking stick."
+    },
+    "rumour": {
+      "title": "The same rumour reach every line.",
+      "lead": "“Dem don move voting go Saturday.” E reach Kano for Hausa and Port Harcourt for Pidgin. See how one person question take turn answer wey dem don check.",
+      "steps": {
+        "1": {
+          "label": "Ask",
+          "title": "Voter ask for him own language",
+          "body": "For web, SMS or phone call. You no need name or account."
+        },
+        "2": {
+          "label": "Match",
+          "title": "We match am with claim wey dem don check before",
+          "body": "Na only close match we dey answer. Any other one go meet person."
+        },
+        "3": {
+          "label": "Check",
+          "title": "The desk check am with where e come from",
+          "body": "Reviewer go write the answer and put date for am."
+        },
+        "4": {
+          "label": "Answer",
+          "title": "Everybody get the same answer",
+          "body": "For five languages, with Listen button for people wey like to hear am."
+        }
+      },
+      "cta": "Check rumour now"
+    },
+    "langs": {
+      "title": "One answer, five languages",
+      "lead": "Na the app own words wey dem don check. Choose one language.",
+      "group": "Language"
+    },
+    "table": {
+      "groups": {
+        "hausa": {
+          "name": "Hausa"
+        },
+        "fulani": {
+          "name": "Fulani"
+        },
+        "kanuri": {
+          "name": "Kanuri"
+        },
+        "berom": {
+          "name": "Berom"
+        },
+        "tiv": {
+          "name": "Tiv"
+        },
+        "idoma": {
+          "name": "Idoma"
+        },
+        "igala": {
+          "name": "Igala"
+        },
+        "nupe": {
+          "name": "Nupe"
+        },
+        "yoruba": {
+          "name": "Yoruba"
+        },
+        "igbo": {
+          "name": "Igbo"
+        },
+        "edo": {
+          "name": "Edo"
+        },
+        "urhobo": {
+          "name": "Urhobo"
+        },
+        "efik": {
+          "name": "Efik"
+        },
+        "ibibio": {
+          "name": "Ibibio"
+        },
+        "kalabari": {
+          "name": "Kalabari"
+        },
+        "ibani": {
+          "name": "Ibani"
+        },
+        "obolo": {
+          "name": "Obolo (Andoni)"
+        },
+        "ijaw": {
+          "name": "Ijaw"
+        },
+        "ikwerre": {
+          "name": "Ikwerre"
+        },
+        "ogoni": {
+          "name": "Ogoni"
+        }
+      }
+    },
+    "footer": {
+      "independent": "We no be INEC. Na only test data.",
+      "figures": "The pictures na drawing, no be photo of real people."
+    }
+  }
+}
