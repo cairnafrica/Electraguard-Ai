@@ -717,6 +717,35 @@ class Command(BaseCommand):
                     "ha": "A'a. Za ka iya aika rahoto ba tare da suna ko lambar waya ba. Ana maye gurbin suna da lambobi da alama kafin mai dubawa ya karanta.",
                 },
             },
+            # Patterns seen in real 2026 off-cycle elections, written as synthetic copies. Each answer says what is
+            # known and what is not, and points to the official and fact-checking sources; it never rules on a fact itself.
+            {
+                "text": "There are secret polling units in Kano that are not on the official list", "seen_on": "whatsapp", "asks": 19,
+                "status": "response_approved", "category": "misinformation", "minutes": 70, "area": kano,
+                "answer": {
+                    "en": "What we know: no reviewed report in ElectraGuard shows voting at a unit outside the published list. What we don't know: we cannot see every unit. Check your unit on the electoral commission's own published list, and see independent fact-checkers.",
+                    "pcm": "Wetin we know: no report wey reviewers check for ElectraGuard show voting for unit wey no dey the published list. Wetin we no know: we no fit see every unit. Check your unit for the electoral commission own published list, and look independent fact-checkers.",
+                    "ha": "Abin da muka sani: babu rahoton da aka tantance a ElectraGuard da ya nuna zabe a rumfar da ba ta cikin jerin da aka wallafa. Abin da ba mu sani ba: ba za mu iya ganin kowace rumfa ba. Duba rumfarka a jerin hukumar zabe, ka kuma duba masu tantance labarai masu zaman kansu.",
+                },
+            },
+            {
+                "text": "Result uploads to the results viewing portal have stopped", "seen_on": "x", "asks": 15,
+                "status": "response_approved", "category": "misinformation", "minutes": 55, "area": None,
+                "answer": {
+                    "en": "What we know: ElectraGuard does not run, read or count the results viewing portal. What we don't know: whether uploads have paused. Only the electoral commission can say; check its official channels and independent fact-checkers.",
+                    "pcm": "Wetin we know: ElectraGuard no dey run, read or count the results viewing portal. Wetin we no know: whether upload don stop. Na only the electoral commission fit talk; check their official channels and independent fact-checkers.",
+                    "ha": "Abin da muka sani: ElectraGuard ba ta gudanar, karanta ko kidaya shafin duba sakamako. Abin da ba mu sani ba: ko an dakatar da lodawa. Hukumar zabe ce kadai za ta iya fada; duba hanyoyinta na hukuma da masu tantance labarai masu zaman kansu.",
+                },
+            },
+            {
+                "text": "Phone networks will be shut down in Kano on election day", "seen_on": "sms", "asks": 11,
+                "status": "response_approved", "category": "lack_of_information", "minutes": 40, "area": kano,
+                "answer": {
+                    "en": "What we know: no reviewed report confirms a shutdown. What we don't know: what networks will do. If the network drops, the ElectraGuard app keeps your report on the phone and sends it when signal returns, and SMS may still work.",
+                    "pcm": "Wetin we know: no report wey reviewers check confirm say network go off. Wetin we no know: wetin network go do. If network cut, ElectraGuard app go keep your report for phone and send am when signal come back, and SMS fit still work.",
+                    "ha": "Abin da muka sani: babu rahoton da aka tantance da ya tabbatar da katse hanyar sadarwa. Abin da ba mu sani ba: abin da kamfanonin sadarwa za su yi. Idan sabis ya katse, manhajar ElectraGuard tana ajiye rahotonka a waya ta aika idan sabis ya dawo, kuma SMS na iya aiki.",
+                },
+            },
             {"text": "A polling unit in Kano has run out of ballot papers", "seen_on": "whatsapp", "asks": 12, "status": "response_draft",
              "category": "late_materials", "minutes": 25, "area": {**kano, "lga_code": self.state["lgas"][1]["lga_code"], "lga_name": self.state["lgas"][1]["name"]},
              "draft": "ElectraGuard has reviewed reports of late materials in this area. We have not confirmed that any unit ran out of ballot papers. Ask your coordinator."},
@@ -760,7 +789,11 @@ class Command(BaseCommand):
             ClaimAskHour.objects.create(organisation_id=INITIAL_ORGANISATION, claim=claim, hour=last_hour, count=max(1, spec["asks"] // 3))
             ClaimAskHour.objects.create(organisation_id=INITIAL_ORGANISATION, claim=claim, hour=last_hour - timedelta(hours=1), count=spec["asks"] - max(1, spec["asks"] // 3))
             made += 1
-        self.summary["rumour claims"] = f"{Claim.objects.count()} in total ({made} new): 3 with approved answers in three languages, 1 draft waiting for a second coordinator, 3 new, 1 dismissed"
+        counts = {status: sum(spec["status"] == status for spec in specs) for status in ("response_approved", "response_draft", "new", "dismissed")}
+        self.summary["rumour claims"] = (
+            f"{Claim.objects.count()} in total ({made} new): {counts['response_approved']} with approved answers in three languages, "
+            f"{counts['response_draft']} draft waiting for a second coordinator, {counts['new']} new, {counts['dismissed']} dismissed"
+        )
 
     def snapshot(self):
         from publicdata.aggregate import latest_cutoff
