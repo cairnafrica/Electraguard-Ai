@@ -2927,5 +2927,14 @@
       "evidenceQuestion": "\"{question}\" ({area})",
       "evidenceNote": "A ń fi àwọn nọ́mbà tí ó kéré sí 5 hàn bí \"kéré sí 5\". Àwọn ìbéèrè àyẹ̀wò kì í ṣe ìròyìn, wọn kì í sì í ṣe ẹ̀rí fúnra wọn."
     }
+  },
+  "trust": {
+    "title": "Ta ló ń ṣiṣẹ́ rẹ̀, àti ohun tí a ń tọ́jú",
+    "lead": "ElectraGuard kì í ṣe INEC, kò sì ní í ṣe pẹ̀lú ẹgbẹ́ òṣèlú tàbí olùdíje kankan.",
+    "who": "Àwọn ẹgbẹ́ olùwòye ló ń lò ó, pẹ̀lú sọ́fítíwọ̀ tí Cairn ṣe. Ẹgbẹ́ tó gba ìròyìn rẹ ló ń mójútó rẹ̀.",
+    "never": "Kò sí orúkọ, kò sí àkọọ́lẹ̀, kò sí GPS. Nọ́mbà fóònù SMS ni a ń tọ́jú ní ọ̀nà tí a ti dà rú nìkan.",
+    "keep": "A máa ń pa ìròyìn rẹ́ lẹ́yìn àkókò tí ẹgbẹ́ náà yàn, láàrin ọjọ́ 30 sí ọdún 2. A ń tọ́jú wọn sí Azure ní Johannesburg.",
+    "public": "Àpapọ̀ tí a ti yẹ̀wò nìkan ni gbogbo èèyàn ń rí. Wọn kì yóò rí ọ̀rọ̀ rẹ, fọ́tò rẹ, ibùdó ìdìbò rẹ tàbí kóòdù ìwé-ẹ̀rí rẹ.",
+    "more": "Ka gbogbo àkíyèsí ìpamọ́"
   }
 }

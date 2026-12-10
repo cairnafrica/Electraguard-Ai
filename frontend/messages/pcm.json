@@ -2927,5 +2927,14 @@
       "evidenceQuestion": "\"{question}\" ({area})",
       "evidenceNote": "If the number no reach 5, we dey show \"less than 5\". Check-ins no be reports, and dem no be proof by themselves."
     }
+  },
+  "trust": {
+    "title": "Who dey run am, and wetin we dey keep",
+    "lead": "ElectraGuard no be INEC, and e no follow any party or candidate.",
+    "who": "Na observer groups dey run am, with software wey Cairn make. The group wey receive your report na im dey responsible for am.",
+    "never": "No name, no account, no GPS. Phone numbers from SMS, we dey keep only as scrambled code.",
+    "keep": "We dey delete reports after the time wey the group set, between 30 days and 2 years. Na for Azure for Johannesburg we dey keep dem.",
+    "public": "Public go only see checked totals. Dem no go ever see your words, photos, polling unit or receipt code.",
+    "more": "Read the full privacy notice"
   }
 }
