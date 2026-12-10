@@ -2927,5 +2927,14 @@
       "evidenceQuestion": "\"{question}\" ({area})",
       "evidenceNote": "Ana nuna lambobi ƙasa da 5 a matsayin \"ƙasa da 5\". Tambayoyin bincike ba rahotanni ba ne, kuma ba su zama shaida su kaɗai ba."
     }
+  },
+  "trust": {
+    "title": "Su waye ke gudanar da shi, da abin da muke ajiyewa",
+    "lead": "ElectraGuard ba INEC ba ne, kuma ba shi da alaƙa da wata jam'iyya ko ɗan takara.",
+    "who": "Ƙungiyoyin masu sa ido ne ke gudanar da shi, da manhajar da Cairn ta yi. Ƙungiyar da ta karɓi rahotonka ce ke da alhakinsa.",
+    "never": "Babu suna, babu asusu, babu GPS. Ana ajiye lambobin waya na SMS a ɓoye kawai.",
+    "keep": "Ana share rahotanni bayan lokacin da ƙungiyar ta saita, tsakanin kwanaki 30 zuwa shekaru 2. Ana ajiye su a Azure a Johannesburg.",
+    "public": "Jama'a suna ganin jimillar da aka duba kawai. Ba za su taɓa ganin kalmominka, hotunanka, rumfar zaɓenka ko lambar shaidarka ba.",
+    "more": "Karanta cikakkiyar sanarwar sirri"
   }
 }

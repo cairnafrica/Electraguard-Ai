@@ -200,6 +200,10 @@ export function CitizenIntroView({ onStart, onBack, offline }: { onStart: () => 
           <li>{t("p02.reportHint")}</li>
           <li>{t("ob.body3")}</li>
           <li>{t("pub.footer.emergency")}</li>
+          <li data-testid="c00-trust">
+            {t("trust.lead")}{" "}
+            <a className={styles.quietLink} href="/privacy">{t("trust.more")}</a>
+          </li>
         </ul>
       </div>
     </AppShell>

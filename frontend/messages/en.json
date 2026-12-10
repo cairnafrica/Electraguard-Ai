@@ -2926,5 +2926,14 @@
       "evidenceQuestion": "\"{question}\" ({area})",
       "evidenceNote": "Counts under 5 are shown as \"fewer than 5\". Check-ins are not reports and are not proof on their own."
     }
+  },
+  "trust": {
+    "title": "Who runs this, and what we keep",
+    "lead": "ElectraGuard is not INEC and is not linked to any party or candidate.",
+    "who": "Observer groups run it, using software made by Cairn. The group that receives your report is responsible for it.",
+    "never": "No name, no account and no GPS. Phone numbers from SMS are kept only in scrambled form.",
+    "keep": "Reports are deleted after the period the group sets, between 30 days and 2 years. They are stored in Azure in Johannesburg.",
+    "public": "The public sees only reviewed totals. Never your words, photos, polling unit or receipt code.",
+    "more": "Read the full privacy notice"
   }
 }

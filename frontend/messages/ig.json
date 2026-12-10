@@ -2927,5 +2927,14 @@
       "evidenceQuestion": "\"{question}\" ({area})",
       "evidenceNote": "A na-egosi ọnụ ọgụgụ erughị 5 dị ka \"erughị 5\". Ajụjụ nlele abụghị akụkọ, ha abụghịkwa ihe àmà n'onwe ha."
     }
+  },
+  "trust": {
+    "title": "Onye na-arụ ya, na ihe anyị na-edebe",
+    "lead": "ElectraGuard abụghị INEC, ọ nweghịkwa njikọ na otu ndọrọ ndọrọ ọchịchị ma ọ bụ onye na-azọ ọkwa ọ bụla.",
+    "who": "Otu ndị na-ekiri ntuli aka na-arụ ya, jiri ngwanrọ Cairn mere. Otu natara akụkọ gị bụ onye ọ dịịrị.",
+    "never": "Enweghị aha, enweghị akaụntụ, enweghị GPS. A na-edebe nọmba ekwentị SMS naanị n'ụdị ezoro ezo.",
+    "keep": "A na-ehichapụ akụkọ mgbe oge otu ahụ setịpụrụ gachara, n'etiti ụbọchị 30 na afọ 2. A na-echekwa ha na Azure na Johannesburg.",
+    "public": "Ọha na-ahụ naanị ngụkọta enyochara. Ha agaghị ahụ okwu gị, foto gị, ebe ntuli aka gị ma ọ bụ koodu nnata gị.",
+    "more": "Gụọ ọkwa nzuzo zuru ezu"
   }
 }

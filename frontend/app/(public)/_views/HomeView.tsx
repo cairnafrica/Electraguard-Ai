@@ -11,6 +11,7 @@ import type { Locale } from "../../../lib/i18n";
 import { formatNumber, localeTags } from "../../../lib/i18n";
 import { HeroArt } from "../_components/landing/HeroArt";
 import { ReceiptCheck, type CheckState } from "../_components/ReceiptCheck";
+import { TrustCard } from "../_components/TrustCard";
 import { CountUp } from "../_components/landing/CountUp";
 import { ArtEmptyResults, ArtRumour } from "../_components/landing/ExtraArt";
 import { InView } from "../_components/landing/InView";
@@ -135,6 +136,9 @@ export function HomeView({ t, locale, results, guides, check, still }: HomeViewP
           <ReceiptCheck initial={check?.state} initialCode={check?.code} animatePlaceholder />
         </div>
       </section>
+
+      {/* 4.4b Not INEC: who runs this and what it keeps, before anyone reads a number. */}
+      <TrustCard t={t} headingId="p02-trust" />
 
       {/* 4.5 Reviewed results: real numbers only, starting above the fold. */}
       <section className={styles.results} aria-labelledby="p02-results">
