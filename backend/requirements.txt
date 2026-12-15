@@ -3,7 +3,7 @@ asgiref==3.13.0
 av==19.0.2
 click==8.5.1
 ctranslate2==4.9.1
-Django==5.2.19
+Django==5.2.20
 djangorestframework==3.18.3
 faster-whisper==1.2.1
 filelock==4.3.1
