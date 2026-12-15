@@ -109,8 +109,14 @@ deploy_stage() {
 infra() {
   local who object type vault vault_id
   who=$(deployer); object=${who% *}; type=${who#* }
-  log "Resource group $rg in $location"
-  az group create -n "$rg" -l "$location" --only-show-errors -o none
+  # Reuse a group someone else created (a hackathon or an organisation may allow only
+  # their own group); create one only when it does not exist yet.
+  if az group show -n "$rg" --only-show-errors -o none 2>/dev/null; then
+    log "Resource group $rg exists; resources go to $location"
+  else
+    log "Resource group $rg in $location"
+    az group create -n "$rg" -l "$location" --only-show-errors -o none
+  fi
   log "Key Vault (write access for this run only)"
   az deployment group create -g "$rg" -n electraguard-vault --only-show-errors -o none \
     --template-file "$here/vault.bicep" \

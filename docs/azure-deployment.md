@@ -54,6 +54,20 @@ deploy/azure/deploy.sh all
 
 Optional settings, as environment variables: `AZURE_LOCATION` (default `southafricanorth`), `ELECTRAGUARD_PREFIX` (default `electraguard`, letters and digits only), `OBSERVATION_INTAKE_ENABLED` (default `false`), `DEPLOY_TRIAGE_WORKER`, `MEDIA_WORKER_MODE`, `MEDIA_WORKER_CPU` (`1.0`, `2.0` or `4.0`; default `2.0`) and `MEDIA_WORKER_REPLICAS` (default 1).
 
+### No domain of your own
+
+The gateway's default address works as the public host, and it already has a certificate. It is `gateway.` followed by the apps environment's default domain, which exists once `infra` has run:
+
+```bash
+deploy/azure/deploy.sh infra
+```
+
+```bash
+export ELECTRAGUARD_HOST=gateway.$(az containerapp env show -g "$AZURE_RESOURCE_GROUP" -n electraguard-env --query properties.defaultDomain -o tsv)
+```
+
+Then run `images` and `apps` with that value and skip the next section. `infra` does not use the host name, so any value will do for that first run.
+
 ### Bind the host name and certificate
 
 `deploy.sh` prints the gateway's default address (`…azurecontainerapps.io`). Point your host at it, then add a free managed certificate:
