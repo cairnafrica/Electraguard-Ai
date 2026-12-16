@@ -71,4 +71,4 @@ For **observer groups:** adopt recommendations 1 to 10 above as a checklist for 
 
 ## 6. Limits of this brief
 
-This brief draws on one prototype, tested on synthetic data with small samples. We did not test with real users or in a live election. Our numbers come from the files named above and describe what we measured, not what any tool would do in the field. The prototype is not approved for operational electoral deployment.
+This brief draws on one prototype, tested on synthetic data with small samples. Apart from a usability test and a TalkBack check run by the team, we did not test with users in the field or in a live election. Our numbers come from the files named above and describe what we measured, not what any tool would do in the field. The prototype is not approved for operational electoral deployment.

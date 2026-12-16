@@ -192,8 +192,14 @@ What the table shows. Redaction is within two points across the five languages. 
 
 - **Automated accessibility checks:** the real-server browser tests include an axe scan of the observer flow (`frontend/e2e/observer-real/08-accessibility.spec.ts`). Earlier review notes (`docs/reviews/2026-11-23-*.md`) record 0 serious and 0 critical findings on observer, staff and public screens of the previous build. The final design has not been re-scanned for this document, and automated scans do not prove WCAG conformance.
 - **Phone width:** earlier review notes record no horizontal overflow at 360 px.
-- **First-load size:** under 300 KB is a design target (`docs/design/design-contract.md`). It was reported for earlier builds of the public pages and has not been re-measured on the current design. No 2G test was run.
+- **First-load size:** under 300 KB is a design target (`docs/design/design-contract.md`). It was reported for earlier builds of the public pages and has not been re-measured on the current design. No 2G test was run; the simulated Slow 3G run is described below.
 - **Contrast:** `npm run check:contrast` in `frontend/` checks the colour pairs in the design tokens.
+- **Simulated phones on slow networks (16 December):** the four main journeys passed:
+  - on emulated iPhone SE, iPhone 15, Pixel 7 and Galaxy A55 screens on Fast 3G with a CPU four times slower;
+  - on the Galaxy A55 on Slow 3G with a CPU six times slower.
+
+  The journeys were observer report, citizen report and status check, rumour check, and USSD report. Each page had 0 axe violations and no sideways scroll. On Slow 3G, an observer report reached its receipt in 13 seconds. This is a Chromium simulation, not Safari, physical phones or people ([`docs/eval/device-simulation.md`](../eval/device-simulation.md)).
+- **Tests with people:** the team ran a usability test and a TalkBack check on Android with the kits in [`docs/field-kits/`](../field-kits/), and reports both went well. Detailed figures are not in this repository.
 
 ---
 
