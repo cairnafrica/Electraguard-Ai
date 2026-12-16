@@ -23,7 +23,7 @@ Built by **Team Cairn** for the #AI4Elections hackathon, Track 5: Election Obser
 | **Channels** | Phone web app that works offline, website, SMS and USSD (simulated in this prototype) |
 | **Privacy** | No names asked for; names and phone numbers in reports are replaced with tokens (96.3% recall on 308 test items) |
 | **Human control** | Every category and urgency is a suggestion until a reviewer decides; safety notices need a second coordinator |
-| **Tested** | 444 backend tests and 36 browser tests against the real backend; CI runs the backend suite, lint, typecheck, build and four security scans on every pull request |
+| **Tested** | 444 backend tests and 41 browser tests against the real backend, 5 of them on emulated iPhone and Android phones on slow 3G; the team ran a usability test and a TalkBack check, with good results; CI runs the backend suite, lint, typecheck, build and four security scans on every pull request |
 
 ---
 
@@ -203,7 +203,7 @@ How ElectraGuard answers each part of the [Track 5 brief](https://github.com/Ris
 - **Five languages.** English, Nigerian Pidgin, Hausa, Yoruba and Igbo have a complete set of interface strings ([`frontend/messages/`](frontend/messages/)). No native-speaker review has been done.
 - **Listen to the answer.** An approved rumour answer can be played aloud on the public check, for people who read with difficulty. The audio is made once on the server when a coordinator approves the answer (Meta MMS-TTS, off unless installed, licensed for non-commercial use), and the text stays on screen as the caption. English and Yoruba are voiced; Hausa, Igbo and Pidgin have no voice model that runs on the CPU here yet, so they show no button ([`backend/rumours/approved_audio.py`](backend/rumours/approved_audio.py)).
 - **Basic phones.** SMS and USSD handlers with menus in five languages ([`backend/phone_channels/`](backend/phone_channels/)). In this prototype they are exercised only through the simulator at `/phone`. On stage the simulator shows the receipt code beside the phone, the receipt SMS in its inbox, and each USSD and SMS trip over the network.
-- **Accessibility.** The final verification pass captured 925 screens-by-state-by-width and ran axe-core (WCAG 2.1 A and AA plus best practice) on each. Axe findings on product screens fell from 986 to 6, and captures with sideways page scroll fell from 27 to 0 on product screens (the one remaining overflow is the internal component gallery). The real public pages had 0 axe violations. The 6 left are on the observer splash overlay and the observer "gone" notice ([`docs/reviews/2026-11-26-final-verification.md`](docs/reviews/2026-11-26-final-verification.md)). On 9 December, after the staff sign-in page got a main landmark, a rerun with the WCAG 2.2 AA rules found 0 violations and no sideways scroll on 13 public, observer and sign-in routes at 320 and 1280 pixels wide; the splash overlay and "gone" notice states were not part of that rerun. A separate axe check also runs in the real-server tests ([`08-accessibility.spec.ts`](frontend/e2e/observer-real/08-accessibility.spec.ts)). Automated checks do not prove full WCAG conformance, and no assistive-technology user test has been done.
+- **Accessibility.** The final verification pass captured 925 screens-by-state-by-width and ran axe-core (WCAG 2.1 A and AA plus best practice) on each. Axe findings on product screens fell from 986 to 6, and captures with sideways page scroll fell from 27 to 0 on product screens (the one remaining overflow is the internal component gallery). The real public pages had 0 axe violations. The 6 left are on the observer splash overlay and the observer "gone" notice ([`docs/reviews/2026-11-26-final-verification.md`](docs/reviews/2026-11-26-final-verification.md)). On 9 December, after the staff sign-in page got a main landmark, a rerun with the WCAG 2.2 AA rules found 0 violations and no sideways scroll on 13 public, observer and sign-in routes at 320 and 1280 pixels wide; the splash overlay and "gone" notice states were not part of that rerun. A separate axe check also runs in the real-server tests ([`08-accessibility.spec.ts`](frontend/e2e/observer-real/08-accessibility.spec.ts)). Automated checks do not prove full WCAG conformance. The team ran a usability test and a TalkBack check on Android with the kits in [`docs/field-kits/`](docs/field-kits/), and reports both went well; detailed figures are not in this repository. On 16 December the four main journeys (observer report, citizen report and status, rumour check, USSD) passed on emulated iPhone SE, iPhone 15, Pixel 7 and Galaxy A55 screens on a Fast 3G network, and on the Galaxy A55 on Slow 3G with a CPU six times slower, with 0 axe violations and no sideways scroll ([`docs/eval/device-simulation.md`](docs/eval/device-simulation.md)). Those runs are a simulation in Chromium, not physical phones or people.
 - **Low bandwidth.** Offline outbox in IndexedDB and a service worker ([`frontend/lib/outbox/`](frontend/lib/outbox/), [`frontend/public/sw.js`](frontend/public/sw.js)). A first-load size under 300 KB is a design target ([`docs/design/design-contract.md`](docs/design/design-contract.md)); it was measured on earlier builds of the public pages and has not been re-measured on the current design.
 
 ### Criterion 5: Scalability (15)
@@ -216,7 +216,7 @@ How ElectraGuard answers each part of the [Track 5 brief](https://github.com/Ris
 - **Run the demonstration yourself:** [`docs/demo/RUN-THE-DEMO.md`](docs/demo/RUN-THE-DEMO.md) starts the backend, the website and a seeded synthetic polling day in Kano (about 69 reports, 11 rumour claims, 4 check-ins, a published snapshot) with four scripts in [`scripts/demo/`](scripts/demo/). Staff sign-in codes come from `manage.py demo_totp`, which works only with `DJANGO_DEBUG=true`. Sign-ins are written to a private file outside the project folder, never into the repository.
 - **Demo video (2:59):** [`docs/media/electraguard-demo.mp4`](docs/media/electraguard-demo.mp4?raw=true), recorded on 9 December (the basic-phone clip re-recorded on 10 December) from the finished code against the synthetic polling day, with English captions.
 - **Video script:** [`docs/submission/VIDEO_SCRIPT.md`](docs/submission/VIDEO_SCRIPT.md). It notes where the demo stack differs from the product (for example, on a Windows demo laptop without Tesseract the result-sheet numbers are typed; the server image includes Tesseract, so deployed photo reading works).
-- **Tests:** 444 backend tests and 36 real-server browser tests (see "Tests and checks" below).
+- **Tests:** 444 backend tests and 41 real-server browser tests (see "Tests and checks" below).
 - **Guides with screenshots of the current interface:** [`docs/guides/`](docs/guides/).
 - **Documentation index:** [`docs/README.md`](docs/README.md).
 
@@ -248,7 +248,7 @@ Electraguard-Ai/
 │   ├── app/(citizen)/        # Receipt status page
 │   ├── app/(public)/         # Home, results, ask, check, guides, phone simulator, privacy
 │   ├── app/(staff)/s/        # Staff console
-│   ├── e2e/                  # observer-real (36 browser tests, real servers), demo (screen check, recorder), observer (older state scripts)
+│   ├── e2e/                  # observer-real (41 browser tests, real servers), demo (screen check, recorder), observer (older state scripts)
 │   ├── lib/                  # API client, offline outbox, drafts, i18n
 │   ├── messages/             # en, pcm, ha, yo, ig
 │   └── ui/                   # Components and design tokens
@@ -308,7 +308,7 @@ CI runs the whole suite on Linux with PostgreSQL 17 on every pull request. On 9 
 
 **Frontend checks.** `npm run lint`, `npm run typecheck`, `npm run build`, and `npm run check` (contrast, message keys, glyphs, privacy). There are no component unit tests.
 
-**Real-server browser tests: 36 tests in 17 files** in `frontend/e2e/observer-real/`, run against Django, PostgreSQL and Next with no mocks (the tests only cut the network the way a phone would). Run them with `npx playwright test -c e2e/observer-real` (set `EG_BASE`; see the header of its `playwright.config.ts`).
+**Real-server browser tests: 41 tests in 18 files** in `frontend/e2e/observer-real/`, run against Django, PostgreSQL and Next with no mocks (the tests only cut the network the way a phone would). Run them with `npx playwright test -c e2e/observer-real` (set `EG_BASE`; see the header of its `playwright.config.ts`).
 
 | Files | Tests | What they cover |
 |---|---|---|
@@ -324,6 +324,7 @@ CI runs the whole suite on Linux with PostgreSQL 17 on every pull request. On 9 
 | 15 | 2 | Guide pages and Ask quotes show lists and inline code from the approved text without changing its wording; a list stays with the sentence that introduces it |
 | 16 | 3 | The observer app leads back to the website; the website follows a language chosen in the app, even on a page the browser kept; a language chosen on the website skips the app's language screen; a citizen sees one short intro before the first report, once |
 | 17 | 1 | The operations map shows reviewed reports by state with small numbers hidden |
+| 18 | 5 | Emulated iPhone SE, iPhone 15, Pixel 7 and Galaxy A55 on Fast 3G with a 4× slower CPU, and the Galaxy A55 on Slow 3G with a 6× slower CPU: observer report, citizen report and status, rumour check and USSD report, each page checked with axe and for sideways scroll ([results](docs/eval/device-simulation.md)) |
 
 Counts per file come from the `test(` calls in each spec. **Demonstration screen check:** `node e2e/demo/verify.mjs` (from `frontend/`, with the demonstration stack running) opens each demo screen and prints PASS or FAIL; it is a smoke check, not part of CI. CI runs the backend tests, lint, typecheck and build, and the security workflow runs gitleaks, Semgrep, Trivy and a ZAP baseline scan ([`docs/submission/SECURITY_SCANS.md`](docs/submission/SECURITY_SCANS.md)); CI does not run the browser tests.
 

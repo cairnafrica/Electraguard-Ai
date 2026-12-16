@@ -91,7 +91,7 @@ Screenshots in the guides are from the current "Ink and Paper" interface, captur
 | [`engineering-handoff.md`](engineering-handoff.md) | State of the work, verification steps and decisions for the next engineer. |
 | [`design/api-contracts.md`](design/api-contracts.md) | The API contracts (REP, CASE, OPS, CHK, ADM, SEC and others). |
 | [`design/design-contract.md`](design/design-contract.md) | Design contract for the earlier design; the current "Ink and Paper" specification is in [`design/redesign/DESIGN-SPEC.md`](design/redesign/DESIGN-SPEC.md). |
-| [`eval/`](eval/results.md) | Evaluation outputs and data. |
+| [`eval/`](eval/results.md) | Evaluation outputs and data, including [simulated phones on slow networks](eval/device-simulation.md). |
 | [`reviews/`](reviews/) | Review notes. |
 
 ---

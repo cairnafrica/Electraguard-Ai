@@ -45,7 +45,7 @@ The same drills passed on earlier commits, recorded in the [engineering handoff]
 ## 4. Not yet tested
 
 - **The triage worker killed in the middle of a surge** while reviewers keep working. The worker-down and surge cases are tested separately, not together.
-- **A physical Android phone on a weak network**, and TalkBack. The browser tests emulate this; the field check is planned with a Redmi phone.
+- **A physical Android phone on a weak network.** The browser tests emulate phones on Fast 3G and Slow 3G ([`docs/eval/device-simulation.md`](../eval/device-simulation.md)). The team has run a TalkBack check on Android and reports it went well; a weak-network check on a physical budget phone is still planned.
 - **Recovery time and data-loss targets** (RTO and RPO) on the intended host. The drills prove restore works; they do not measure how long it takes in production.
 - **Real SMS and USSD gateways.** The handlers are tested only through the simulator.
 - **Distributed denial of service.** Rate limits help against single sources; a large attack would need protection from the hosting provider.
