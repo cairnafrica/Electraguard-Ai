@@ -7,7 +7,7 @@
 Built by **Team Cairn** for the #AI4Elections hackathon, Track 5: Election Observation and Citizen Accountability, integrating Tracks 1 to 4.
 
 <p align="center">
-  <a href="docs/media/electraguard-demo.mp4?raw=true"><img src="docs/media/demo-poster.jpg" alt="ElectraGuard AI demo video: click to watch (2 minutes 51 seconds)" width="100%"></a>
+  <a href="docs/media/electraguard-demo.mp4?raw=true"><img src="docs/media/demo-poster.jpg" alt="ElectraGuard AI demo video: click to watch (2 minutes 59 seconds)" width="100%"></a>
   <br>
   <a href="docs/media/electraguard-demo.mp4?raw=true"><b>Watch the demo (2:59)</b></a> · <a href="#see-it-in-action">Screens</a> · <a href="#how-a-report-travels">How it works</a> · <a href="#2-for-judges">For judges</a> · <a href="#3-for-engineers">Run it</a> · <a href="#team">Team</a>
 </p>
