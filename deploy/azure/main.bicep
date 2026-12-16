@@ -8,6 +8,10 @@
 // no public endpoint, the media share accepts only the apps subnet, and only the gateway has
 // public ingress. Secrets live in Key Vault and are mounted as files under /run/secrets, the
 // same layout the Compose deployment uses, so the images run unchanged.
+//
+// Two fallbacks for a resource group with fewer rights, both off by default:
+// useRoleAssignments=false (Contributor only) and privateNetwork=false (no virtual network).
+// docs/azure-deployment.md says what each one changes.
 
 targetScope = 'resourceGroup'
 
@@ -53,6 +57,12 @@ param mediaWorkerReplicas int = 1
 @allowed(['1.0', '2.0', '4.0'])
 param mediaWorkerCpu string = '2.0'
 
+@description('false when the deployer cannot create role assignments (Contributor only): Key Vault uses access policies (vault.bicep) and the registry its admin password.')
+param useRoleAssignments bool = true
+
+@description('false when a virtual network is not available: PostgreSQL gets a public endpoint behind its firewall (Azure services only, TLS and a password required), and the media share accepts any network with the account key.')
+param privateNetwork bool = true
+
 var name = toLower(prefix)
 var unique = uniqueString(resourceGroup().id, name)
 var vnetCidr = '10.40.0.0/16'
@@ -61,6 +71,10 @@ var databaseSubnetCidr = '10.40.2.0/24'
 var mediaMount = '/var/lib/electraguard/media'
 var withJobs = stage != 'infra'
 var withApps = stage == 'apps'
+
+// Without a virtual network the apps have no fixed subnet. Only apps in this environment can
+// reach the backend (its ingress is internal), so private address ranges are trusted instead.
+var trustedProxyRanges = privateNetwork ? appsSubnetCidr : '10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,100.64.0.0/10'
 
 // Built-in role definition ids.
 var acrPull = '7f951dda-4ed3-4680-a7ca-43fe172d538d'
@@ -77,7 +91,7 @@ resource logs 'Microsoft.OperationalInsights/workspaces@2023-09-01' = {
   }
 }
 
-resource vnet 'Microsoft.Network/virtualNetworks@2024-01-01' = {
+resource vnet 'Microsoft.Network/virtualNetworks@2024-01-01' = if (privateNetwork) {
   name: '${name}-vnet'
   location: location
   properties: {
@@ -102,12 +116,12 @@ resource vnet 'Microsoft.Network/virtualNetworks@2024-01-01' = {
   }
 }
 
-resource postgresDns 'Microsoft.Network/privateDnsZones@2020-06-01' = {
+resource postgresDns 'Microsoft.Network/privateDnsZones@2020-06-01' = if (privateNetwork) {
   name: '${name}-${unique}.private.postgres.database.azure.com'
   location: 'global'
 }
 
-resource postgresDnsLink 'Microsoft.Network/privateDnsZones/virtualNetworkLinks@2020-06-01' = {
+resource postgresDnsLink 'Microsoft.Network/privateDnsZones/virtualNetworkLinks@2020-06-01' = if (privateNetwork) {
   parent: postgresDns
   name: 'vnet'
   location: 'global'
@@ -119,9 +133,9 @@ resource postgresDnsLink 'Microsoft.Network/privateDnsZones/virtualNetworkLinks@
 
 // ---------------------------------------------------------------- identity, registry, secrets
 
-resource identity 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' = {
+// Created by vault.bicep, so Key Vault access policies can name it before the apps exist.
+resource identity 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' existing = {
   name: '${name}-apps'
-  location: location
 }
 
 resource registry 'Microsoft.ContainerRegistry/registries@2023-07-01' = {
@@ -129,11 +143,12 @@ resource registry 'Microsoft.ContainerRegistry/registries@2023-07-01' = {
   location: location
   sku: { name: 'Basic' }
   properties: {
-    adminUserEnabled: false
+    // The admin password is used only when role assignments are not allowed.
+    adminUserEnabled: !useRoleAssignments
   }
 }
 
-resource registryPull 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+resource registryPull 'Microsoft.Authorization/roleAssignments@2022-04-01' = if (useRoleAssignments) {
   scope: registry
   name: guid(registry.id, identity.id, acrPull)
   properties: {
@@ -147,7 +162,7 @@ resource vault 'Microsoft.KeyVault/vaults@2023-07-01' existing = {
   name: vaultName
 }
 
-resource vaultRead 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+resource vaultRead 'Microsoft.Authorization/roleAssignments@2022-04-01' = if (useRoleAssignments) {
   scope: vault
   name: guid(vault.id, identity.id, keyVaultSecretsUser)
   properties: {
@@ -170,11 +185,13 @@ resource media 'Microsoft.Storage/storageAccounts@2023-05-01' = {
     allowBlobPublicAccess: false
     // Container Apps mounts Azure Files over SMB with the account key.
     allowSharedKeyAccess: true
-    networkAcls: {
-      defaultAction: 'Deny'
-      bypass: 'None'
-      virtualNetworkRules: [{ id: vnet.properties.subnets[0].id, action: 'Allow' }]
-    }
+    networkAcls: privateNetwork
+      ? {
+          defaultAction: 'Deny'
+          bypass: 'None'
+          virtualNetworkRules: [{ id: '${vnet.id}/subnets/apps', action: 'Allow' }]
+        }
+      : { defaultAction: 'Allow', bypass: 'AzureServices' }
   }
 }
 
@@ -202,8 +219,8 @@ module postgres 'postgres.bicep' = {
   params: {
     name: '${name}-db-${take(unique, 6)}'
     location: location
-    subnetId: vnet.properties.subnets[1].id
-    privateDnsZoneId: postgresDns.id
+    subnetId: privateNetwork ? '${vnet.id}/subnets/database' : ''
+    privateDnsZoneId: privateNetwork ? postgresDns.id : ''
     sku: postgresSku
     tier: postgresTier
     storageGb: postgresStorageGb
@@ -220,10 +237,12 @@ resource appsEnvironment 'Microsoft.App/managedEnvironments@2024-03-01' = {
   name: '${name}-env'
   location: location
   properties: {
-    vnetConfiguration: {
-      infrastructureSubnetId: vnet.properties.subnets[0].id
-      internal: false
-    }
+    vnetConfiguration: privateNetwork
+      ? {
+          infrastructureSubnetId: '${vnet.id}/subnets/apps'
+          internal: false
+        }
+      : null
     workloadProfiles: [{ name: 'Consumption', workloadProfileType: 'Consumption' }]
     appLogsConfiguration: {
       destination: 'log-analytics'
@@ -251,7 +270,10 @@ resource environmentMedia 'Microsoft.App/managedEnvironments/storages@2024-03-01
 // ---------------------------------------------------------------- shared container settings
 
 var registryServer = registry.properties.loginServer
-var registries = [{ server: registryServer, identity: identity.id }]
+var registries = useRoleAssignments
+  ? [{ server: registryServer, identity: identity.id }]
+  : [{ server: registryServer, username: registry.name, passwordSecretRef: 'registry-password' }]
+var registrySecrets = useRoleAssignments ? [] : [{ name: 'registry-password', value: registry.listCredentials().passwords[0].value }]
 var vaultUrl = 'https://${vault.name}${environment().suffixes.keyvaultDns}/secrets'
 var djangoSecretRef = { name: 'django-secret', keyVaultUrl: '${vaultUrl}/django-secret', identity: identity.id }
 var runtimeSecretRef = { name: 'database-runtime', keyVaultUrl: '${vaultUrl}/postgres-runtime', identity: identity.id }
@@ -261,7 +283,7 @@ var djangoEnv = [
   { name: 'DJANGO_DEBUG', value: 'false' }
   { name: 'DJANGO_ALLOWED_HOSTS', value: host }
   { name: 'DJANGO_TRUST_PROXY_HTTPS', value: 'true' }
-  { name: 'DJANGO_AUTH_TRUSTED_PROXY_IPS', value: appsSubnetCidr }
+  { name: 'DJANGO_AUTH_TRUSTED_PROXY_IPS', value: trustedProxyRanges }
   { name: 'FRONTEND_ORIGIN', value: 'https://${host}' }
   { name: 'OBSERVATION_INTAKE_ENABLED', value: observationIntakeEnabled ? 'true' : 'false' }
   { name: 'POSTGRES_DB', value: 'electraguard' }
@@ -271,7 +293,7 @@ var djangoEnv = [
   { name: 'PRIVATE_MEDIA_ROOT', value: mediaMount }
 ]
 var runtimeEnv = concat(djangoEnv, [{ name: 'POSTGRES_USER', value: 'electraguard_runtime' }])
-var runtimeSecrets = [djangoSecretRef, runtimeSecretRef]
+var runtimeSecrets = concat([djangoSecretRef, runtimeSecretRef], registrySecrets)
 var runtimeSecretFiles = {
   name: 'secrets'
   storageType: 'Secret'
@@ -309,7 +331,7 @@ resource dbInit 'Microsoft.App/jobs@2024-03-01' = if (withJobs) {
       replicaRetryLimit: 0
       manualTriggerConfig: { parallelism: 1, replicaCompletionCount: 1 }
       registries: registries
-      secrets: [bootstrapSecretRef, migratorSecretRef, runtimeSecretRef]
+      secrets: concat([bootstrapSecretRef, migratorSecretRef, runtimeSecretRef], registrySecrets)
     }
     template: {
       containers: [{
@@ -351,7 +373,7 @@ resource migrate 'Microsoft.App/jobs@2024-03-01' = if (withJobs) {
       replicaRetryLimit: 0
       manualTriggerConfig: { parallelism: 1, replicaCompletionCount: 1 }
       registries: registries
-      secrets: [djangoSecretRef, migratorSecretRef]
+      secrets: concat([djangoSecretRef, migratorSecretRef], registrySecrets)
     }
     template: {
       containers: [{
@@ -553,6 +575,7 @@ resource frontend 'Microsoft.App/containerApps@2024-03-01' = if (withApps) {
       activeRevisionsMode: 'Single'
       ingress: { external: false, transport: 'tcp', targetPort: 3000, exposedPort: 3000 }
       registries: registries
+      secrets: registrySecrets
     }
     template: {
       containers: [{
@@ -584,6 +607,7 @@ resource gateway 'Microsoft.App/containerApps@2024-03-01' = if (withApps) {
         additionalPortMappings: [{ external: false, targetPort: 8081, exposedPort: 8081 }]
       }
       registries: registries
+      secrets: registrySecrets
     }
     template: {
       containers: [{
@@ -592,7 +616,7 @@ resource gateway 'Microsoft.App/containerApps@2024-03-01' = if (withApps) {
         resources: { cpu: json('0.25'), memory: '0.5Gi' }
         env: [
           { name: 'ELECTRAGUARD_HOST', value: host }
-          { name: 'ELECTRAGUARD_TRUSTED_PROXY_CIDR', value: appsSubnetCidr }
+          { name: 'ELECTRAGUARD_TRUSTED_PROXY_CIDR', value: trustedProxyRanges }
         ]
       }]
       scale: { minReplicas: 1, maxReplicas: 3 }

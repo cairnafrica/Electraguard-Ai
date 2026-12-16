@@ -14,6 +14,9 @@
 # DEPLOY_TRIAGE_WORKER (default false), ELECTRAGUARD_DEPLOYER_OBJECT_ID (the deploying
 # service principal's object id, when it cannot read the directory), MEDIA_WORKER_MODE
 # (app or scheduled, default app), MEDIA_WORKER_CPU (1.0, 2.0 or 4.0), MEDIA_WORKER_REPLICAS.
+# Fallbacks for a resource group with fewer rights (see docs/azure-deployment.md):
+#   USE_ROLE_ASSIGNMENTS=false  Contributor only: Key Vault access policies, registry admin password
+#   PRIVATE_NETWORK=false       no virtual network: PostgreSQL behind its firewall, TLS required
 # RELEASE defaults to the current commit. Images are built from the committed tree only.
 #
 # Secrets are generated straight into Key Vault and never written to disk or passed on a
@@ -31,6 +34,11 @@ triage=${DEPLOY_TRIAGE_WORKER:-false}
 media_mode=${MEDIA_WORKER_MODE:-app}
 media_cpu=${MEDIA_WORKER_CPU:-2.0}
 media_replicas=${MEDIA_WORKER_REPLICAS:-1}
+roles=${USE_ROLE_ASSIGNMENTS:-true}
+private_net=${PRIVATE_NETWORK:-true}
+for flag in "USE_ROLE_ASSIGNMENTS=$roles" "PRIVATE_NETWORK=$private_net"; do
+  case "${flag#*=}" in true|false) ;; *) echo "${flag%%=*} must be true or false." >&2; exit 1 ;; esac
+done
 rg=$AZURE_RESOURCE_GROUP
 secrets_officer=b86a8fe4-44ce-4948-aee5-eccb2c155cd7
 
@@ -90,9 +98,14 @@ secret_ensure() {
 }
 
 revoke_write() {
-  local vault_id=$1 object=$2
-  az role assignment delete --assignee-object-id "$object" --role "$secrets_officer" --scope "$vault_id" \
-    --only-show-errors -o none 2>/dev/null || echo "Could not remove Key Vault write access; remove it by hand." >&2
+  local vault_id=$1 object=$2 vault=$3
+  if [ "$roles" = true ]; then
+    az role assignment delete --assignee-object-id "$object" --role "$secrets_officer" --scope "$vault_id" \
+      --only-show-errors -o none 2>/dev/null || echo "Could not remove Key Vault write access; remove it by hand." >&2
+  else
+    az keyvault delete-policy -n "$vault" --object-id "$object" \
+      --only-show-errors -o none 2>/dev/null || echo "Could not remove the Key Vault access policy; remove it by hand." >&2
+  fi
 }
 
 deploy_stage() {
@@ -103,7 +116,8 @@ deploy_stage() {
     --parameters stage="$stage" prefix="$prefix" location="$location" host="$ELECTRAGUARD_HOST" \
       release="$release" vaultName="$vault" \
       observationIntakeEnabled="$intake" deployTriageWorker="$triage" \
-      mediaWorkerMode="$media_mode" mediaWorkerCpu="$media_cpu" mediaWorkerReplicas="$media_replicas"
+      mediaWorkerMode="$media_mode" mediaWorkerCpu="$media_cpu" mediaWorkerReplicas="$media_replicas" \
+      useRoleAssignments="$roles" privateNetwork="$private_net"
 }
 
 infra() {
@@ -120,18 +134,19 @@ infra() {
   log "Key Vault (write access for this run only)"
   az deployment group create -g "$rg" -n electraguard-vault --only-show-errors -o none \
     --template-file "$here/vault.bicep" \
-    --parameters prefix="$prefix" location="$location" deployerObjectId="$object" deployerPrincipalType="$type"
+    --parameters prefix="$prefix" location="$location" deployerObjectId="$object" deployerPrincipalType="$type" \
+      useRoleAssignments="$roles"
   vault=$(output vault vaultName)
   vault_id=$(output vault vaultId)
   # Remove the write access however this run ends, including on failure.
-  revoke_target="$vault_id $object"
+  revoke_target="$vault_id $object $vault"
   trap 'revoke_write ${revoke_target}' EXIT
   secret_ensure "$vault" postgres-bootstrap 32
   secret_ensure "$vault" postgres-migrator 32
   secret_ensure "$vault" postgres-runtime 32
   secret_ensure "$vault" django-secret 48
   deploy_stage infra "" "$vault"
-  revoke_write "$vault_id" "$object"
+  revoke_write "$vault_id" "$object" "$vault"
   trap - EXIT
 }
 
