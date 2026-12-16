@@ -1,2 +1,3 @@
 **
 !deploy/azure/gateway.conf.template
+!deploy/azure/gateway-trusted-proxies.sh

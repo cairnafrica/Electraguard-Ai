@@ -102,6 +102,29 @@ az containerapp exec -g "$AZURE_RESOURCE_GROUP" -n backend --command "/usr/local
 
 Use synthetic data only. Intake stays paused until `OBSERVATION_INTAKE_ENABLED=true` and the apps are redeployed.
 
+## If the organisers refuse something
+
+The default deployment needs role assignments and a virtual network. Two settings let it run without them. Set them before `deploy/azure/deploy.sh all`; both default to `true`, so leaving them out keeps the default deployment.
+
+| Refused | Setting | What changes | What it costs |
+|---|---|---|---|
+| Role assignments: we have Contributor, not Owner or User Access Administrator | `USE_ROLE_ASSIGNMENTS=false` | Key Vault uses access policies instead of Azure RBAC. The apps' identity can only read secrets. The deployer can write them only during `infra`, and `deploy.sh` removes that access afterwards, as before. The registry pulls with its admin password, kept as a Container Apps secret. | Access policies are Azure's older permission model, and the registry admin password is one more secret, so it is a slightly weaker setup |
+| A virtual network | `PRIVATE_NETWORK=false` | PostgreSQL gets a public endpoint behind its firewall. The firewall rule is Azure's "Azure services" rule, so only connections from inside Azure reach it, and TLS and a password are still required. The media share accepts any network but still needs its account key. The backend and gateway trust private address ranges for the client address, because there is no fixed subnet; the backend still has no public ingress. | The database is reachable from other Azure customers' networks, protected by its 64-character password and TLS. Record this in the security assessment if it is used |
+
+```bash
+export USE_ROLE_ASSIGNMENTS=false PRIVATE_NETWORK=false
+```
+
+Set only the one that is needed. Switching a running deployment from one mode to the other is not tested; choose before the first `infra` run.
+
+The GitHub Actions workflow does not pass these two settings yet: run `deploy.sh` by hand when using them.
+
+**Not covered by a setting:**
+- **PostgreSQL.** There is no safe fallback. A database inside a container would lose data when the container restarts. Ask for it first.
+- **Container Registry.** Build the images elsewhere and push them to another registry, then point the apps at it. This needs template changes, about half a day of work.
+- **Key Vault.** The secrets could live in Container Apps secrets instead. This needs template and script changes, about half a day of work.
+- **Log Analytics.** Remove `appLogsConfiguration` from `main.bicep`. The apps run, but logs are only visible live.
+
 ## Deploy from GitHub Actions
 
 `.github/workflows/deploy-azure.yml` runs `deploy.sh` by hand (**Actions → Deploy to Azure → Run workflow**), using OpenID Connect. No Azure password is stored in GitHub.
@@ -149,13 +172,19 @@ These were tested locally, in this repository's cloud workspace:
   - that the four secrets are random, written once, and never appear in any command line
   - that the deployer's Key Vault write access is removed after `infra`, also when the run fails
   - that the build context holds committed files only
-- **Bicep.** `main.bicep`, `vault.bicep` and `postgres.bicep` compile with Bicep 0.48.1 with no warnings, and `bicep lint` is clean. Rerun before each deploy:
+- **Bicep.** `main.bicep`, `vault.bicep` and `postgres.bicep` compile with no warnings (Bicep 0.48.1; rechecked with 0.39.26 on 16 December), and `bicep lint` is clean. Rerun before each deploy:
 
   ```bash
   az bicep build --file deploy/azure/main.bicep
   ```
 
-- **Lint.** `deploy.sh` and `db-init.sh` pass shellcheck. The workflow passes actionlint.
+- **Fallbacks (16 December).** `deploy.sh infra` run against the stand-in `az` with the defaults and with `USE_ROLE_ASSIGNMENTS=false PRIVATE_NETWORK=false`:
+  - both settings reach the Key Vault and main deployments;
+  - the four secrets still go in through a pipe, never on a command line;
+  - the deployer's write access is removed with `az keyvault delete-policy` in access-policy mode, also when the run fails;
+  - a value other than `true` or `false` is refused before anything runs.
+- **Gateway trusted ranges (16 December).** The gateway image was built and started with one range, a list of four, an invalid value and no value. One range and the list each became one `set_real_ip_from` line and `nginx -t` passed; the invalid and empty values stopped the container before nginx started.
+- **Lint.** `deploy.sh`, `db-init.sh` and `gateway-trusted-proxies.sh` pass shellcheck. The workflow passes actionlint.
 
 **Not yet tested**, because it needs Azure:
 - Real Azure behaviour still to confirm on the first deployment:
